@@ -6395,7 +6395,7 @@
     "id": "378",
     "content": {
       "vari": {
-        "label": "tummanvihreä",
+        "label": "lakikirjan vihreä",
         "base": ["vihreä"]
       },
       "alue": "Tampere",
@@ -6405,7 +6405,7 @@
       "ainejarjestoSlug": "staabi"
     },
     "metadata": {
-      "hex": "background: #14780a; color: white;"
+      "hex": "background: #034825; color: white;"
     }
   },
   {
