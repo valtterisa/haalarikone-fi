@@ -135,6 +135,11 @@
       "en": "computer applications",
       "sv": "datorapplikationer"
     },
+    "datatekniikka": {
+      "fi": "datatekniikka",
+      "en": "computer engineering",
+      "sv": "datateknik"
+    },
     "elektroniikka": {
       "fi": "elektroniikka",
       "en": "electronics",
@@ -1244,6 +1249,11 @@
       "fi": "taidekasvatus",
       "en": "arts education",
       "sv": "konstfostran"
+    },
+    "taloustiede": {
+      "fi": "taloustiede",
+      "en": "economics",
+      "sv": "nationalekonomi"
     },
     "taloustiede (kauppatieteet)": {
       "fi": "taloustiede (kauppatieteet)",

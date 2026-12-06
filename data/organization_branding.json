@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "purpose": "Student organization logos and optional logo well background for Haalarikone UI. Haalari colors remain in data/overall_data.json metadata.hex.",
+    "logoDir": "/public/org-logos/"
+  },
+  "organizations": {
+    "kubitti": {
+      "logo": "/org-logos/kubitti.jpg",
+      "logoBackground": null,
+      "logoSource": "https://www.kubittiry.fi/wp-content/uploads/2026/09/IMG_20260924_205053_299.jpg"
+    },
+    "kvantti": {
+      "logo": "/org-logos/kvantti.png",
+      "logoBackground": "#00102e",
+      "logoSource": "https://kvanttiry.fi/wp-content/uploads/2026/09/cropped-KvanttiLogo_Valkoinen_eitaustaa.png"
+    },
+    "econova": {
+      "logo": "/org-logos/econova-display.png",
+      "logoBackground": null,
+      "logoSource": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQfQelaOkW0NwJ57ifhh_IogPMqRMH5Cb1liSgnKsWL4ZyMA6DlPSDi-9myAfIc9jYGlt7DTvLKcxedZOncKi2C5HYqc_aOb81XSuEw-7g4SfK0gSggGPdsS7nojZYmXtsC7f0Wt6SoiIXWCbQpNk1yut-4FrbYf06hInk70If2dhBLHFdPXWkj1R8IZ4KY=w1280"
+    }
+  }
+}
