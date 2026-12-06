@@ -9076,5 +9076,22 @@
     "metadata": {
       "hex": "background: #392500; color: white;"
     }
+  },
+  {
+    "id": "543",
+    "content": {
+      "vari": {
+        "label": "pinkki",
+        "base": ["pinkki"]
+      },
+      "alue": "Kuopio",
+      "ala": "datatekniikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kubitti",
+      "ainejarjestoSlug": "kubitti"
+    },
+    "metadata": {
+      "hex": "background: #f27aaa; color: white;"
+    }
   }
 ]
