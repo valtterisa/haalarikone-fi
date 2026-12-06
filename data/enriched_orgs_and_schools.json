@@ -6,10 +6,10 @@
     "stats": {
       "schoolsTotal": 34,
       "schoolsWithWebsite": 34,
-      "organizationsTotal": 444,
-      "organizationsWithWebsite": 166,
-      "organizationsWithDescription": 204,
-      "organizationsEnriched": 204
+      "organizationsTotal": 447,
+      "organizationsWithWebsite": 169,
+      "organizationsWithDescription": 207,
+      "organizationsEnriched": 207
     },
     "notes": [
       "website and description may be null when no reliable public source was found",
@@ -104,8 +104,8 @@
         }
       },
       "areas": ["Joensuu", "Kuopio"],
-      "entryCount": 38,
-      "orgCount": 37
+      "entryCount": 41,
+      "orgCount": 40
     },
     {
       "name": "Åbo Akademi",
@@ -1862,6 +1862,20 @@
       "source": "https://trey.fi/opiskelijaelama/jarjestot-yhteisossamme"
     },
     {
+      "name": "EcoNova",
+      "slug": "econova",
+      "schools": ["Itä-Suomen yliopisto"],
+      "fields": ["taloustiede"],
+      "areas": ["Kuopio"],
+      "website": "https://www.econovary.fi",
+      "description": {
+        "fi": "EcoNova ry on Itä-Suomen yliopiston Kuopion kampuksen taloustieteen opiskelijoiden ainejärjestö. Se valvoo jäsenistön etua ja järjestää verkostoitumista sekä yhteisiä opiskelukokemuksia.",
+        "en": "EcoNova ry is the subject association for economics students at the University of Eastern Finland’s Kuopio campus. It advocates for its members and organises networking and shared study experiences.",
+        "sv": "EcoNova ry är ämnesföreningen för nationalekonomistuderande vid Östra Finlands universitets Kuopio-campus. Den bevakar medlemmarnas intressen och ordnar nätverkande och gemensamma studieupplevelser."
+      },
+      "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
+    },
+    {
       "name": "Enklaavi",
       "slug": "enklaavi",
       "schools": ["LUT-yliopisto"],
@@ -2317,7 +2331,7 @@
       "name": "Hyeena",
       "slug": "hyeena",
       "schools": ["Itä-Suomen yliopisto"],
-      "fields": ["sovellettu fysiikka", "ympäristötiede"],
+      "fields": ["ympäristötiede"],
       "areas": ["Kuopio"],
       "website": null,
       "description": {
@@ -3075,6 +3089,34 @@
         "fi": "Biolääketieteen opiskelijoiden ainejärjestö Kuopion kampuksella.",
         "en": "The subject association for biomedicine students on the Kuopio campus.",
         "sv": "Ämnesföreningen för biomedicinstudenter på Kuopio campus."
+      },
+      "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
+    },
+    {
+      "name": "Kubitti",
+      "slug": "kubitti",
+      "schools": ["Itä-Suomen yliopisto"],
+      "fields": ["datatekniikka"],
+      "areas": ["Kuopio"],
+      "website": "https://kubittiry.fi",
+      "description": {
+        "fi": "Kubitti ry on Itä-Suomen yliopiston Kuopion kampuksella toimiva datatekniikan opiskelijoiden kilta, jonka toiminta alkoi syksyllä 2026. Kilta valvoo datatekniikan opiskelijoiden etua, toimii siltana yliopiston ja opiskelijoiden välillä sekä järjestää opiskelijoita yhdistävää toimintaa.",
+        "en": "Kubitti ry is the guild for computer engineering students at the University of Eastern Finland’s Kuopio campus, active from autumn 2026. It advocates for students’ interests, links the university and students, and organises activities that bring students together.",
+        "sv": "Kubitti ry är gillet för datateknikstuderande vid Östra Finlands universitets Kuopio-campus, verksamt från hösten 2026. Gillet bevakar studenternas intressen, fungerar som länk mellan universitetet och studenterna och ordnar gemenskapsverksamhet."
+      },
+      "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
+    },
+    {
+      "name": "Kvantti",
+      "slug": "kvantti",
+      "schools": ["Itä-Suomen yliopisto"],
+      "fields": ["teknillinen fysiikka"],
+      "areas": ["Kuopio"],
+      "website": "https://kvanttiry.fi",
+      "description": {
+        "fi": "Kvantti ry on Kuopion teknillisen fysiikan opiskelijoiden kilta, joka perustettiin keväällä 2023. Killan opiskelijahaalarit ovat tummansinisiä valkoisilla taskuilla.",
+        "en": "Kvantti ry is the guild for engineering physics students in Kuopio, founded in spring 2023. Members wear dark blue overalls with white pockets.",
+        "sv": "Kvantti ry är gillet för studerande i teknisk fysik i Kuopio, grundat våren 2023. Medlemmarna bär mörkblå overalls med vita fickor."
       },
       "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
     },

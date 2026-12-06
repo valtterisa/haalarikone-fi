@@ -1690,7 +1690,7 @@
         "base": ["punainen"]
       },
       "alue": "Kuopio",
-      "ala": "sovellettu fysiikka, ympäristötiede",
+      "ala": "ympäristötiede",
       "oppilaitos": "Itä-Suomen yliopisto",
       "ainejarjesto": "Hyeena",
       "ainejarjestoSlug": "hyeena"
@@ -9041,6 +9041,57 @@
     },
     "metadata": {
       "hex": "background: #ff5f1f;"
+    }
+  },
+  {
+    "id": "541",
+    "content": {
+      "vari": {
+        "label": "tummansininen",
+        "base": ["sininen"]
+      },
+      "alue": "Kuopio",
+      "ala": "teknillinen fysiikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kvantti",
+      "ainejarjestoSlug": "kvantti"
+    },
+    "metadata": {
+      "hex": "background: #00102e; color: white;"
+    }
+  },
+  {
+    "id": "542",
+    "content": {
+      "vari": {
+        "label": "ruskea",
+        "base": ["ruskea"]
+      },
+      "alue": "Kuopio",
+      "ala": "taloustiede",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "EcoNova",
+      "ainejarjestoSlug": "econova"
+    },
+    "metadata": {
+      "hex": "background: #392500; color: white;"
+    }
+  },
+  {
+    "id": "543",
+    "content": {
+      "vari": {
+        "label": "pinkki",
+        "base": ["pinkki"]
+      },
+      "alue": "Kuopio",
+      "ala": "datatekniikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kubitti",
+      "ainejarjestoSlug": "kubitti"
+    },
+    "metadata": {
+      "hex": "background: #f27aaa; color: white;"
     }
   }
 ]
