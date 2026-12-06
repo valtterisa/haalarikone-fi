@@ -18,12 +18,25 @@ async function readBackgroundToken(page: Page) {
   });
 }
 
+async function readStoredTheme(page: Page) {
+  return page.evaluate(() => localStorage.getItem('theme'));
+}
+
 async function prepareStorage(page: Page, theme: 'light' | 'dark' | 'clear') {
   await page.goto('/fi', { waitUntil: 'domcontentloaded' });
   await page.evaluate((value) => {
     if (value === 'clear') localStorage.removeItem('theme');
     else localStorage.setItem('theme', value);
   }, theme);
+}
+
+async function selectThemePreference(
+  page: Page,
+  option: 'light' | 'dark' | 'system',
+  instanceId: 'desktop' | 'mobile' = 'desktop',
+) {
+  await page.getByTestId(`theme-switcher-trigger-${instanceId}`).click();
+  await page.getByTestId(`theme-option-${option}-${instanceId}`).click();
 }
 
 async function collectConsoleWarnings(page: Page) {
@@ -84,19 +97,70 @@ test('manual light override survives refresh in dark OS', async ({ page }) => {
   await expect.poll(() => readBackgroundToken(page)).toBe(LIGHT_BACKGROUND);
 });
 
-test('clearing override falls back to OS dark', async ({ page }) => {
+test('choosing system clears localStorage and survives refresh', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await prepareStorage(page, 'light');
-  await page.goto('/fi', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => {
-    localStorage.removeItem('theme');
-    document.documentElement.classList.remove('light', 'dark');
-  });
-  await hardRefresh(page);
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await selectThemePreference(page, 'system');
+  await expect.poll(() => readStoredTheme(page)).toBeNull();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.className))
     .not.toContain('light');
   await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+  await hardRefresh(page);
+  await expect.poll(() => readStoredTheme(page)).toBeNull();
+  await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+});
+
+test('system mode follows live OS theme changes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await prepareStorage(page, 'clear');
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await selectThemePreference(page, 'system');
+  await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => readBackgroundToken(page)).toBe(LIGHT_BACKGROUND);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+});
+
+test('UI light choice is flash-free on refresh', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await prepareStorage(page, 'clear');
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await selectThemePreference(page, 'light');
+  await expect.poll(() => readStoredTheme(page)).toBe('light');
+  await hardRefresh(page);
+  await expect.poll(() => readBackgroundToken(page)).toBe(LIGHT_BACKGROUND);
+});
+
+test('UI dark choice is flash-free on refresh', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await prepareStorage(page, 'clear');
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await selectThemePreference(page, 'dark');
+  await expect.poll(() => readStoredTheme(page)).toBe('dark');
+  await hardRefresh(page);
+  await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+});
+
+test('UI system choice is flash-free on refresh', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await prepareStorage(page, 'clear');
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await selectThemePreference(page, 'system');
+  await expect.poll(() => readStoredTheme(page)).toBeNull();
+  await hardRefresh(page);
+  await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
+});
+
+test('theme menu shows active system selection', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await prepareStorage(page, 'clear');
+  await page.goto('/fi', { waitUntil: 'networkidle' });
+  await page.getByTestId('theme-switcher-trigger-desktop').click();
+  const systemItem = page.getByTestId('theme-option-system-desktop');
+  await expect(systemItem).toHaveAttribute('aria-checked', 'true');
 });
 
 test('no hydration warnings on home', async ({ page }) => {
@@ -117,12 +181,12 @@ test('theme follows OS with JavaScript disabled', async ({ browser }) => {
   await context.close();
 });
 
-test('header theme toggle sets override', async ({ page }) => {
+test('mobile theme menu selects dark and persists', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'light' });
   await prepareStorage(page, 'clear');
   await page.goto('/fi', { waitUntil: 'networkidle' });
-  const toggle = page.getByRole('button', { name: /tumma|dark|mörk/i });
-  await toggle.click();
+  await selectThemePreference(page, 'dark', 'mobile');
   await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);
   await hardRefresh(page);
   await expect.poll(() => readBackgroundToken(page)).toBe(DARK_BACKGROUND);

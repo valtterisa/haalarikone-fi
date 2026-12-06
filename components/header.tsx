@@ -249,12 +249,12 @@ function HeaderRoot() {
             <span aria-hidden="true" className="h-5 w-px bg-border" />
             <div className="flex items-center gap-0.5">
               <LanguageSwitcher instanceId="desktop" />
-              <ThemeSwitcher />
+              <ThemeSwitcher instanceId="desktop" />
             </div>
           </div>
 
           <div className="ml-auto flex items-center gap-0.5 md:hidden">
-            <ThemeSwitcher />
+            <ThemeSwitcher instanceId="mobile" />
             <LanguageSwitcher instanceId="mobile" />
             <Button
               type="button"
