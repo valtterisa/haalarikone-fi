@@ -1690,7 +1690,7 @@
         "base": ["punainen"]
       },
       "alue": "Kuopio",
-      "ala": "sovellettu fysiikka, ympäristötiede",
+      "ala": "ympäristötiede",
       "oppilaitos": "Itä-Suomen yliopisto",
       "ainejarjesto": "Hyeena",
       "ainejarjestoSlug": "hyeena"
@@ -9041,6 +9041,40 @@
     },
     "metadata": {
       "hex": "background: #ff5f1f;"
+    }
+  },
+  {
+    "id": "541",
+    "content": {
+      "vari": {
+        "label": "tummansininen",
+        "base": ["sininen"]
+      },
+      "alue": "Kuopio",
+      "ala": "teknillinen fysiikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kvantti",
+      "ainejarjestoSlug": "kvantti"
+    },
+    "metadata": {
+      "hex": "background: navy; color: white;"
+    }
+  },
+  {
+    "id": "542",
+    "content": {
+      "vari": {
+        "label": "vaaleanpunainen",
+        "base": ["punainen"]
+      },
+      "alue": "Kuopio",
+      "ala": "datatekniikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kubitti",
+      "ainejarjestoSlug": "kubitti"
+    },
+    "metadata": {
+      "hex": "background: lightcoral;"
     }
   }
 ]

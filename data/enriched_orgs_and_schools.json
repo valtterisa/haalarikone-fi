@@ -2317,7 +2317,7 @@
       "name": "Hyeena",
       "slug": "hyeena",
       "schools": ["Itä-Suomen yliopisto"],
-      "fields": ["sovellettu fysiikka", "ympäristötiede"],
+      "fields": ["ympäristötiede"],
       "areas": ["Kuopio"],
       "website": null,
       "description": {
@@ -3075,6 +3075,34 @@
         "fi": "Biolääketieteen opiskelijoiden ainejärjestö Kuopion kampuksella.",
         "en": "The subject association for biomedicine students on the Kuopio campus.",
         "sv": "Ämnesföreningen för biomedicinstudenter på Kuopio campus."
+      },
+      "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
+    },
+    {
+      "name": "Kubitti",
+      "slug": "kubitti",
+      "schools": ["Itä-Suomen yliopisto"],
+      "fields": ["datatekniikka"],
+      "areas": ["Kuopio"],
+      "website": "https://kubittiry.fi",
+      "description": {
+        "fi": "Kubitti ry on Itä-Suomen yliopiston Kuopion kampuksella toimiva datatekniikan opiskelijoiden kilta. Kilta valvoo datatekniikan opiskelijoiden etua, toimii siltana yliopiston ja opiskelijoiden välillä sekä järjestää opiskelijoita yhdistävää toimintaa.",
+        "en": "Kubitti ry is the guild for computer engineering students at the University of Eastern Finland’s Kuopio campus. It advocates for students’ interests, links the university and students, and organises activities that bring students together.",
+        "sv": "Kubitti ry är gillet för datateknikstuderande vid Östra Finlands universitets Kuopio-campus. Gillet bevakar studenternas intressen, fungerar som länk mellan universitetet och studenterna och ordnar gemensam verksamhet."
+      },
+      "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
+    },
+    {
+      "name": "Kvantti",
+      "slug": "kvantti",
+      "schools": ["Itä-Suomen yliopisto"],
+      "fields": ["teknillinen fysiikka"],
+      "areas": ["Kuopio"],
+      "website": null,
+      "description": {
+        "fi": "Kvantti ry on Kuopion teknillisen fysiikan opiskelijoiden kilta. Killan opiskelijahaalarit ovat tummansinisiä valkoisilla taskuilla.",
+        "en": "Kvantti ry is the guild for engineering physics students in Kuopio. Members wear dark blue overalls with white pockets.",
+        "sv": "Kvantti ry är gillet för studerande i teknisk fysik i Kuopio. Medlemmarna bär mörkblå overalls med vita fickor."
       },
       "source": "https://www.isyy.fi/vapaa-aika/ainejarjestot/kuopion-ainejarjestot.html"
     },
