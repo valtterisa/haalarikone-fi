@@ -1,7 +1,6 @@
 import Footer from '@/components/footer';
 import Header from '@/components/header';
 import { PAGE_WIDTH } from '@/components/page';
-import { ThemeProvider } from '@/components/theme-provider';
 import { Databuddy } from '@databuddy/sdk/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
@@ -108,27 +107,25 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
-      <ThemeProvider>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-skip focus:rounded-md focus:bg-green focus:px-4 focus:py-2 focus:text-white focus:outline-none"
-        >
-          {t('skipToContent')}
-        </a>
-        <Header />
-        <main id="main-content" className="flex flex-col bg-background">
-          <div className={PAGE_WIDTH}>{children}</div>
-          <Databuddy
-            clientId="Uu3N9TuBuUAa3wAS4pHNw"
-            trackOutgoingLinks={true}
-            trackInteractions={true}
-            trackWebVitals={false}
-            trackErrors={true}
-            enableBatching={true}
-          />
-          <Footer />
-        </main>
-      </ThemeProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-skip focus:rounded-md focus:bg-green focus:px-4 focus:py-2 focus:text-white focus:outline-none"
+      >
+        {t('skipToContent')}
+      </a>
+      <Header />
+      <main id="main-content" className="flex flex-col bg-background">
+        <div className={PAGE_WIDTH}>{children}</div>
+        <Databuddy
+          clientId="Uu3N9TuBuUAa3wAS4pHNw"
+          trackOutgoingLinks={true}
+          trackInteractions={true}
+          trackWebVitals={false}
+          trackErrors={true}
+          enableBatching={true}
+        />
+        <Footer />
+      </main>
     </NextIntlClientProvider>
   );
 }

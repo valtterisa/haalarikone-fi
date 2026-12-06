@@ -2,6 +2,7 @@ import { Arvo } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { getLocale } from "next-intl/server";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import Script from "next/script";
 
 const arvo = Arvo({
@@ -21,6 +22,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning className={`${GeistSans.variable} ${arvo.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="manifest" href="/manifest.json" />
         {process.env.NODE_ENV === "development" && (
