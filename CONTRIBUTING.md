@@ -227,7 +227,7 @@ The dataset is loaded at runtime and used by:
 
 - Use Tailwind CSS utility classes
 - Shared UI components in `components/ui/` are built on Radix UI primitives
-- Theme support is handled via `next-themes`
+- Theme follows OS `prefers-color-scheme` via CSS; manual overrides use `localStorage` and a blocking inline script in the root layout
 - Responsive breakpoints follow Tailwind conventions: `sm:`, `md:`, `lg:`, `xl:`
 
 ### Git Commit Messages

@@ -31,7 +31,32 @@
     --z-skip: 70;
   }
 
-  .dark {
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --background: 40 10% 8%;
+      --foreground: 40 18% 95%;
+      --card: 40 10% 11%;
+      --card-foreground: 40 18% 95%;
+      --popover: 40 10% 11%;
+      --popover-foreground: 40 18% 95%;
+      --primary: 84 72% 42%;
+      --primary-foreground: 40 10% 8%;
+      --secondary: 40 8% 16%;
+      --secondary-foreground: 40 18% 95%;
+      --muted: 40 8% 16%;
+      --muted-foreground: 40 10% 68%;
+      --accent: 84 28% 16%;
+      --accent-foreground: 84 60% 72%;
+      --destructive: 4 62% 48%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 40 8% 20%;
+      --input: 40 8% 20%;
+      --ring: 84 72% 42%;
+      --shadow-tint: 40 20% 4%;
+    }
+  }
+
+  :root.dark {
     --background: 40 10% 8%;
     --foreground: 40 18% 95%;
     --card: 40 10% 11%;
@@ -52,6 +77,29 @@
     --input: 40 8% 20%;
     --ring: 84 72% 42%;
     --shadow-tint: 40 20% 4%;
+  }
+
+  :root.light {
+    --background: 60 100% 98.6%;
+    --foreground: 40 10% 12%;
+    --card: 60 80% 99.2%;
+    --card-foreground: 40 10% 12%;
+    --popover: 60 80% 99.2%;
+    --popover-foreground: 40 10% 12%;
+    --primary: 84 85% 34.5%;
+    --primary-foreground: 60 100% 99%;
+    --secondary: 48 22% 94%;
+    --secondary-foreground: 40 10% 12%;
+    --muted: 48 18% 93%;
+    --muted-foreground: 40 8% 38%;
+    --accent: 84 40% 92%;
+    --accent-foreground: 84 70% 22%;
+    --destructive: 4 72% 42%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 40 16% 86%;
+    --input: 40 16% 86%;
+    --ring: 84 85% 34.5%;
+    --shadow-tint: 84 40% 20%;
   }
 }
 
@@ -100,8 +148,18 @@
     background-size: 180px 180px;
   }
 
-  .dark body::after {
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) body::after {
+      opacity: 0.07;
+    }
+  }
+
+  :root.dark body::after {
     opacity: 0.07;
+  }
+
+  :root.light body::after {
+    opacity: 0.04;
   }
 }
 

@@ -1,32 +1,36 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { applyTheme, getStoredTheme, resolveTheme } from '@/lib/theme';
 import { MoonIcon, SunIcon } from '@phosphor-icons/react';
-import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export function ThemeSwitcher() {
-  const [mounted, setMounted] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations('theme');
-  const isDark = resolvedTheme === 'dark';
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const sync = () => setIsDark(resolveTheme(getStoredTheme()) === 'dark');
+    sync();
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
   }, []);
 
-  if (!mounted) {
-    return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-11 min-h-11 w-11 px-0"
-        aria-label={t('label')}
-        disabled
-      />
-    );
-  }
+  const onClick = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (event.shiftKey) {
+        applyTheme('system');
+        setIsDark(resolveTheme('system') === 'dark');
+        return;
+      }
+      const next = isDark ? 'light' : 'dark';
+      applyTheme(next);
+      setIsDark(next === 'dark');
+    },
+    [isDark],
+  );
 
   return (
     <Button
@@ -36,9 +40,21 @@ export function ThemeSwitcher() {
       className="h-11 min-h-11 w-11 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
       aria-label={isDark ? t('light') : t('dark')}
       aria-pressed={isDark}
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      title={t('label')}
+      onClick={onClick}
     >
-      {isDark ? <SunIcon size={16} weight="regular" /> : <MoonIcon size={16} weight="regular" />}
+      <SunIcon
+        size={16}
+        weight="regular"
+        className="hidden dark:inline-block"
+        aria-hidden
+      />
+      <MoonIcon
+        size={16}
+        weight="regular"
+        className="inline-block dark:hidden"
+        aria-hidden
+      />
     </Button>
   );
 }
