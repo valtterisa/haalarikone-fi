@@ -473,6 +473,123 @@
     "9": "Täällä on hiljaisempaa kuin luentosalissa, kun kysytään vapaaehtoisia projektiryhmään. 🤔 Klikkaa hakua ja täytä tämä tyhjyys!",
     "10": "Serveri ry GOD TIER! Serveriii!!!! <33333 Ennestään hajalla ollut mielenterveys meni tätä koodatessa :) Mut joo kokeile käyttää tota hakua yläpuolella!"
   },
+  "sites": {
+    "meta": {
+      "title": "Haalarikone Sites | Valmiit verkkosivut ainejärjestöille",
+      "description": "Nopeat, tyylikkäät ja hakukoneystävälliset verkkosivut suomalaisille opiskelijajärjestöille. Omat värit ja logo, kolme kieltä, oma domain ja tekoälyllä päivitettävä sisältö."
+    },
+    "nav": {
+      "label": "Haalarikone Sites",
+      "shortLabel": "Sites",
+      "description": "Valmiit verkkosivut ainejärjestöille ja killoille"
+    },
+    "hero": {
+      "eyebrow": "Uutuus",
+      "title": "Haalarikone Sites",
+      "subtitle": "Valmiit verkkosivut ainejärjestölle, killalle tai muulle opiskelijajärjestölle — yhtä hyvin mobiilissa kuin haalarikoneessa.",
+      "primaryCta": "Ilmoita kiinnostus",
+      "secondaryCta": "Katso hinnoittelu"
+    },
+    "features": {
+      "title": "Mitä saat",
+      "intro": "Staattinen, nopea ja hakukoneystävällinen sivusto järjestön omilla väreillä ja logolla. Haalarikone tuntee jo värisi — sivusto rakentuu niiden ympärille.",
+      "performance": {
+        "title": "Nopea ja mobiili ensin",
+        "description": "Tyylikkäät sivut, hyvä SEO ja staattinen Astro-tekniikka taustalla. Toimii luontevasti puhelimella."
+      },
+      "branding": {
+        "title": "Omat värit ja logo",
+        "description": "Sivusto mukautuu järjestön ilmeeseen. Väritiedot ovat jo Haalarikoneessa — ei turhaa säätöä."
+      },
+      "blocks": {
+        "title": "Rakennuspalikat hallintapaneelista",
+        "description": "Tapahtumat, hallitus, sponsorit, jäsenyys, uutiset sekä haalari- ja järjestötiedot — kaikki hallittavissa yhdestä paikasta."
+      },
+      "languages": {
+        "title": "Suomi, ruotsi ja englanti",
+        "description": "Sisältö kolmella kielellä, samalla tavalla kuin monikieliset järjestöt sitä tarvitsevat."
+      },
+      "domain": {
+        "title": "Oma domain mukana",
+        "description": "Julkaise sivut omalla osoitteella, ei väliaikaisella alidomainilla."
+      },
+      "handover": {
+        "title": "Helppo hallituksen vaihto",
+        "description": "Vuosittainen vaihto sujuu: oikeudet ja sisältö siirtyvät seuraavalle hallitukselle järjestelmällisesti."
+      },
+      "ai": {
+        "title": "Päivitä keskustelemalla",
+        "description": "Tilauksen jälkeen yhdistä Haalarikone Sites MCP Claudeen tai ChatGPT:hen OAuthilla. Liitä esimerkiksi Instagram-kuvakaappaus tai teksti — siitä tulee tapahtuma."
+      }
+    },
+    "howItWorks": {
+      "title": "Näin pääset alkuun",
+      "step1": {
+        "title": "Rekisteröidy hallintapaneeliin",
+        "description": "Luo järjestölle tili ja aloita sivun rakentaminen."
+      },
+      "step2": {
+        "title": "Rakenna sivu",
+        "description": "Valitse palikat ja sisältö web-hallintapaneelissa."
+      },
+      "step3": {
+        "title": "Maksa ja julkaise",
+        "description": "Vuosimaksu laskulla — sopii hyvin rahastonhoitajalle."
+      },
+      "step4": {
+        "title": "MCP-päivitykset",
+        "description": "Maksun jälkeen MCP-muokkaus avautuu: päivitä sivua chatin kautta."
+      }
+    },
+    "pricing": {
+      "title": "Hinnoittelu",
+      "intro": "Selkeät hinnat ilman piilokuluja. Ei vielä verkkomaksua — ilmoita kiinnostus, niin avaamme tilauksen teille.",
+      "subscription": {
+        "name": "Haalarikone Sites",
+        "price": "99 € / vuosi",
+        "description": "Verkkosivut, oma domain, kolme kieltä ja hallintapaneeli. Lasku vuosittain — OK järjestön rahastonhoitajalle.",
+        "cta": "Ilmoita kiinnostus"
+      },
+      "setup": {
+        "name": "Valmis paketti",
+        "price": "500 €",
+        "priceNote": "kertaluonteinen",
+        "description": "Rakennamme sivun ja siirrämme vanhan sisällön puolestanne.",
+        "cta": "Pyydä tarjous"
+      },
+      "custom": {
+        "name": "Räätälöity kehitys",
+        "price": "70 € / h",
+        "description": "Erikoistoiveet tai integraatiot — laskutetaan tuntiperusteisesti.",
+        "cta": "Kysy lisää"
+      },
+      "premium": {
+        "name": "Premium-yksilöllinen teema",
+        "askPrice": "Kysy hintaa",
+        "description": "Uniikki huipputason ulkoasu järjestölle, joka haluaa parasta.",
+        "cta": "Ota yhteyttä"
+      },
+      "popular": "Suosittu"
+    },
+    "mcpFootnote": "ChatGPT:n mukautetut liittimet kirjoitusoikeuksilla vaativat Business-, Enterprise- tai Edu-paketin. Claude toimii myös ilmaisella tilillä.",
+    "finalCta": {
+      "title": "Kiinnostaako järjestöllesi?",
+      "description": "Ilmoita kiinnostus — kerromme, kun hallintapaneelin rekisteröityminen ja maksu ovat käytössä.",
+      "button": "Lähetä sähköpostia"
+    },
+    "orgPromo": {
+      "title": "Tarvitseeko järjestösi verkkosivut?",
+      "description": "Haalarikone Sites: valmiit sivut omilla väreillä, kolmella kielellä ja tekoälyllä päivitettävissä.",
+      "link": "Tutustu Haalarikone Sitesiin"
+    },
+    "mailto": {
+      "subject": "Haalarikone Sites — kiinnostus",
+      "body": "Hei,\n\nOlemme kiinnostuneita Haalarikone Sitesistä järjestöllemme.\n\nJärjestö:\nYhteyshenkilö:\n",
+      "bodyWithOrg": "Hei,\n\nOlemme kiinnostuneita Haalarikone Sitesistä.\n\nJärjestö: {org}\nYhteyshenkilö:\n",
+      "setupSubject": "Haalarikone Sites — valmis paketti",
+      "premiumSubject": "Haalarikone Sites — premium-teema"
+    }
+  },
   "meta": {
     "siteName": "Haalarikone",
     "defaultTitle": "Haalarikone | Luettelo suomalaisten opiskelijahaalarien väreistä",

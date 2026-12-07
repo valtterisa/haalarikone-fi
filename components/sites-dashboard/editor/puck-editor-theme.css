@@ -1,0 +1,168 @@
+/* Haalarikone Sites — Puck skin (no stock chrome) */
+.hk-puck-host .Puck {
+  height: auto !important;
+  min-height: 100%;
+  --puck-color-grey-01: hsl(var(--background));
+  --puck-color-grey-02: hsl(var(--muted));
+  --puck-color-grey-03: hsl(var(--border));
+  --puck-color-grey-04: hsl(var(--border));
+  --puck-color-grey-05: hsl(var(--muted-foreground));
+  --puck-color-grey-09: hsl(var(--background));
+  --puck-color-grey-11: hsl(var(--foreground));
+  --puck-color-azure-04: hsl(var(--green));
+  --puck-font-family: var(--font-inter), system-ui, sans-serif;
+  visibility: visible !important;
+  background: transparent !important;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.hk-puck-host .Puck [class*='PuckLayout'],
+.hk-puck-host .Puck [class*='PuckCanvas'] {
+  background: transparent !important;
+}
+
+.hk-puck-host [data-puck-preview],
+.hk-puck-host #preview-frame {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+}
+
+/* Sticky + CSS transform on the canvas scaler breaks header width; keep chrome in-flow. */
+.hk-puck-host .hk-sites-brand-vars header {
+  position: relative !important;
+  top: auto !important;
+  width: 100%;
+}
+
+.hk-puck-host [class*='DropZone'] {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.hk-puck-host [class*='PuckPreview'] {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.hk-puck-host [class*='PuckPreview-frame'] {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.hk-puck-action-bar {
+  margin-top: 2.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid hsl(var(--green) / 0.45);
+  background: hsl(var(--background) / 0.96);
+  padding: 0.15rem 0.35rem;
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.hk-puck-action-bar [class*='ActionBar'] {
+  gap: 0.15rem;
+}
+
+.hk-puck-action-bar [class*='actionsAction'],
+.hk-puck-action-bar svg {
+  color: hsl(var(--foreground));
+}
+
+.hk-puck-action-bar [class*='Label'] {
+  color: hsl(var(--foreground));
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hk-puck-host #preview-frame .hk-font-display {
+  font-family: var(--hk-font-display) !important;
+}
+
+.hk-puck-host #preview-frame .hk-sites-brand-vars {
+  font-family: var(--hk-font-body) !important;
+}
+
+.hk-puck-host .hk-puck-block-outline {
+  position: relative;
+  min-height: 0;
+}
+
+.hk-puck-host [data-puck-block][data-hk-puck-selected] {
+  outline: 2px solid hsl(var(--green));
+  outline-offset: 3px;
+}
+
+.hk-puck-host [data-puck-overlay] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.hk-puck-host [data-puck-overlay] [class*='overlayWrapper'] {
+  display: none !important;
+}
+
+.hk-editor-blocks [class*='Drawer'] {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hk-editor-blocks [class*='Drawer-header'],
+.hk-editor-blocks [class*='Drawer-search'],
+.hk-editor-blocks [class*='ComponentList-title'] {
+  display: none !important;
+}
+
+.hk-editor-blocks [class*='ComponentList'] {
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.hk-editor-blocks [class*='DrawerItem'] {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.hk-editor-inspector [class*='Fields-field'] {
+  margin-bottom: 12px;
+}
+
+.hk-puck-block-outline[data-puck-selected='true'] {
+  outline: 2px solid hsl(var(--green));
+  outline-offset: 2px;
+}
+
+.hk-editor-drawer-item [class*='DrawerItem-name'],
+.hk-editor-drawer-item [class*='DrawerItem-icon'] {
+  display: none;
+}
+
+.hk-editor-drawer-item {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--card));
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.hk-editor-drawer-item:hover {
+  border-color: hsl(var(--green) / 0.5);
+  box-shadow: 0 8px 24px -16px hsl(var(--green) / 0.35);
+}
+
+.hk-editor-drawer-item > .p-1 {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+}

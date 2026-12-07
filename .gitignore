@@ -3,6 +3,10 @@ node_modules
 .env*
 local.db
 *.db
+.data/
+var/sites-work/
+var/sites-dist/
+*.tsbuildinfo
 
 # Playwright
 /test-results/

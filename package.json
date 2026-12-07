@@ -18,6 +18,12 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test",
+    "sites:capture": "bash scripts/sites-capture-prod.sh",
+    "sites:build": "pnpm --dir packages/sites-template build",
+    "sites:smoke": "pnpm exec tsx scripts/sites-smoke.ts",
+    "sites:smoke:prod": "pnpm exec tsx scripts/sites-production-smoke.ts",
+    "convex:dev": "convex dev --local",
+    "convex:local-once": "convex dev --local --once",
     "knip": "knip"
   },
   "lint-staged": {
@@ -27,10 +33,15 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.111",
+    "@auth/core": "0.41.3",
+    "@convex-dev/auth": "^0.0.99",
     "@databuddy/sdk": "^3.2.0",
+    "@haalarikone/sites-blocks": "workspace:*",
+    "@haalarikone/sites-shared": "workspace:*",
     "@libsql/client": "^0.18.0",
     "@opennextjs/cloudflare": "^1.20.2",
     "@phosphor-icons/react": "^2.1.10",
+    "@puckeditor/core": "^0.24.2",
     "@radix-ui/react-collapsible": "^1.1.20",
     "@radix-ui/react-dropdown-menu": "^2.1.24",
     "@radix-ui/react-slot": "^1.3.3",
@@ -38,6 +49,7 @@
     "autoprefixer": "10.4.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "convex": "^1.51.1",
     "drizzle-orm": "^0.45.2",
     "framer-motion": "^11.18.2",
     "fuse.js": "^7.5.0",
@@ -51,6 +63,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/typography": "^0.5.20",
     "@testing-library/react": "^16.3.3",
@@ -69,6 +82,7 @@
     "tailwind-merge": "^2.6.1",
     "tailwindcss": "3.4.14",
     "tailwindcss-animate": "^1.0.7",
+    "tsx": "^4.23.15",
     "typescript": "5.6.3",
     "vitest": "3.1.2",
     "wrangler": "^4.149.0"

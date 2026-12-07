@@ -1,0 +1,21 @@
+---
+import { t } from '../../lib/site';
+import type { SiteBlock } from '@haalarikone/sites-shared';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { block: Extract<SiteBlock, { type: 'imageGallery' }>; locale: SiteLocale };
+const { block, locale } = Astro.props;
+---
+
+<section>
+  <h2 class="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {
+      block.imageUrls.map((url) => (
+        <li>
+          <img src={url} alt="" class="aspect-square w-full rounded-xl object-cover" loading="lazy" />
+        </li>
+      ))
+    }
+  </ul>
+</section>

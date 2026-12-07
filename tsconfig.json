@@ -20,7 +20,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@haalarikone/sites-shared": ["./packages/sites-shared/src/index.ts"],
+      "@/convex/*": ["./convex/*"]
     }
   },
   "include": [
@@ -30,5 +32,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "packages/sites-template"]
 }

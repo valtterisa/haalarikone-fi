@@ -45,6 +45,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     entries.push({
+      url: absoluteUrl(locale, '/sites'),
+      lastModified: dataLastModified,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    });
+
+    entries.push({
       url: absoluteUrl(locale, routeHref('blog')),
       lastModified:
         blogPosts.length > 0
@@ -64,7 +71,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const uniqueUniversities = getUniqueUniversities(universities);
     uniqueUniversities.forEach((uni) => {
       entries.push({
-        url: absoluteUrl(locale, routeHref('universities', getSlugForEntity(uni, locale, 'university'))),
+        url: absoluteUrl(
+          locale,
+          routeHref('universities', getSlugForEntity(uni, locale, 'university')),
+        ),
         lastModified: dataLastModified,
         changeFrequency: 'monthly',
         priority: 0.7,
