@@ -165,6 +165,18 @@ importers:
 
   packages/sites-blocks:
     dependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/fraunces':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/nunito':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/syne':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@haalarikone/sites-shared':
         specifier: workspace:*
         version: link:../sites-shared
@@ -1736,6 +1748,18 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/dm-sans@5.3.1':
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
+
+  '@fontsource-variable/fraunces@5.3.1':
+    resolution: {integrity: sha512-/OitBdfr1lVvUPNyR/AYqc0qhzcA0woIXa+aaVj07oXBr9eTvKa7L9S9tpLTgW/9s6Ye6sZ9f+wSlmLGhGZO3g==}
+
+  '@fontsource-variable/nunito@5.3.1':
+    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+
+  '@fontsource-variable/syne@5.3.1':
+    resolution: {integrity: sha512-vsLN6OSEUqKJ9xHf5SRUeD7Q+3GQGjxoQUFwX2s9ARtQe6yiCayfhITJVFJ+KAINdxcwM1SbFyMhyFTIPuGjmQ==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -8387,6 +8411,14 @@ snapshots:
       react-dom: 19.2.4(react@19.2.4)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/dm-sans@5.3.1': {}
+
+  '@fontsource-variable/fraunces@5.3.1': {}
+
+  '@fontsource-variable/nunito@5.3.1': {}
+
+  '@fontsource-variable/syne@5.3.1': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

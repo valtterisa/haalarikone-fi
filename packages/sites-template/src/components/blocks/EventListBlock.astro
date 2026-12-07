@@ -1,4 +1,5 @@
 ---
+import { formatEventDateTime } from '@haalarikone/sites-shared';
 import { localePath, site, t } from '../../lib/site';
 import type { SiteBlock } from '@haalarikone/sites-shared';
 import type { SiteLocale } from '@haalarikone/sites-shared';
@@ -26,7 +27,7 @@ const events = [...site.events]
             class="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
             <h3 class="font-semibold">{t(event.title, locale)}</h3>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{new Date(event.startsAt).toLocaleString(locale)}</p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{formatEventDateTime(event.startsAt, locale)}</p>
             <p class="mt-2 text-sm text-slate-700 dark:text-slate-300">{t(event.summary, locale)}</p>
           </a>
         </li>

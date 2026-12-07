@@ -35,6 +35,20 @@ export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<s
         subtitleText: pickLocale(block.subtitle ?? emptyLocalized(), locale),
         ctaLabelText: pickLocale(block.ctaLabel ?? emptyLocalized(), locale),
         ctaHref: block.ctaHref ?? '',
+        imageUrl: block.imageUrl ?? '',
+      };
+    case 'featuredEvent':
+      return {
+        ...base,
+        titleText: pickLocale(block.title ?? emptyLocalized(), locale),
+      };
+    case 'membershipBand':
+      return {
+        ...base,
+        titleText: pickLocale(block.title, locale),
+        bodyText: pickLocale(block.body, locale),
+        buttonLabelText: pickLocale(block.buttonLabel, locale),
+        buttonHref: block.buttonHref,
       };
     case 'richText':
       return {
@@ -102,6 +116,38 @@ export function puckPropsToBlock(
           asText(props.ctaLabelText, locale),
         ),
         ctaHref: String(props.ctaHref ?? '/membership'),
+        imageUrl: String(props.imageUrl ?? '') || undefined,
+      };
+    case 'featuredEvent':
+      return {
+        type: 'featuredEvent',
+        id,
+        title: setLocale(
+          previous?.type === 'featuredEvent' && previous.title ? previous.title : emptyLocalized(),
+          locale,
+          asText(props.titleText, locale),
+        ),
+      };
+    case 'membershipBand':
+      return {
+        type: 'membershipBand',
+        id,
+        title: setLocale(
+          previous?.type === 'membershipBand' ? previous.title : emptyLocalized(),
+          locale,
+          asText(props.titleText, locale),
+        ),
+        body: setLocale(
+          previous?.type === 'membershipBand' ? previous.body : emptyLocalized(),
+          locale,
+          asText(props.bodyText, locale),
+        ),
+        buttonLabel: setLocale(
+          previous?.type === 'membershipBand' ? previous.buttonLabel : emptyLocalized(),
+          locale,
+          asText(props.buttonLabelText, locale),
+        ),
+        buttonHref: String(props.buttonHref ?? '/membership'),
       };
     case 'richText':
       return {

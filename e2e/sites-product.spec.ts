@@ -1,15 +1,54 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { contrastRatio } from '../packages/sites-blocks/src/contrast';
 
 const artifactDir = '/opt/cursor/artifacts/sites-pr';
 const smokeSubdomain = 'serveri-smoke';
 const previewBase = `/sites-preview/${smokeSubdomain}/`;
+const wranglerSubdomain = 'serveri-smoke-prod';
+
+function parseRgb(color: string): [number, number, number] | null {
+  const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function rgbToHex([r, g, b]: [number, number, number]): string {
+  return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function assertDarkCardContrast(page: import('@playwright/test').Page) {
+  const card = page.getByTestId('event-list').locator('ul a').first();
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  const sample = await card.evaluate((element) => {
+    const title = element.querySelector('h3, h1');
+    if (!title) return null;
+    let bgNode: HTMLElement | null = element;
+    let bg = 'rgba(0, 0, 0, 0)';
+    while (bgNode) {
+      bg = getComputedStyle(bgNode).backgroundColor;
+      if (bg !== 'rgba(0, 0, 0, 0)') break;
+      bgNode = bgNode.parentElement;
+    }
+    return {
+      bg,
+      fg: getComputedStyle(title).color,
+    };
+  });
+  expect(sample).not.toBeNull();
+  const bgRgb = parseRgb(sample!.bg);
+  const fgRgb = parseRgb(sample!.fg);
+  expect(bgRgb).not.toBeNull();
+  expect(fgRgb).not.toBeNull();
+  const ratio = contrastRatio(rgbToHex(bgRgb!), rgbToHex(fgRgb!));
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+}
 
 async function assertStyledOrgPage(
   page: import('@playwright/test').Page,
-  opts?: { dark?: boolean },
+  opts?: { dark?: boolean; mobileNav?: boolean },
 ) {
   const failed: string[] = [];
   page.on('response', (res) => {
@@ -24,6 +63,7 @@ async function assertStyledOrgPage(
       localStorage.setItem('hk-sites-theme', 'dark');
       document.documentElement.classList.add('dark');
     });
+    await page.reload({ waitUntil: 'domcontentloaded' });
   }
 
   await expect(page.locator('[data-testid="site-header"]')).toBeVisible({ timeout: 15_000 });
@@ -59,9 +99,44 @@ async function assertStyledOrgPage(
   if (opts?.dark) {
     const darkOn = await page.evaluate(() => document.documentElement.classList.contains('dark'));
     expect(darkOn).toBe(true);
+    await assertDarkCardContrast(page);
+  }
+
+  if (opts?.mobileNav) {
+    const menu = page.getByRole('button', { name: /avaa valikko|menu/i });
+    await expect(menu).toBeVisible();
+    await menu.click();
+    await expect(page.getByRole('link', { name: /tapahtumat|events/i }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'FI' })).toBeVisible();
   }
 
   expect(failed, `asset 404s: ${failed.join(', ')}`).toEqual([]);
+}
+
+async function waitForHttpOk(
+  page: import('@playwright/test').Page,
+  url: string,
+  timeoutMs: number,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await page.request.get(url);
+      if (res.status() === 200) return true;
+    } catch {
+      // retry
+    }
+    await page.waitForTimeout(500);
+  }
+  return false;
+}
+
+function startStaticServer(outputDir: string, port: number): ChildProcess {
+  return spawn(
+    'python3',
+    ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', outputDir],
+    { stdio: 'ignore', detached: true },
+  );
 }
 
 test.beforeAll(() => {
@@ -74,8 +149,6 @@ test.beforeAll(() => {
   });
   if (prod.status !== 0) throw new Error('production smoke build failed');
 });
-
-const wranglerSubdomain = 'serveri-smoke-prod';
 
 test.describe('Haalarikone Sites', () => {
   test('landing page fi light + dark', async ({ page }) => {
@@ -96,7 +169,7 @@ test.describe('Haalarikone Sites', () => {
 
   test('visual editor desktop + mobile preview', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'networkidle' });
+    await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible();
     const preview = page.frameLocator('iframe').first();
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 20_000 });
@@ -146,32 +219,54 @@ test.describe('Haalarikone Sites', () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${previewBase}`, { waitUntil: 'networkidle' });
-    await assertStyledOrgPage(page, { dark: true });
+    await assertStyledOrgPage(page, { dark: true, mobileNav: true });
     await page.screenshot({ path: join(artifactDir, 'org-home-mobile-dark.png'), fullPage: true });
   });
 
-  test.skip('org site via wrangler pages dev — styled', async ({ page }) => {
+  test('org site via static dist server (wrangler fallback)', async ({ page }) => {
+    test.setTimeout(180_000);
     const outputDir = join(process.cwd(), 'var', 'sites-dist', wranglerSubdomain);
+    const port = 8788;
+    let proc: ChildProcess | null = null;
+    let usedWrangler = false;
+
     const wrangler = spawn(
       'pnpm',
-      ['exec', 'wrangler', 'pages', 'dev', outputDir, '--port', '8788', '--ip', '127.0.0.1'],
+      ['exec', 'wrangler', 'pages', 'dev', outputDir, '--port', String(port), '--ip', '127.0.0.1'],
       { stdio: 'ignore', detached: true },
     );
     wrangler.unref();
 
-    await expect
-      .poll(async () => {
-        try {
-          const res = await page.request.get('http://127.0.0.1:8788/');
-          return res.status();
-        } catch {
-          return 0;
-        }
-      })
-      .toBe(200, { timeout: 60_000 });
+    let ready = await waitForHttpOk(page, `http://127.0.0.1:${port}/`, 25_000);
+    if (ready) {
+      usedWrangler = true;
+      proc = wrangler;
+    } else {
+      try {
+        if (wrangler.pid) process.kill(wrangler.pid, 'SIGTERM');
+      } catch {
+        // ignore
+      }
+      proc = startStaticServer(outputDir, port);
+      proc.unref();
+      ready = await waitForHttpOk(page, `http://127.0.0.1:${port}/`, 20_000);
+    }
 
-    await page.goto('http://127.0.0.1:8788/');
+    expect(
+      ready,
+      usedWrangler
+        ? 'wrangler pages dev responded'
+        : 'wrangler did not start in time; python static server should respond',
+    ).toBe(true);
+
+    await page.goto(`http://127.0.0.1:${port}/`);
     await assertStyledOrgPage(page);
-    await page.screenshot({ path: join(artifactDir, 'org-wrangler-home.png'), fullPage: true });
+    await page.screenshot({ path: join(artifactDir, 'org-static-dist-home.png'), fullPage: true });
+
+    try {
+      if (proc?.pid) process.kill(proc.pid, 'SIGTERM');
+    } catch {
+      // ignore
+    }
   });
 });

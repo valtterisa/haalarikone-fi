@@ -1,6 +1,10 @@
 'use client';
 
-import type { SiteContent } from '@haalarikone/sites-shared';
+import {
+  SITE_THEME_PRESETS,
+  type SiteContent,
+  type SiteThemePreset,
+} from '@haalarikone/sites-shared';
 import { LocalizedInput } from '@/components/sites-dashboard/localized-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +20,18 @@ export function ContentMetadataPanel({
     <div className="space-y-6">
       <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="font-display text-lg font-bold">Teema</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {(Object.keys(SITE_THEME_PRESETS) as SiteThemePreset[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`rounded-xl border px-3 py-2 text-left text-sm ${content.theme.preset === id ? 'border-green bg-green/5' : 'border-border'}`}
+              onClick={() => onChange({ ...content, theme: { ...content.theme, preset: id } })}
+            >
+              <span className="font-semibold">{SITE_THEME_PRESETS[id].label.fi}</span>
+            </button>
+          ))}
+        </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs text-muted-foreground">Haalariväri</Label>

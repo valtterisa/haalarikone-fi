@@ -19,6 +19,20 @@ export const blockSchema = z.discriminatedUnion('type', [
     subtitle: localizedStringSchema.optional(),
     ctaLabel: localizedStringSchema.optional(),
     ctaHref: z.string().optional(),
+    imageUrl: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal('featuredEvent'),
+    id: z.string(),
+    title: localizedStringSchema.optional(),
+  }),
+  z.object({
+    type: z.literal('membershipBand'),
+    id: z.string(),
+    title: localizedStringSchema,
+    body: localizedStringSchema,
+    buttonLabel: localizedStringSchema,
+    buttonHref: z.string(),
   }),
   z.object({
     type: z.literal('richText'),
@@ -110,6 +124,7 @@ export const eventItemSchema = z.object({
   body: localizedStringSchema,
   startsAt: z.string(),
   location: localizedStringSchema.optional(),
+  coverImageUrl: z.string().optional(),
 });
 
 export const newsItemSchema = z.object({
@@ -119,6 +134,7 @@ export const newsItemSchema = z.object({
   summary: localizedStringSchema,
   body: localizedStringSchema,
   publishedAt: z.string(),
+  coverImageUrl: z.string().optional(),
 });
 
 export const boardMemberSchema = z.object({
@@ -142,12 +158,25 @@ export const faqItemSchema = z.object({
   answer: localizedStringSchema,
 });
 
+export const siteSocialSchema = z.object({
+  instagram: z.string().optional(),
+  tiktok: z.string().optional(),
+  telegram: z.string().optional(),
+  discord: z.string().optional(),
+});
+
+export const siteThemePresetSchema = z.enum(['bold', 'editorial', 'playful']);
+export type SiteThemePreset = z.infer<typeof siteThemePresetSchema>;
+
 export const siteThemeSchema = z.object({
   primaryHex: z.string(),
   accentHex: z.string().optional(),
   logoUrl: z.string().optional(),
   logoBackground: z.string().nullable().optional(),
   orgName: localizedStringSchema,
+  preset: siteThemePresetSchema.optional(),
+  heroImageUrl: z.string().optional(),
+  social: siteSocialSchema.optional(),
 });
 
 export const siteContactSchema = z.object({

@@ -61,19 +61,21 @@ export function createSitesPuckConfig(
       },
     },
     categories: {
-      content: { components: ['hero', 'richText', 'cta'] },
+      spotlight: { components: ['hero', 'featuredEvent', 'membershipBand'] },
+      content: { components: ['richText', 'cta'] },
       lists: { components: ['eventList', 'newsList', 'boardGrid', 'sponsorLogos'] },
       other: { components: ['contact', 'faq', 'imageGallery'] },
     },
     components: {
       hero: {
-        label: 'Hero',
+        label: '🖼 Hero',
         fields: {
           ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           subtitleText: { type: 'textarea', label: 'Subtitle' },
           ctaLabelText: { type: 'text', label: 'Button label' },
           ctaHref: { type: 'text', label: 'Button link' },
+          imageUrl: { type: 'text', label: 'Hero image URL' },
         },
         defaultProps: {
           id: 'hero-new',
@@ -84,8 +86,35 @@ export function createSitesPuckConfig(
         },
         render: wrapRender('hero'),
       },
+      featuredEvent: {
+        label: '⭐ Next event',
+        fields: {
+          ...sharedFields(),
+          titleText: { type: 'text', label: 'Eyebrow title' },
+        },
+        defaultProps: { id: 'featured-event-new', titleText: 'Seuraava tapahtuma' },
+        render: wrapRender('featuredEvent'),
+      },
+      membershipBand: {
+        label: '💚 Membership band',
+        fields: {
+          ...sharedFields(),
+          titleText: { type: 'text', label: 'Title' },
+          bodyText: { type: 'textarea', label: 'Body' },
+          buttonLabelText: { type: 'text', label: 'Button' },
+          buttonHref: { type: 'text', label: 'Link' },
+        },
+        defaultProps: {
+          id: 'membership-band-new',
+          titleText: 'Liity jäseneksi',
+          bodyText: 'Kerro lyhyesti jäsenyyden eduista.',
+          buttonLabelText: 'Hae jäseneksi',
+          buttonHref: '/membership',
+        },
+        render: wrapRender('membershipBand'),
+      },
       richText: {
-        label: 'Text',
+        label: '📝 Text',
         fields: {
           ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },

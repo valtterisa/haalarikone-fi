@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { Page } from '@/components/page';
 import { SitesInterestLink } from '@/components/sites/sites-interest-link';
+import { SitesProductPreviewFrame } from '@/components/sites/sites-product-preview-frame';
 import { buildSitesInterestMailto, formatSitesPremiumPrice } from '@/lib/sites-contact';
 import { SITES_PRICING } from '@/lib/sites-config';
 import type { Locale } from '@/lib/slug-translations';
@@ -84,12 +85,12 @@ type FeatureItem = {
 
 function FeatureCard({ icon: Icon, title, description }: FeatureItem) {
   return (
-    <li className="rounded-xl border border-border bg-card p-5 transition hover:border-green/35 hover:bg-green/[0.03]">
-      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-green/25 bg-green/10 text-green">
-        <Icon className="h-5 w-5" weight="regular" aria-hidden="true" />
+    <li className="group rounded-2xl border border-border/80 bg-card p-6 transition duration-300 hover:-translate-y-0.5 hover:border-green/40 hover:shadow-[0_20px_50px_-30px_rgba(34,197,94,0.55)]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green text-white shadow-sm">
+        <Icon className="h-5 w-5" weight="bold" aria-hidden="true" />
       </div>
-      <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
+      <h3 className="mt-4 text-lg font-bold tracking-tight text-foreground">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
     </li>
   );
 }
@@ -213,48 +214,71 @@ export default async function SitesLandingPage({
   const steps = [1, 2, 3, 4] as const;
 
   return (
-    <Page data-testid="sites-landing">
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14">
-        <div
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-green/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-green/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <p className="text-sm font-semibold uppercase tracking-wide text-green">
-          {t('hero.eyebrow')}
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {t('hero.title')}
-        </h1>
-        <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {t('hero.subtitle')}
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <SitesInterestLink href={defaultMailto} data-testid="sites-hero-cta">
-            {t('hero.primaryCta')}
-          </SitesInterestLink>
-          <SitesInterestLink href="#pricing" variant="outline">
-            {t('hero.secondaryCta')}
-          </SitesInterestLink>
-          <Link
-            href="/sites-dashboard/signup"
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition hover:border-green/40 hover:bg-green/5"
-          >
-            Dashboard (beta)
-          </Link>
+    <Page data-testid="sites-landing" className="max-w-6xl">
+      <section className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-green">
+            {t('hero.eyebrow')}
+          </p>
+          <h1 className="mt-4 font-display text-[clamp(2.25rem,5.5vw,4.25rem)] font-extrabold leading-[1.02] tracking-tight text-foreground">
+            {locale === 'fi' ? (
+              <>
+                Verkkosivut, jotka näyttävät yhdistykseltäsi —{' '}
+                <span className="text-green">eivät pohjalta ladatulta.</span>
+              </>
+            ) : (
+              t('hero.title')
+            )}
+          </h1>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
+            {t('hero.subtitle')}
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <SitesInterestLink
+              href="/sites-dashboard/sites/new"
+              data-testid="sites-hero-cta"
+              className="!rounded-full !px-6"
+            >
+              {locale === 'fi' ? 'Aloita ilmaiseksi' : t('hero.primaryCta')}
+            </SitesInterestLink>
+            <SitesInterestLink href="#pricing" variant="outline" className="!rounded-full !px-6">
+              {t('hero.secondaryCta')}
+            </SitesInterestLink>
+            <Link
+              href="/sites-dashboard/signup"
+              className="inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
+            >
+              Dashboard (beta)
+            </Link>
+          </div>
+          <TechBadges />
         </div>
-        <TechBadges />
+        <SitesProductPreviewFrame />
       </section>
 
-      <section className="mt-14" aria-labelledby="sites-features-heading">
-        <h2 id="sites-features-heading" className="font-display text-2xl font-bold text-foreground">
+      <section className="mt-16 overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-green/10 via-card to-background px-6 py-10 sm:px-10">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-green">Editori</p>
+        <h2 className="mt-2 max-w-2xl font-display text-3xl font-extrabold tracking-tight">
+          {locale === 'fi' ? (
+            <>
+              Pikselitasolla sama kuin julkaistu sivu.{' '}
+              <span className="text-green">Kuten Framerissa.</span>
+            </>
+          ) : (
+            t('features.title')
+          )}
+        </h2>
+        <p className="mt-3 max-w-2xl text-muted-foreground">{t('features.intro')}</p>
+      </section>
+
+      <section className="mt-16" aria-labelledby="sites-features-heading">
+        <h2
+          id="sites-features-heading"
+          className="font-display text-3xl font-extrabold tracking-tight"
+        >
           {t('features.title')}
         </h2>
-        <p className="mt-2 max-w-[58ch] text-muted-foreground">{t('features.intro')}</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (
             <FeatureCard key={feature.title} {...feature} />
           ))}

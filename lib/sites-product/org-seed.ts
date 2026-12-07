@@ -4,6 +4,7 @@ import {
   createDefaultSiteContent,
   emptyLocalized,
   type LocalizedString,
+  type SiteThemePreset,
 } from '@haalarikone/sites-shared';
 import type { SiteContent } from '@haalarikone/sites-shared';
 import { absoluteAssetUrl, themeColorsFromOverallMetadata } from '@/lib/sites-product/theme-colors';
@@ -48,7 +49,11 @@ function loadBranding(slug: string) {
   return data.organizations[slug];
 }
 
-export function buildSiteContentForOrg(orgSlug: string, subdomain: string): SiteContent {
+export function buildSiteContentForOrg(
+  orgSlug: string,
+  subdomain: string,
+  preset: SiteThemePreset = 'bold',
+): SiteContent {
   const overall = loadOverall(orgSlug);
   const enrichment = loadEnrichment(orgSlug);
   const branding = loadBranding(orgSlug);
@@ -79,10 +84,13 @@ export function buildSiteContentForOrg(orgSlug: string, subdomain: string): Site
     accentHex,
     logoUrl: absoluteAssetUrl(branding?.logo),
     logoBackground: branding?.logoBackground ?? null,
+    preset,
     about:
       about.fi || about.en || about.sv
         ? about
-        : emptyLocalized('Organization description — edit in the dashboard.'),
+        : emptyLocalized(
+            'Esimerkkiteksti: tämä on paikkamerkki ainejärjestön esittelylle. Korvaa oikealla kuvauksella editorissa.',
+          ),
   });
 
   if (enrichment?.website) {

@@ -1,6 +1,20 @@
+@import '@fontsource-variable/syne';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/nunito';
+
 .hk-sites-brand-vars {
   --brand: var(--hk-brand, #65a30d);
   --overall: var(--hk-overall, #65a30d);
+  --hk-font-display: "Syne Variable", Syne, ui-sans-serif, system-ui;
+  --hk-font-body: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --hk-radius: 1.25rem;
+  --hk-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  font-family: var(--hk-font-body);
+}
+
+.hk-sites-brand-vars .font-display {
+  font-family: var(--hk-font-display);
 }
 
 .hk-sites-brand-vars .bg-brand {
@@ -15,16 +29,121 @@
   border-color: color-mix(in srgb, var(--brand) 45%, transparent);
 }
 
-.hk-sites-brand-vars .prose-site {
+.hk-section-contained {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.hk-section-full {
+  width: 100%;
+}
+
+.hk-section-band {
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.dark .hk-section-band {
+  background: color-mix(in srgb, var(--brand) 22%, #020617);
+}
+
+.hk-animate-in {
+  animation: hk-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-animate-in {
+    animation: none;
+  }
+}
+
+.hk-card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.hk-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--hk-shadow);
+}
+
+.hk-sites-card {
+  border-radius: var(--hk-radius);
+  border: 1px solid rgb(226 232 240);
+  background-color: rgb(255 255 255);
+  color: rgb(15 23 42);
+}
+
+.dark .hk-sites-card {
+  border-color: rgb(51 65 85);
+  background-color: rgb(15 23 42);
+  color: rgb(248 250 252);
+}
+
+.dark .hk-sites-card h3,
+.dark .hk-sites-card .font-semibold {
+  color: rgb(248 250 252);
+}
+
+.hk-sites-card-muted {
+  color: rgb(71 85 105);
+}
+
+.dark .hk-sites-card-muted {
+  color: rgb(203 213 225);
+}
+
+.hk-prose {
   max-width: none;
-  font-size: 1rem;
-  line-height: 1.625;
+  font-size: 1.05rem;
+  line-height: 1.7;
   color: rgb(51 65 85);
 }
 
-.hk-sites-brand-vars .prose-site h2 {
-  font-family: Arvo, ui-serif, Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 700;
+.dark .hk-prose {
+  color: rgb(226 232 240);
+}
+
+.hk-prose h2 {
+  font-family: var(--hk-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: rgb(15 23 42);
+}
+
+.dark .hk-prose h2 {
+  color: rgb(248 250 252);
+}
+
+.hk-sponsor-marquee {
+  display: flex;
+  gap: 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+}
+
+.hk-sponsor-marquee > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+.hk-editor-shell .Puck {
+  --puck-color-grey-09: hsl(var(--background));
 }

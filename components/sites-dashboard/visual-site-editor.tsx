@@ -85,15 +85,18 @@ export function VisualSiteEditor({
     }
   }
 
+  const pageItems = content.pages.filter((p) =>
+    ['home', 'organization', 'events', 'news', 'membership', 'contact', 'board'].includes(p.key),
+  );
+
   return (
-    <div className="space-y-4" data-testid="visual-site-editor">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="hk-editor-shell space-y-4" data-testid="visual-site-editor">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-gradient-to-r from-card via-card to-green/5 p-4 shadow-sm">
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-xl font-bold">
             {content.theme.orgName.fi || content.subdomain}
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Visuaalinen editori · sama ulkoasu kuin julkaistulla sivustolla ·{' '}
+          <p className="text-xs text-muted-foreground" aria-live="polite">
             {saveState === 'saving'
               ? 'Tallennetaan…'
               : saveState === 'saved'
@@ -192,20 +195,40 @@ export function VisualSiteEditor({
           }}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border [&_.Puck]:min-h-[70vh] [&_[class*='PuckCanvas']]:bg-slate-100/80 dark:[&_[class*='PuckCanvas']]:bg-slate-900/40">
-          <Puck
-            config={puckConfig}
-            data={puckData}
-            viewports={[
-              { width: 1280, height: 'auto', label: 'Desktop', icon: 'Monitor' },
-              { width: 390, height: 'auto', label: 'Mobile', icon: 'Smartphone' },
-            ]}
-            onChange={(data) => {
-              const next = applyPuckData(content, pageKey, locale, data);
-              setContent(next);
-              queueSave(next);
-            }}
-          />
+        <div className="grid gap-4 lg:grid-cols-[14rem_1fr]">
+          <aside className="hidden rounded-2xl border border-border bg-card p-3 lg:block">
+            <p className="px-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              Sivut
+            </p>
+            <ul className="mt-2 space-y-1">
+              {pageItems.map((p) => (
+                <li key={p.key}>
+                  <button
+                    type="button"
+                    className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition ${pageKey === p.key ? 'bg-green text-white' : 'hover:bg-muted'}`}
+                    onClick={() => setPageKey(p.key)}
+                  >
+                    {p.navLabel.fi || p.key}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <div className="overflow-hidden rounded-2xl border border-border shadow-sm [&_.Puck]:min-h-[72vh] [&_[class*='PuckCanvas']]:bg-[radial-gradient(circle_at_top,#f8fafc,#e2e8f0)] dark:[&_[class*='PuckCanvas']]:bg-[radial-gradient(circle_at_top,#0f172a,#020617)]">
+            <Puck
+              config={puckConfig}
+              data={puckData}
+              viewports={[
+                { width: 1280, height: 'auto', label: 'Desktop', icon: 'Monitor' },
+                { width: 390, height: 'auto', label: 'Mobile', icon: 'Smartphone' },
+              ]}
+              onChange={(data) => {
+                const next = applyPuckData(content, pageKey, locale, data);
+                setContent(next);
+                queueSave(next);
+              }}
+            />
+          </div>
         </div>
       )}
     </div>

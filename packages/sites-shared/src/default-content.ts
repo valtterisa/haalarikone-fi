@@ -1,4 +1,11 @@
-import { emptyLocalized, PAGE_PATHS, type LocalizedString, type SiteContent } from './site-content';
+import { DEMO_MEDIA } from './demo-media';
+import {
+  emptyLocalized,
+  PAGE_PATHS,
+  type LocalizedString,
+  type SiteContent,
+  type SiteThemePreset,
+} from './site-content';
 
 type SeedInput = {
   orgSlug: string;
@@ -9,6 +16,7 @@ type SeedInput = {
   logoUrl?: string;
   logoBackground?: string | null;
   about?: LocalizedString;
+  preset?: SiteThemePreset;
 };
 
 function page(
@@ -29,7 +37,7 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
   const aboutBody =
     input.about ??
     emptyLocalized(
-      'Placeholder text — replace with your organization story in the dashboard editor.',
+      'Esimerkkiteksti: olemme opiskelijavetoinen yhdistys, joka järjestää tapahtumia, tekee edunvalvontaa ja rakentaa yhteisöä. Korvaa tämä omalla esittelylläsi.',
     );
 
   return {
@@ -42,28 +50,51 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
       logoUrl: input.logoUrl,
       logoBackground: input.logoBackground ?? null,
       orgName: org,
+      preset: input.preset ?? 'bold',
+      heroImageUrl: DEMO_MEDIA.hero,
+      social: {
+        instagram: 'https://instagram.com/',
+        tiktok: 'https://tiktok.com/',
+        telegram: 'https://t.me/',
+        discord: 'https://discord.com/',
+      },
     },
     contact: {
       email: 'hallitus@example.org',
-      address: emptyLocalized('Microkatu 1, 70210 Kuopio'),
+      address: emptyLocalized('Yliopistonranta 1 D, 70210 Kuopio'),
+      mapEmbedUrl:
+        'https://maps.google.com/maps?q=University%20of%20Eastern%20Finland%20Kuopio&output=embed',
     },
     pages: [
       page('home', emptyLocalized('Etusivu'), [
         {
           type: 'hero',
           id: 'home-hero',
-          title: org,
+          title: emptyLocalized('Opiskelijaelämää, yhteenkuuluvuutta ja rohkeita projekteja'),
           subtitle: aboutBody,
           ctaLabel: emptyLocalized('Liity jäseneksi'),
           ctaHref: '/membership',
+          imageUrl: DEMO_MEDIA.hero,
         },
+        { type: 'featuredEvent', id: 'home-featured-event' },
         {
           type: 'eventList',
           id: 'home-events',
-          title: emptyLocalized('Tulevat tapahtumat'),
+          title: emptyLocalized('Tapahtumat'),
           limit: 3,
         },
-        { type: 'newsList', id: 'home-news', title: emptyLocalized('Ajankohtaista'), limit: 3 },
+        { type: 'newsList', id: 'home-news', title: emptyLocalized('Ajankohtaista'), limit: 2 },
+        { type: 'sponsorLogos', id: 'home-sponsors', title: emptyLocalized('Kumppanit') },
+        {
+          type: 'membershipBand',
+          id: 'home-membership',
+          title: emptyLocalized('Tule mukaan tekemään vuodesta ikimuistoisen'),
+          body: emptyLocalized(
+            'Jäsenenä pääset bileisiin, edunvalvontaan ja porukkaan, joka kantaa läpi opintojen.',
+          ),
+          buttonLabel: emptyLocalized('Hae jäseneksi'),
+          buttonHref: '/membership',
+        },
       ]),
       page('organization', emptyLocalized('Yhdistys'), [
         {
@@ -169,35 +200,60 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
     events: [
       {
         id: 'evt-1',
-        slug: 'opening-season',
-        title: emptyLocalized('Kauden avaus'),
-        summary: emptyLocalized('Tervetuloa tutustumaan yhdistykseen.'),
-        body: emptyLocalized('Tapahtuman kuvaus. Muokkaa hallintapaneelissa.'),
-        startsAt: new Date().toISOString(),
-        location: emptyLocalized('Yliopisto'),
+        slug: 'kauden-avaus',
+        title: emptyLocalized('Syyskuun avajaiset'),
+        summary: emptyLocalized('Tutustu hallitukseen ja vuoden ohjelmaan rentoon tunnelmaan.'),
+        body: emptyLocalized(
+          'Esimerkkikuvaus: buffa, esittäytymiskierros ja ilmoittautuminen jäsentoimintaan.',
+        ),
+        startsAt: '2026-09-04T16:00:00+03:00',
+        location: emptyLocalized('Yliopiston ruokala, Kuopio'),
+        coverImageUrl: DEMO_MEDIA.eventCover,
+      },
+      {
+        id: 'evt-2',
+        slug: 'sitsit',
+        title: emptyLocalized('Perinteiset sitsit'),
+        summary: emptyLocalized('Lauluja, ruokaa ja yökylä yhdessä perinteisissä sitseissä.'),
+        body: emptyLocalized('Esimerkkikuvaus: ikoniset laulut ja pöytälauluohjelma.'),
+        startsAt: '2026-10-17T18:00:00+03:00',
+        location: emptyLocalized('Järjestön klubi'),
+        coverImageUrl: DEMO_MEDIA.eventCoverAlt,
       },
     ],
     news: [
       {
         id: 'news-1',
-        slug: 'welcome',
-        title: emptyLocalized('Uusi verkkosivu'),
-        summary: emptyLocalized('Julkaisimme päivitetyn sivuston.'),
-        body: emptyLocalized('Uutisen sisältö. Muokkaa hallintapaneelissa.'),
-        publishedAt: new Date().toISOString().slice(0, 10),
+        slug: 'uusi-verkkosivu',
+        title: emptyLocalized('Uudet verkkosivut julkaistu'),
+        summary: emptyLocalized('Sivut on päivitetty Haalarikone Sitesillä — tervetuloa lukemaan!'),
+        body: emptyLocalized(
+          'Esimerkkiuutinen: voit muokata tämän ja muut artikkelit suoraan hallintapaneelissa.',
+        ),
+        publishedAt: '2026-08-15',
+        coverImageUrl: DEMO_MEDIA.newsCover,
       },
     ],
     board: [
       {
         id: 'b-1',
-        name: 'Chair Name',
+        name: 'Emilia Virtanen',
         role: emptyLocalized('Puheenjohtaja'),
         email: 'puheenjohtaja@example.org',
+        imageUrl: DEMO_MEDIA.boardPortrait,
       },
       {
         id: 'b-2',
-        name: 'Treasurer Name',
+        name: 'Joonas Mäkelä',
         role: emptyLocalized('Rahastonhoitaja'),
+        email: 'rahasto@example.org',
+        imageUrl: DEMO_MEDIA.boardPortraitAlt,
+      },
+      {
+        id: 'b-3',
+        name: 'Sofia Korhonen',
+        role: emptyLocalized('Viestintävastaava'),
+        imageUrl: DEMO_MEDIA.boardPortraitThird,
       },
     ],
     sponsors: [{ id: 's-1', name: 'Partner Oy', href: 'https://example.com' }],

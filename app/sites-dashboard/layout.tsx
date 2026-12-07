@@ -1,8 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Arvo, Inter } from 'next/font/google';
 import { SitesConvexProvider } from '@/components/sites-dashboard/convex-provider';
 import { DashboardHeaderAuth } from '@/components/sites-dashboard/dashboard-header-auth';
 import { ThemeProvider } from '@/components/theme-provider';
+
+const arvo = Arvo({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Haalarikone Sites',
@@ -13,30 +27,27 @@ export default function SitesDashboardLayout({ children }: { children: React.Rea
   return (
     <ThemeProvider>
       <SitesConvexProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          {/* Org site preview typography (matches published Astro output) */}
-          <link
-            href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Inter:wght@400;500;600;700&display=swap"
-            rel="stylesheet"
-          />
-          <header className="border-b border-border bg-card/80 backdrop-blur">
-            <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
+        <div
+          className={`${arvo.variable} ${inter.variable} min-h-screen bg-[radial-gradient(circle_at_top,#f8fafc,#eef2f7)] font-sans text-foreground dark:bg-[radial-gradient(circle_at_top,#0f172a,#020617)]`}
+        >
+          <header className="sticky top-0 z-40 border-b border-border/60 bg-white/80 backdrop-blur-xl dark:bg-slate-950/80">
+            <div className="mx-auto flex max-w-[90rem] items-center gap-4 px-4 py-3 sm:px-6">
               <Link
                 href="/sites-dashboard"
-                className="font-display text-lg font-bold tracking-tight"
+                className="font-display text-lg font-extrabold tracking-tight"
               >
-                Haalarikone Sites
+                Haalarikone <span className="text-green">Sites</span>
               </Link>
               <Link
                 href="/sites"
-                className="text-sm text-muted-foreground transition hover:text-green"
+                className="text-sm font-medium text-muted-foreground transition hover:text-green"
               >
                 Esittely
               </Link>
               <DashboardHeaderAuth />
             </div>
           </header>
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <main className="mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6">{children}</main>
         </div>
       </SitesConvexProvider>
     </ThemeProvider>
