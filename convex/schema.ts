@@ -20,6 +20,7 @@ export default defineSchema({
     logoStorageId: v.optional(v.id('_storage')),
     lastPublishedAt: v.optional(v.number()),
     publishOutputDir: v.optional(v.string()),
+    lastBuildMessage: v.optional(v.string()),
     updatedAt: v.number(),
     createdAt: v.number(),
   })

@@ -6,6 +6,16 @@ Dashboard: `/sites-dashboard` (Convex Auth + Convex data; no next-intl).
 
 Published org sites: **static Astro** output under `var/sites-dist/<subdomain>/`, served locally at `/sites-preview/<subdomain>/` and deployable to **Cloudflare Pages**. Published sites do **not** call Convex at runtime.
 
+## Visual editor
+
+We evaluated **Puck** (`@puckeditor/core`) vs. a custom builder. Puck provides drag-and-drop reorder, a component drawer (`+`), field sidebar, inline text editing, and desktop/mobile viewports with less maintenance than building our own.
+
+**One render path:** `packages/sites-blocks` (React) implements every block and the site chrome. The dashboard Puck canvas renders those components directly; `packages/sites-template` uses the same components at Astro build time (`@astrojs/react`), so the editor WYSIWYG matches published HTML.
+
+- Page picker + fi/en/sv locale toggle (edits the active language in stored `LocalizedString`s).
+- Autosave to Convex (~1.2s debounce) via `saveSiteContent`.
+- **Tapahtumat & hallitus** tab for events, board, and theme fields not tied to a single block.
+
 ## Architecture
 
 | Layer                         | Role                                                                                                                                                                     |
@@ -13,6 +23,7 @@ Published org sites: **static Astro** output under `var/sites-dist/<subdomain>/`
 | **Next.js (this repo)**       | Marketing, dashboard UI, local static preview route, org seed API (`/api/sites/seed-content`) using `data/overall_data.json` + branding                                  |
 | **Convex**                    | Users (Convex Auth), sites, normalized `sitePages` / `siteBlocks`, plan status, file storage for uploaded logos, actions that run Astro build + optional Wrangler deploy |
 | **`packages/sites-shared`**   | Zod content model + default IA (mirrors [serveriry.fi](https://serveriry.fi) structure, not content)                                                                     |
+| **`packages/sites-blocks`**   | Shared React blocks + header/footer/theme (dashboard Puck + Astro publish)                                                                                               |
 | **`packages/sites-template`** | Astro static site generator consuming `SITE_CONTENT_PATH` at build time                                                                                                  |
 
 ### Publish flow
@@ -60,6 +71,30 @@ Optional: install Astro template deps first:
 ```bash
 pnpm install --dir packages/sites-template
 ```
+
+## Production publish (Convex cloud)
+
+Convex Node actions cannot access your laptop filesystem. When `SITES_REPO_ROOT` is **not** set on the Convex deployment, preview/publish actions call **GitHub `repository_dispatch`** (`sites-publish`), which runs [`.github/workflows/sites-publish.yml`](../.github/workflows/sites-publish.yml):
+
+1. Workflow checks out this repo and runs `pnpm exec tsx scripts/sites-ci-publish.ts`.
+2. Script fetches site JSON from Convex using `sites/buildCi:getContentForCiBuild` and the shared secret.
+3. Astro build runs with `SITE_BASE_PATH=/` (real Pages URLs).
+4. If Cloudflare secrets are present, `wrangler pages deploy` runs.
+
+### Secrets
+
+| Where                   | Name                                             | Purpose                                                  |
+| ----------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| **GitHub repo secrets** | `SITES_CI_BUILD_SECRET`                          | Shared with Convex; protects CI content fetch            |
+|                         | `CONVEX_URL`                                     | Cloud deployment URL                                     |
+|                         | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | Optional Pages deploy                                    |
+| **Convex env**          | `SITES_CI_BUILD_SECRET`                          | Same value as GitHub                                     |
+|                         | `GITHUB_DISPATCH_TOKEN`                          | PAT with `repo` + workflow dispatch                      |
+|                         | `GITHUB_DISPATCH_REPO`                           | Optional, default `valtterisa/haalarikone-fi`            |
+|                         | `CONVEX_URL`                                     | Used when local actions run CI script (optional)         |
+|                         | `SITE_ASSET_ORIGIN`                              | Optional, e.g. `https://haalarikone.fi` for `/org-logos` |
+
+Local dev still uses `SITES_REPO_ROOT` for instant preview builds.
 
 ## Environment variables
 

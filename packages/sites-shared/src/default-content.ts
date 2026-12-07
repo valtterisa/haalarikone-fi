@@ -5,6 +5,7 @@ type SeedInput = {
   subdomain: string;
   orgName: LocalizedString;
   primaryHex: string;
+  accentHex?: string;
   logoUrl?: string;
   logoBackground?: string | null;
   about?: LocalizedString;
@@ -37,7 +38,7 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
     subdomain: input.subdomain,
     theme: {
       primaryHex: input.primaryHex,
-      accentHex: input.primaryHex,
+      accentHex: input.accentHex ?? input.primaryHex,
       logoUrl: input.logoUrl,
       logoBackground: input.logoBackground ?? null,
       orgName: org,

@@ -1,20 +1,24 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { SiteContent, SitePageKey } from '@haalarikone/sites-shared';
+import { BlockEditorPanel } from '@/components/sites-dashboard/block-editor-panel';
+import { ContentMetadataPanel } from '@/components/sites-dashboard/content-metadata-panel';
+import { Button } from '@/components/ui/button';
 
 type SiteEditorProps = {
   projectId: string;
   initialContent: SiteContent;
   planStatus: string;
-  onSave: (contentJson: string) => Promise<void>;
+  onSave: (content: SiteContent) => Promise<void>;
   onPreview: () => Promise<void>;
   onPublish: () => Promise<void>;
   onActivatePlan: () => Promise<void>;
 };
 
+type EditorTab = 'pages' | 'content' | 'advanced';
+
 export function SiteEditor({
-  projectId,
   initialContent,
   planStatus,
   onSave,
@@ -22,19 +26,11 @@ export function SiteEditor({
   onPublish,
   onActivatePlan,
 }: SiteEditorProps) {
-  const [content, setContent] = useState(() => JSON.stringify(initialContent, null, 2));
+  const [content, setContent] = useState<SiteContent>(() => structuredClone(initialContent));
   const [selectedPage, setSelectedPage] = useState<SitePageKey>('home');
+  const [tab, setTab] = useState<EditorTab>('pages');
   const [pending, setPending] = useState(false);
-
-  const parsed = useMemo(() => {
-    try {
-      return JSON.parse(content) as SiteContent;
-    } catch {
-      return null;
-    }
-  }, [content]);
-
-  const page = parsed?.pages.find((p) => p.key === selectedPage);
+  const [advancedJson, setAdvancedJson] = useState('');
 
   async function run(action: () => Promise<void>) {
     setPending(true);
@@ -47,105 +43,137 @@ export function SiteEditor({
 
   return (
     <div className="space-y-6" data-testid="site-editor">
-      <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-2xl font-bold">{initialContent.subdomain}</h1>
-          <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold uppercase">
-            {planStatus}
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold">
+              {content.theme.orgName.fi || content.subdomain}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {content.subdomain}.haalarikone.sites · {content.orgSlug}
+            </p>
+          </div>
+          <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+            {planStatus === 'active'
+              ? 'Aktiivinen'
+              : planStatus === 'trial'
+                ? 'Kokeilu'
+                : planStatus}
           </span>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Org: {initialContent.orgSlug} · Convex stores normalized pages/blocks + JSON snapshot.
-        </p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={pending} onClick={() => run(onPreview)}>
+            Päivitä esikatselu
+          </Button>
+          <Button type="button" disabled={pending} onClick={() => run(() => onSave(content))}>
+            Tallenna
+          </Button>
+          <Button type="button" variant="outline" asChild>
+            <a href={`/sites-preview/${content.subdomain}/`} target="_blank" rel="noreferrer">
+              Avaa esikatselu
+            </a>
+          </Button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => run(onPreview)}
-          className="rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:border-green/40 disabled:opacity-60"
-        >
-          Build preview (Convex action)
-        </button>
-        {planStatus !== 'active' ? (
-          <button
+      {planStatus !== 'active' ? (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+          <h2 className="font-display text-lg font-bold">Aktivoi paketti</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Julkaise sivusto verkossa aktivoimalla Haalarikone Sites -paketti. Maksu käsitellään
+            myöhemmin laskutuksella — tässä vaiheessa voit testata julkaisua.
+          </p>
+          <Button
             type="button"
+            className="mt-4"
             disabled={pending}
             onClick={() => run(onActivatePlan)}
-            className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
-            Activate plan (stub)
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => run(onPublish)}
-            className="rounded-xl bg-green px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            Publish (Astro + Pages)
-          </button>
-        )}
-        <a
-          href={`/sites-preview/${initialContent.subdomain}/`}
-          className="rounded-xl border border-green/40 px-4 py-2 text-sm font-semibold text-green"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open preview
-        </a>
-      </div>
-
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <p className="text-sm font-semibold">Pages (Serveri-style IA)</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {initialContent.pages.map((entry) => (
-            <button
-              key={entry.key}
-              type="button"
-              onClick={() => setSelectedPage(entry.key)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                selectedPage === entry.key ? 'bg-green/15 text-green' : 'bg-muted text-foreground'
-              }`}
-            >
-              {entry.key}
-            </button>
-          ))}
+            Aktivoi paketti
+          </Button>
         </div>
-        {page ? (
-          <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
-            {page.blocks.map((block) => (
-              <li key={block.id}>
-                {block.type} · {block.id}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+      ) : (
+        <div className="rounded-2xl border border-green/30 bg-green/5 p-5">
+          <h2 className="font-display text-lg font-bold">Julkaisu</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Luo tuotantoversion staattisesta sivustosta ja julkaise Cloudflare Pagesiin.
+          </p>
+          <Button type="button" className="mt-4" disabled={pending} onClick={() => run(onPublish)}>
+            Julkaise sivusto
+          </Button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ['pages', 'Sivut ja lohkot'],
+            ['content', 'Tapahtumat ja hallitus'],
+            ['advanced', 'Lisäasetukset'],
+          ] as const
+        ).map(([key, label]) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={tab === key ? 'default' : 'outline'}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </Button>
+        ))}
       </div>
 
-      <div className="space-y-3">
-        <input type="hidden" name="projectId" value={projectId} readOnly />
-        <label className="block text-sm font-semibold">
-          Site content JSON
+      {tab === 'pages' ? (
+        <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+          <div className="rounded-xl border border-border bg-card p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Sivut
+            </p>
+            <ul className="mt-2 space-y-1">
+              {content.pages.map((entry) => (
+                <li key={entry.key}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPage(entry.key)}
+                    className={`w-full rounded-lg px-2 py-1.5 text-left text-sm font-medium ${
+                      selectedPage === entry.key ? 'bg-green/15 text-green' : 'hover:bg-muted'
+                    }`}
+                  >
+                    {entry.navLabel.fi || entry.key}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <BlockEditorPanel content={content} pageKey={selectedPage} onChange={setContent} />
+        </div>
+      ) : null}
+
+      {tab === 'content' ? <ContentMetadataPanel content={content} onChange={setContent} /> : null}
+
+      {tab === 'advanced' ? (
+        <details className="rounded-xl border border-border p-4">
+          <summary className="cursor-pointer text-sm font-semibold">JSON (edistynyt)</summary>
           <textarea
-            name="contentJson"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={24}
-            className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-xs"
-            spellCheck={false}
+            className="mt-3 min-h-[240px] w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs"
+            value={advancedJson || JSON.stringify(content, null, 2)}
+            onFocus={() => {
+              if (!advancedJson) setAdvancedJson(JSON.stringify(content, null, 2));
+            }}
+            onChange={(e) => setAdvancedJson(e.target.value)}
+            onBlur={() => {
+              try {
+                const parsed = JSON.parse(advancedJson || JSON.stringify(content)) as SiteContent;
+                setContent(parsed);
+              } catch {
+                // keep structured editor state
+              }
+            }}
           />
-        </label>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => run(() => onSave(content))}
-          className="rounded-xl bg-green px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          Save to Convex
-        </button>
-      </div>
+        </details>
+      ) : null}
     </div>
   );
 }

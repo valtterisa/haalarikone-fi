@@ -6,6 +6,7 @@ import {
   type LocalizedString,
 } from '@haalarikone/sites-shared';
 import type { SiteContent } from '@haalarikone/sites-shared';
+import { absoluteAssetUrl, themeColorsFromOverallMetadata } from '@/lib/sites-product/theme-colors';
 
 type OverallRow = {
   id: string;
@@ -28,14 +29,6 @@ type EnrichmentOrg = {
 type BrandingFile = {
   organizations: Record<string, { logo?: string; logoBackground?: string | null }>;
 };
-
-function parsePrimaryHex(hexField?: string): string {
-  if (!hexField) return '#65a30d';
-  const match = hexField.match(/#([0-9a-fA-F]{3,8})\b/);
-  if (match) return `#${match[1]}`;
-  if (/white/i.test(hexField)) return '#1e293b';
-  return '#65a30d';
-}
 
 function loadEnrichment(slug: string): EnrichmentOrg | undefined {
   const raw = readFileSync(join(process.cwd(), 'data/enriched_orgs_and_schools.json'), 'utf8');
@@ -73,12 +66,18 @@ export function buildSiteContentForOrg(orgSlug: string, subdomain: string): Site
     sv: enrichment?.descriptions?.sv ?? enrichment?.descriptions?.fi ?? '',
   };
 
+  const { primaryHex, accentHex } = themeColorsFromOverallMetadata(
+    overall?.metadata?.hex,
+    branding?.logoBackground ?? null,
+  );
+
   const site = createDefaultSiteContent({
     orgSlug,
     subdomain,
     orgName,
-    primaryHex: parsePrimaryHex(overall?.metadata?.hex),
-    logoUrl: branding?.logo,
+    primaryHex,
+    accentHex,
+    logoUrl: absoluteAssetUrl(branding?.logo),
     logoBackground: branding?.logoBackground ?? null,
     about:
       about.fi || about.en || about.sv

@@ -1,24 +1,54 @@
 ---
-import { localePath, t } from '../../lib/site';
+import { localePath, site, t } from '../../lib/site';
 import type { SiteBlock } from '@haalarikone/sites-shared';
 import type { SiteLocale } from '@haalarikone/sites-shared';
 
 type Props = { block: Extract<SiteBlock, { type: 'hero' }>; locale: SiteLocale };
 const { block, locale } = Astro.props;
 const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref) : undefined;
+const overall = site.theme.primaryHex;
 ---
 
-<section class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-  <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t(block.title, locale)}</h1>
-  {block.subtitle ? <p class="mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-300">{t(block.subtitle, locale)}</p> : null}
-  {
-    block.ctaLabel && ctaHref ? (
-      <a
-        href={ctaHref}
-        class="mt-6 inline-flex rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-      >
-        {t(block.ctaLabel, locale)}
-      </a>
-    ) : null
-  }
+<section
+  data-testid="hero-block"
+  class="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900"
+>
+  <div
+    class="absolute inset-0 opacity-20 dark:opacity-30"
+    style={`background: linear-gradient(135deg, ${overall} 0%, var(--brand) 55%, #0f172a 100%);`}
+  />
+  <div class="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/20 blur-3xl" />
+  <div class="relative grid gap-6 p-8 sm:p-10 md:grid-cols-[1fr_auto] md:items-end">
+    <div>
+      <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-slate-200 dark:bg-slate-950/70 dark:text-slate-300 dark:ring-slate-700">
+        <span class="h-2 w-2 rounded-full" style={`background:${overall}`}></span>
+        {t(site.theme.orgName, locale)}
+      </p>
+      <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+        {t(block.title, locale)}
+      </h1>
+      {
+        block.subtitle ? (
+          <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-700 dark:text-slate-200">
+            {t(block.subtitle, locale)}
+          </p>
+        ) : null
+      }
+      {
+        block.ctaLabel && ctaHref ? (
+          <a
+            href={ctaHref}
+            class="mt-8 inline-flex rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:translate-y-px hover:opacity-95"
+          >
+            {t(block.ctaLabel, locale)}
+          </a>
+        ) : null
+      }
+    </div>
+    <div
+      class="hidden h-28 w-28 shrink-0 rounded-2xl border-4 border-white shadow-xl md:block dark:border-slate-800"
+      style={`background: linear-gradient(160deg, ${overall}, var(--brand));`}
+      aria-hidden="true"
+    />
+  </div>
 </section>

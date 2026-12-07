@@ -17,17 +17,35 @@ function loadContent(): SiteContent {
 
 export const site = loadContent();
 
+const astroBase = import.meta.env.BASE_URL;
+
+function withBase(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const combined = `${astroBase}${normalized.replace(/^\//, '')}`;
+  if (combined === astroBase) return astroBase;
+  return combined.endsWith('/') ? combined : `${combined}/`;
+}
+
 export function t(value: LocalizedString, locale: SiteLocale) {
   return value[locale] || value.fi;
 }
 
 export function localePath(locale: SiteLocale, path: string) {
-  if (locale === 'fi') return path.startsWith('/') ? path : `/${path}`;
+  if (locale === 'fi') {
+    return withBase(path.startsWith('/') ? path : `/${path}`);
+  }
   const clean = path.startsWith('/') ? path : `/${path}`;
-  return `/${locale}${clean === '/' ? '/' : clean}`;
+  return withBase(`/${locale}${clean === '/' ? '' : clean}`);
 }
 
 export function pageHref(locale: SiteLocale, path: string) {
-  const base = localePath(locale, path);
-  return base.endsWith('/') ? base : `${base}/`;
+  return localePath(locale, path);
+}
+
+export function assetUrl(path: string | undefined): string | undefined {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path)) return path;
+  const origin = import.meta.env.SITE_ASSET_ORIGIN;
+  if (origin && path.startsWith('/')) return `${origin.replace(/\/$/, '')}${path}`;
+  return path;
 }

@@ -5,7 +5,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import type { Id } from '@/convex/_generated/dataModel';
 import Link from 'next/link';
-import { SiteEditor } from '@/components/sites-dashboard/site-editor';
+import { VisualSiteEditor } from '@/components/sites-dashboard/visual-site-editor';
 import { siteContentSchema, type SiteContent } from '@haalarikone/sites-shared';
 import { useMemo, useState } from 'react';
 
@@ -34,66 +34,70 @@ export function SiteEditorPage({ siteId }: { siteId: string }) {
   }, [siteDoc?.site.contentJson]);
 
   if (isLoading || siteDoc === undefined) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">Ladataan…</p>;
   }
 
   if (!isAuthenticated) {
     return (
       <p className="text-sm text-muted-foreground">
         <Link href="/sites-dashboard/login" className="text-green">
-          Log in
+          Kirjaudu
         </Link>{' '}
-        to edit sites.
+        muokataksesi sivustoja.
       </p>
     );
   }
 
   if (!siteDoc || !initialContent) {
-    return <p className="text-sm text-red-600">Site not found or invalid content.</p>;
+    return (
+      <p className="text-sm text-red-600">Sivustoa ei löytynyt tai sisältö on virheellinen.</p>
+    );
   }
 
   return (
     <div className="space-y-4">
       {message ? <p className="text-sm text-green">{message}</p> : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <SiteEditor
-        projectId={siteId}
+      <VisualSiteEditor
         initialContent={initialContent}
         planStatus={siteDoc.site.planStatus}
-        onSave={async (contentJson) => {
+        onSave={async (content) => {
           setError(null);
           setMessage(null);
           try {
-            siteContentSchema.parse(JSON.parse(contentJson));
+            const contentJson = JSON.stringify(siteContentSchema.parse(content));
             await saveContent({ siteId: siteId as Id<'sites'>, contentJson });
-            setMessage('Saved to Convex (pages + blocks synced).');
+            setMessage('Tallennettu.');
           } catch {
-            setError('Invalid site content JSON.');
+            setError('Tallennus epäonnistui — tarkista kentät.');
           }
         }}
         onPreview={async () => {
           setError(null);
-          setMessage('Building preview via Convex action…');
+          setMessage('Rakennetaan esikatselua…');
           try {
             await requestPreview({ siteId: siteId as Id<'sites'> });
-            setMessage('Preview build scheduled. Open /sites-preview/ when ready.');
+            setMessage('Esikatselu päivitetty. Avaa linkki yläreunasta.');
           } catch (e) {
-            setError(e instanceof Error ? e.message : 'Preview failed');
+            setError(e instanceof Error ? e.message : 'Esikatselu epäonnistui');
           }
         }}
         onPublish={async () => {
           setError(null);
+          setMessage('Julkaisu käynnistetty…');
           try {
             await requestPublish({ siteId: siteId as Id<'sites'> });
-            setMessage('Publish scheduled (Astro build + optional Cloudflare deploy).');
+            setMessage(
+              'Julkaisu käynnissä. Staattinen sivusto päivittyy muutaman minuutin kuluttua.',
+            );
           } catch (e) {
-            setError(e instanceof Error ? e.message : 'Publish failed');
+            setError(e instanceof Error ? e.message : 'Julkaisu epäonnistui');
           }
         }}
         onActivatePlan={async () => {
           setError(null);
           await activatePlan({ siteId: siteId as Id<'sites'> });
-          setMessage('Plan activated (stub — no real charge).');
+          setMessage('Paketti aktivoitu.');
         }}
       />
     </div>

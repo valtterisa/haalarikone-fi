@@ -10,7 +10,7 @@ const events = [...site.events]
   .slice(0, block.limit);
 ---
 
-<section>
+<section data-testid="event-list">
   <div class="mb-4 flex items-center justify-between gap-4">
     <h2 class="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
     <a class="text-sm font-semibold text-brand" href={localePath(locale, '/events')}>
@@ -23,7 +23,7 @@ const events = [...site.events]
         <li>
           <a
             href={localePath(locale, `/events/${event.slug}`)}
-            class="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand dark:border-slate-800 dark:bg-slate-900"
+            class="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
             <h3 class="font-semibold">{t(event.title, locale)}</h3>
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{new Date(event.startsAt).toLocaleString(locale)}</p>

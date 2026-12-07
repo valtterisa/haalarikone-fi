@@ -6,21 +6,31 @@ import { join } from 'node:path';
 import { internalAction } from '../_generated/server';
 import { internal } from '../_generated/api';
 import { v } from 'convex/values';
+import { dispatchSitesBuild } from './githubDispatch';
 
-function runNodeBuild(repoRoot: string, contentJson: string, subdomain: string): Promise<string> {
+function runLocalAstroBuild(
+  repoRoot: string,
+  subdomain: string,
+  contentJson: string,
+  mode: 'preview' | 'production',
+): Promise<string> {
+  const workDir = join(repoRoot, 'var', 'sites-work', subdomain);
+  const contentFile = join(workDir, 'content.json');
+  mkdirSync(workDir, { recursive: true });
+  writeFileSync(contentFile, contentJson, 'utf8');
+
+  const basePath = mode === 'preview' ? `/sites-preview/${subdomain}/` : '/';
+  const outputDir = join(repoRoot, 'var', 'sites-dist', subdomain);
+
   return new Promise((resolve, reject) => {
-    const workDir = join(repoRoot, 'var', 'sites-work', subdomain);
-    const contentFile = join(workDir, 'content.json');
-    const outputDir = join(repoRoot, 'var', 'sites-dist', subdomain);
-    mkdirSync(workDir, { recursive: true });
-    writeFileSync(contentFile, contentJson, 'utf8');
-
     const child = spawn('pnpm', ['--dir', 'packages/sites-template', 'build'], {
       cwd: repoRoot,
       env: {
         ...process.env,
         SITE_CONTENT_PATH: contentFile,
         SITE_OUTPUT_DIR: outputDir,
+        SITE_BASE_PATH: basePath,
+        SITE_ASSET_ORIGIN: process.env.SITE_ASSET_ORIGIN ?? '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -95,24 +105,46 @@ async function maybeDeployPages(repoRoot: string, outputDir: string, subdomain: 
   };
 }
 
+async function buildSite(
+  siteId: string,
+  payload: { contentJson: string; subdomain: string; planStatus: string },
+  mode: 'preview' | 'production',
+) {
+  const repoRoot = process.env.SITES_REPO_ROOT;
+
+  if (repoRoot) {
+    const outputDir = await runLocalAstroBuild(
+      repoRoot,
+      payload.subdomain,
+      payload.contentJson,
+      mode,
+    );
+    return { outputDir, via: 'local' as const };
+  }
+
+  const dispatch = await dispatchSitesBuild({ siteId, subdomain: payload.subdomain, mode });
+  return { outputDir: '', via: 'github' as const, dispatch };
+}
+
 export const runPreviewBuild = internalAction({
   args: { siteId: v.id('sites') },
   handler: async (ctx, { siteId }) => {
     const payload = await ctx.runQuery(internal.sites.internalQueries.getBuildPayload, { siteId });
-    const repoRoot = process.env.SITES_REPO_ROOT;
-    if (!repoRoot) {
-      throw new Error(
-        'SITES_REPO_ROOT is not set on the Convex action environment. For local dev run `npx convex dev --local` from the repo root and set SITES_REPO_ROOT to the absolute repo path.',
-      );
+    const result = await buildSite(siteId, payload, 'preview');
+
+    if (result.via === 'local') {
+      await ctx.runMutation(internal.sites.mutationsInternal.markPublishedInternal, {
+        siteId,
+        publishOutputDir: result.outputDir,
+      });
+    } else {
+      await ctx.runMutation(internal.sites.mutationsInternal.markBuildQueuedInternal, {
+        siteId,
+        message: 'GitHub Actions preview build queued',
+      });
     }
 
-    const outputDir = await runNodeBuild(repoRoot, payload.contentJson, payload.subdomain);
-    await ctx.runMutation(internal.sites.mutationsInternal.markPublishedInternal, {
-      siteId,
-      publishOutputDir: outputDir,
-    });
-
-    return { outputDir, mode: 'preview' as const };
+    return { ...result, mode: 'preview' as const };
   },
 });
 
@@ -123,19 +155,27 @@ export const runPublishBuild = internalAction({
     if (payload.planStatus !== 'active') {
       throw new Error('PLAN_INACTIVE');
     }
-    const repoRoot = process.env.SITES_REPO_ROOT;
-    if (!repoRoot) {
-      throw new Error('SITES_REPO_ROOT is not set on the Convex action environment.');
+
+    const result = await buildSite(siteId, payload, 'production');
+
+    if (result.via === 'local') {
+      const deploy = await maybeDeployPages(
+        process.env.SITES_REPO_ROOT!,
+        result.outputDir,
+        payload.subdomain,
+      );
+      await ctx.runMutation(internal.sites.mutationsInternal.markPublishedInternal, {
+        siteId,
+        publishOutputDir: result.outputDir,
+      });
+      return { ...result, deploy, mode: 'production' as const };
     }
 
-    const outputDir = await runNodeBuild(repoRoot, payload.contentJson, payload.subdomain);
-    const deploy = await maybeDeployPages(repoRoot, outputDir, payload.subdomain);
-
-    await ctx.runMutation(internal.sites.mutationsInternal.markPublishedInternal, {
+    await ctx.runMutation(internal.sites.mutationsInternal.markBuildQueuedInternal, {
       siteId,
-      publishOutputDir: outputDir,
+      message: 'GitHub Actions publish build queued',
     });
 
-    return { outputDir, deploy };
+    return { ...result, mode: 'production' as const };
   },
 });

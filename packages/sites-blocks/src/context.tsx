@@ -1,0 +1,49 @@
+import { createContext, useContext } from 'react';
+import type { SiteContent, SiteLocale } from '@haalarikone/sites-shared';
+
+export type SiteBlocksContextValue = {
+  site: SiteContent;
+  locale: SiteLocale;
+  assetOrigin?: string;
+  previewPath?: string;
+};
+
+const SiteBlocksContext = createContext<SiteBlocksContextValue | null>(null);
+
+export function SiteBlocksProvider({
+  value,
+  children,
+}: {
+  value: SiteBlocksContextValue;
+  children: React.ReactNode;
+}) {
+  return <SiteBlocksContext.Provider value={value}>{children}</SiteBlocksContext.Provider>;
+}
+
+export function useSiteBlocks() {
+  const ctx = useContext(SiteBlocksContext);
+  if (!ctx) throw new Error('SiteBlocksProvider required');
+  return ctx;
+}
+
+export function t(value: { fi: string; en: string; sv: string }, locale: SiteLocale): string {
+  return value[locale] || value.fi;
+}
+
+export function localePath(locale: SiteLocale, path: string, basePath = '/'): string {
+  const base = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  const normalized = path.startsWith('/') ? path.slice(1) : path;
+  if (locale === 'fi') {
+    return normalized ? `${base}${normalized}${normalized.endsWith('/') ? '' : '/'}` : base;
+  }
+  const prefix = `${locale}/`;
+  const combined = normalized ? `${prefix}${normalized}` : prefix;
+  return `${base}${combined}${combined.endsWith('/') ? '' : '/'}`;
+}
+
+export function assetUrl(path: string | undefined, origin?: string): string | undefined {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path)) return path;
+  if (origin && path.startsWith('/')) return `${origin.replace(/\/$/, '')}${path}`;
+  return path;
+}

@@ -1,0 +1,68 @@
+---
+import SiteNav from './SiteNav.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { assetUrl, localePath, site, t } from '../lib/site';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { locale: SiteLocale };
+const { locale } = Astro.props;
+const orgName = t(site.theme.orgName, locale);
+const logoSrc = assetUrl(site.theme.logoUrl);
+---
+
+<header
+  data-testid="site-header"
+  class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95"
+>
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <a href={localePath(locale, '/')} class="flex min-w-0 shrink-0 items-center gap-3">
+      {
+        logoSrc ? (
+          <img
+            src={logoSrc}
+            alt=""
+            class="h-11 w-11 rounded-xl border border-slate-200 object-contain p-1 shadow-sm dark:border-slate-700"
+            style={site.theme.logoBackground ? `background:${site.theme.logoBackground}` : undefined}
+          />
+        ) : (
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-base font-bold text-white shadow-md">
+            {orgName.slice(0, 1)}
+          </span>
+        )
+      }
+      <span class="truncate font-display text-lg font-bold tracking-tight">{orgName}</span>
+    </a>
+
+    <div class="ml-auto flex items-center gap-2">
+      <ThemeToggle locale={locale} />
+      <button
+        type="button"
+        id="mobile-nav-toggle"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 md:hidden dark:border-slate-700 dark:text-slate-200"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Menu"
+      >
+        <span class="sr-only">Menu</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="hidden items-center gap-3 md:flex">
+        <SiteNav locale={locale} variant="desktop" />
+      </div>
+    </div>
+  </div>
+  <div id="mobile-nav-panel" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-slate-950">
+    <SiteNav locale={locale} variant="mobile" />
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('mobile-nav-toggle');
+  const panel = document.getElementById('mobile-nav-panel');
+  toggle?.addEventListener('click', () => {
+    const open = panel?.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+</script>

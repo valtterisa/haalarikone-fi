@@ -11,6 +11,8 @@
 import type * as auth from '../auth.js';
 import type * as http from '../http.js';
 import type * as sites_access from '../sites/access.js';
+import type * as sites_buildCi from '../sites/buildCi.js';
+import type * as sites_githubDispatch from '../sites/githubDispatch.js';
 import type * as sites_internalQueries from '../sites/internalQueries.js';
 import type * as sites_mutations from '../sites/mutations.js';
 import type * as sites_mutationsInternal from '../sites/mutationsInternal.js';
@@ -24,6 +26,8 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   http: typeof http;
   'sites/access': typeof sites_access;
+  'sites/buildCi': typeof sites_buildCi;
+  'sites/githubDispatch': typeof sites_githubDispatch;
   'sites/internalQueries': typeof sites_internalQueries;
   'sites/mutations': typeof sites_mutations;
   'sites/mutationsInternal': typeof sites_mutationsInternal;

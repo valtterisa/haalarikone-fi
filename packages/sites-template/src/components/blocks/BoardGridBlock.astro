@@ -5,21 +5,50 @@ import type { SiteLocale } from '@haalarikone/sites-shared';
 
 type Props = { block: Extract<SiteBlock, { type: 'boardGrid' }>; locale: SiteLocale };
 const { block, locale } = Astro.props;
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
 ---
 
-<section>
+<section data-testid="board-grid">
   <h2 class="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
   <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {
       site.board.map((member) => (
-        <li class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p class="font-semibold">{member.name}</p>
-          <p class="text-sm text-brand">{t(member.role, locale)}</p>
-          {member.email ? (
-            <a class="mt-2 block text-sm text-slate-600 hover:text-brand dark:text-slate-400" href={`mailto:${member.email}`}>
-              {member.email}
-            </a>
-          ) : null}
+        <li class="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand dark:border-slate-800 dark:bg-slate-900">
+          {
+            member.imageUrl ? (
+              <img
+                src={member.imageUrl}
+                alt=""
+                class="h-14 w-14 rounded-xl object-cover ring-2 ring-brand/20"
+              />
+            ) : (
+              <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-lg font-bold text-brand">
+                {initials(member.name)}
+              </span>
+            )
+          }
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 dark:text-white">{member.name}</p>
+            <p class="text-sm font-medium text-brand">{t(member.role, locale)}</p>
+            {
+              member.email ? (
+                <a
+                  class="mt-2 block truncate text-sm text-slate-600 hover:text-brand dark:text-slate-400"
+                  href={`mailto:${member.email}`}
+                >
+                  {member.email}
+                </a>
+              ) : null
+            }
+          </div>
         </li>
       ))
     }

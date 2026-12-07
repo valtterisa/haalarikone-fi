@@ -1,0 +1,230 @@
+import type { Data } from '@puckeditor/core';
+import type {
+  LocalizedString,
+  SiteBlock,
+  SiteContent,
+  SiteLocale,
+  SitePageKey,
+} from '@haalarikone/sites-shared';
+import { emptyLocalized } from '@haalarikone/sites-shared';
+
+function pickLocale(value: LocalizedString, locale: SiteLocale): string {
+  return value[locale] || value.fi;
+}
+
+function setLocale(value: LocalizedString, locale: SiteLocale, text: string): LocalizedString {
+  return { ...value, [locale]: text };
+}
+
+export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<string, unknown> {
+  const base = { id: block.id, blockType: block.type };
+  switch (block.type) {
+    case 'hero':
+      return {
+        ...base,
+        titleText: pickLocale(block.title, locale),
+        subtitleText: pickLocale(block.subtitle ?? emptyLocalized(), locale),
+        ctaLabelText: pickLocale(block.ctaLabel ?? emptyLocalized(), locale),
+        ctaHref: block.ctaHref ?? '',
+      };
+    case 'richText':
+      return {
+        ...base,
+        titleText: pickLocale(block.title ?? emptyLocalized(), locale),
+        bodyText: pickLocale(block.body, locale),
+      };
+    case 'eventList':
+    case 'newsList':
+      return {
+        ...base,
+        titleText: pickLocale(block.title, locale),
+        limit: block.limit,
+      };
+    case 'boardGrid':
+    case 'sponsorLogos':
+    case 'contact':
+    case 'faq':
+      return { ...base, titleText: pickLocale(block.title, locale) };
+    case 'cta':
+      return {
+        ...base,
+        titleText: pickLocale(block.title, locale),
+        bodyText: pickLocale(block.body, locale),
+        buttonLabelText: pickLocale(block.buttonLabel, locale),
+        buttonHref: block.buttonHref,
+      };
+    case 'imageGallery':
+      return {
+        ...base,
+        titleText: pickLocale(block.title, locale),
+        imageUrlsText: block.imageUrls.join('\n'),
+      };
+    default:
+      return base;
+  }
+}
+
+export function puckPropsToBlock(
+  type: SiteBlock['type'],
+  props: Record<string, unknown>,
+  locale: SiteLocale,
+  previous?: SiteBlock,
+): SiteBlock {
+  const id = String(props.id ?? previous?.id ?? `${type}-${crypto.randomUUID().slice(0, 8)}`);
+  const prevTitle =
+    previous && 'title' in previous
+      ? (previous as { title: LocalizedString }).title
+      : emptyLocalized();
+  const prevSubtitle =
+    previous && 'subtitle' in previous
+      ? ((previous as { subtitle?: LocalizedString }).subtitle ?? emptyLocalized())
+      : emptyLocalized();
+
+  switch (type) {
+    case 'hero':
+      return {
+        type: 'hero',
+        id,
+        title: setLocale(prevTitle, locale, String(props.titleText ?? '')),
+        subtitle: setLocale(prevSubtitle, locale, String(props.subtitleText ?? '')),
+        ctaLabel: setLocale(
+          previous?.type === 'hero' && previous.ctaLabel ? previous.ctaLabel : emptyLocalized(),
+          locale,
+          String(props.ctaLabelText ?? ''),
+        ),
+        ctaHref: String(props.ctaHref ?? '/membership'),
+      };
+    case 'richText':
+      return {
+        type: 'richText',
+        id,
+        title: setLocale(
+          previous?.type === 'richText' && previous.title ? previous.title : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+        body: setLocale(
+          previous?.type === 'richText' ? previous.body : emptyLocalized(),
+          locale,
+          String(props.bodyText ?? ''),
+        ),
+      };
+    case 'eventList':
+      return {
+        type: 'eventList',
+        id,
+        title: setLocale(
+          previous?.type === 'eventList' ? previous.title : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+        limit: Number(props.limit ?? 6),
+      };
+    case 'newsList':
+      return {
+        type: 'newsList',
+        id,
+        title: setLocale(
+          previous?.type === 'newsList' ? previous.title : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+        limit: Number(props.limit ?? 6),
+      };
+    case 'boardGrid':
+    case 'sponsorLogos':
+    case 'contact':
+    case 'faq':
+      return {
+        type,
+        id,
+        title: setLocale(
+          previous && 'title' in previous
+            ? (previous as { title: LocalizedString }).title
+            : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+      } as SiteBlock;
+    case 'cta':
+      return {
+        type: 'cta',
+        id,
+        title: setLocale(
+          previous?.type === 'cta' ? previous.title : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+        body: setLocale(
+          previous?.type === 'cta' ? previous.body : emptyLocalized(),
+          locale,
+          String(props.bodyText ?? ''),
+        ),
+        buttonLabel: setLocale(
+          previous?.type === 'cta' ? previous.buttonLabel : emptyLocalized(),
+          locale,
+          String(props.buttonLabelText ?? ''),
+        ),
+        buttonHref: String(props.buttonHref ?? '/contact'),
+      };
+    case 'imageGallery':
+      return {
+        type: 'imageGallery',
+        id,
+        title: setLocale(
+          previous?.type === 'imageGallery' ? previous.title : emptyLocalized(),
+          locale,
+          String(props.titleText ?? ''),
+        ),
+        imageUrls: String(props.imageUrlsText ?? '')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      };
+    default:
+      throw new Error(`Unknown block type ${type}`);
+  }
+}
+
+export function pageToPuckData(
+  content: SiteContent,
+  pageKey: SitePageKey,
+  locale: SiteLocale,
+): Data {
+  const page = content.pages.find((p) => p.key === pageKey);
+  if (!page) {
+    return { root: { props: {} }, content: [] };
+  }
+  return {
+    root: { props: {} },
+    content: page.blocks.map((block) => ({
+      type: block.type,
+      props: blockToPuckProps(block, locale),
+    })),
+  };
+}
+
+export function applyPuckData(
+  content: SiteContent,
+  pageKey: SitePageKey,
+  locale: SiteLocale,
+  data: Data,
+): SiteContent {
+  const pageIndex = content.pages.findIndex((p) => p.key === pageKey);
+  if (pageIndex < 0) return content;
+
+  const previousBlocks = content.pages[pageIndex].blocks;
+  const blocks = data.content.map((item, index) =>
+    puckPropsToBlock(
+      item.type as SiteBlock['type'],
+      item.props as Record<string, unknown>,
+      locale,
+      previousBlocks[index] ??
+        previousBlocks.find((b) => b.id === (item.props as { id?: string }).id),
+    ),
+  );
+
+  const pages = [...content.pages];
+  pages[pageIndex] = { ...pages[pageIndex], blocks };
+  return { ...content, pages };
+}

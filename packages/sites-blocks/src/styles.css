@@ -1,0 +1,30 @@
+.hk-sites-brand-vars {
+  --brand: var(--hk-brand, #65a30d);
+  --overall: var(--hk-overall, #65a30d);
+}
+
+.hk-sites-brand-vars .bg-brand {
+  background-color: var(--brand);
+}
+
+.hk-sites-brand-vars .text-brand {
+  color: var(--brand);
+}
+
+.hk-sites-brand-vars .border-brand {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.hk-sites-brand-vars .prose-site {
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.625;
+  color: rgb(51 65 85);
+}
+
+.hk-sites-brand-vars .prose-site h2 {
+  font-family: Arvo, ui-serif, Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgb(15 23 42);
+}

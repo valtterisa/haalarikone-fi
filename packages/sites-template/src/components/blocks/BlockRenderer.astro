@@ -1,48 +1,19 @@
 ---
-import HeroBlock from './HeroBlock.astro';
-import RichTextBlock from './RichTextBlock.astro';
-import EventListBlock from './EventListBlock.astro';
-import NewsListBlock from './NewsListBlock.astro';
-import BoardGridBlock from './BoardGridBlock.astro';
-import SponsorLogosBlock from './SponsorLogosBlock.astro';
-import CtaBlock from './CtaBlock.astro';
-import ContactBlock from './ContactBlock.astro';
-import FaqBlock from './FaqBlock.astro';
-import ImageGalleryBlock from './ImageGalleryBlock.astro';
+import { ReactPageBlocks } from '../ReactPageBlocks';
+import { site } from '../../lib/site';
 import type { SiteBlock } from '@haalarikone/sites-shared';
 import type { SiteLocale } from '@haalarikone/sites-shared';
 
 type Props = { blocks: SiteBlock[]; locale: SiteLocale };
 const { blocks, locale } = Astro.props;
+const basePath = import.meta.env.BASE_URL;
+const assetOrigin = import.meta.env.SITE_ASSET_ORIGIN ?? '';
 ---
 
-<div class="space-y-10">
-  {
-    blocks.map((block) => {
-      switch (block.type) {
-        case 'hero':
-          return <HeroBlock block={block} locale={locale} />;
-        case 'richText':
-          return <RichTextBlock block={block} locale={locale} />;
-        case 'eventList':
-          return <EventListBlock block={block} locale={locale} />;
-        case 'newsList':
-          return <NewsListBlock block={block} locale={locale} />;
-        case 'boardGrid':
-          return <BoardGridBlock block={block} locale={locale} />;
-        case 'sponsorLogos':
-          return <SponsorLogosBlock block={block} locale={locale} />;
-        case 'cta':
-          return <CtaBlock block={block} locale={locale} />;
-        case 'contact':
-          return <ContactBlock block={block} locale={locale} />;
-        case 'faq':
-          return <FaqBlock block={block} locale={locale} />;
-        case 'imageGallery':
-          return <ImageGalleryBlock block={block} locale={locale} />;
-        default:
-          return null;
-      }
-    })
-  }
-</div>
+<ReactPageBlocks
+  site={site}
+  locale={locale}
+  blocks={blocks}
+  basePath={basePath}
+  assetOrigin={assetOrigin}
+/>
