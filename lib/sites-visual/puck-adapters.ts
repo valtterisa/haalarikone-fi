@@ -12,6 +12,15 @@ function pickLocale(value: LocalizedString, locale: SiteLocale): string {
   return value[locale] || value.fi;
 }
 
+function asText(value: unknown, locale: SiteLocale): string {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && locale in value) {
+    const row = value as LocalizedString;
+    return row[locale] || row.fi || '';
+  }
+  return '';
+}
+
 function setLocale(value: LocalizedString, locale: SiteLocale, text: string): LocalizedString {
   return { ...value, [locale]: text };
 }
@@ -85,12 +94,12 @@ export function puckPropsToBlock(
       return {
         type: 'hero',
         id,
-        title: setLocale(prevTitle, locale, String(props.titleText ?? '')),
-        subtitle: setLocale(prevSubtitle, locale, String(props.subtitleText ?? '')),
+        title: setLocale(prevTitle, locale, asText(props.titleText, locale)),
+        subtitle: setLocale(prevSubtitle, locale, asText(props.subtitleText, locale)),
         ctaLabel: setLocale(
           previous?.type === 'hero' && previous.ctaLabel ? previous.ctaLabel : emptyLocalized(),
           locale,
-          String(props.ctaLabelText ?? ''),
+          asText(props.ctaLabelText, locale),
         ),
         ctaHref: String(props.ctaHref ?? '/membership'),
       };
@@ -101,12 +110,12 @@ export function puckPropsToBlock(
         title: setLocale(
           previous?.type === 'richText' && previous.title ? previous.title : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
         body: setLocale(
           previous?.type === 'richText' ? previous.body : emptyLocalized(),
           locale,
-          String(props.bodyText ?? ''),
+          asText(props.bodyText, locale),
         ),
       };
     case 'eventList':
@@ -116,7 +125,7 @@ export function puckPropsToBlock(
         title: setLocale(
           previous?.type === 'eventList' ? previous.title : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
         limit: Number(props.limit ?? 6),
       };
@@ -127,7 +136,7 @@ export function puckPropsToBlock(
         title: setLocale(
           previous?.type === 'newsList' ? previous.title : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
         limit: Number(props.limit ?? 6),
       };
@@ -143,7 +152,7 @@ export function puckPropsToBlock(
             ? (previous as { title: LocalizedString }).title
             : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
       } as SiteBlock;
     case 'cta':
@@ -153,17 +162,17 @@ export function puckPropsToBlock(
         title: setLocale(
           previous?.type === 'cta' ? previous.title : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
         body: setLocale(
           previous?.type === 'cta' ? previous.body : emptyLocalized(),
           locale,
-          String(props.bodyText ?? ''),
+          asText(props.bodyText, locale),
         ),
         buttonLabel: setLocale(
           previous?.type === 'cta' ? previous.buttonLabel : emptyLocalized(),
           locale,
-          String(props.buttonLabelText ?? ''),
+          asText(props.buttonLabelText, locale),
         ),
         buttonHref: String(props.buttonHref ?? '/contact'),
       };
@@ -174,7 +183,7 @@ export function puckPropsToBlock(
         title: setLocale(
           previous?.type === 'imageGallery' ? previous.title : emptyLocalized(),
           locale,
-          String(props.titleText ?? ''),
+          asText(props.titleText, locale),
         ),
         imageUrls: String(props.imageUrlsText ?? '')
           .split('\n')
