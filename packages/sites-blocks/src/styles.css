@@ -42,11 +42,11 @@
 }
 
 .hk-section-band {
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  background: color-mix(in srgb, var(--brand) 10%, #ffffff);
 }
 
 .dark .hk-section-band {
-  background: color-mix(in srgb, var(--brand) 22%, #020617);
+  background: color-mix(in srgb, var(--brand) 28%, #0f172a);
 }
 
 .hk-animate-in {

@@ -1,13 +1,15 @@
 import type { SiteBlock } from '@haalarikone/sites-shared';
 import { formatEventDateTime, formatNewsDate } from '@haalarikone/sites-shared';
 import { assetUrl, localePath, t, useSiteBlocks } from './context';
+import { overlayColors } from './contrast';
 import { OrgArtFallback } from './visual-fallbacks';
 
 function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const brand = site.theme.accentHex ?? site.theme.primaryHex;
   const overall = site.theme.primaryHex;
+  const { overlay, accent: brand } = overlayColors(overall, site.theme.accentHex);
   const heroImg = assetUrl(block.imageUrl ?? site.theme.heroImageUrl, assetOrigin);
+  const logoSrc = assetUrl(site.theme.logoUrl, assetOrigin);
   const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref, previewPath) : undefined;
   const preset = site.theme.preset ?? 'bold';
 
@@ -30,9 +32,9 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
           />
         )}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 bg-slate-950/40"
           style={{
-            background: `linear-gradient(115deg, color-mix(in srgb, ${overall} 92%, #000) 0%, color-mix(in srgb, ${brand} 75%, #000) 42%, rgb(2 6 23 / 0.55) 100%)`,
+            background: `linear-gradient(115deg, rgb(2 6 23 / 0.35) 0%, color-mix(in srgb, ${overlay} 72%, #020617) 45%, rgb(2 6 23 / 0.82) 100%)`,
           }}
         />
       </div>
@@ -63,14 +65,26 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
             </a>
           ) : null}
         </div>
-        <div className="hidden lg:block">
-          <div
-            className="ml-auto h-56 w-56 rotate-3 rounded-[2rem] border-4 border-white/30 shadow-2xl backdrop-blur-sm"
-            style={{
-              background: `linear-gradient(160deg, ${overall}, ${brand})`,
-              boxShadow: 'var(--hk-shadow)',
-            }}
-          />
+        <div className="hidden justify-end lg:flex">
+          {logoSrc ? (
+            <img
+              src={logoSrc}
+              alt=""
+              className="h-48 w-48 rotate-3 rounded-[2rem] border-4 border-white/40 bg-white/95 object-contain p-4 shadow-2xl"
+              style={
+                site.theme.logoBackground ? { background: site.theme.logoBackground } : undefined
+              }
+            />
+          ) : (
+            <div className="h-48 w-48 overflow-hidden rounded-[2rem] border-4 border-white/40 shadow-2xl">
+              <OrgArtFallback
+                seed={`${site.subdomain}-hero-mark`}
+                primaryHex={overlay}
+                accentHex={brand}
+                className="h-full w-full"
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -92,9 +106,9 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
       data-block-type="featuredEvent"
       data-block-id={block.id}
       data-testid="featured-event"
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
-      <div className="hk-section-band overflow-hidden rounded-[calc(var(--hk-radius)+0.5rem)] border border-slate-200/80 dark:border-slate-700">
+      <div className="overflow-hidden rounded-[calc(var(--hk-radius)+0.5rem)] border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-900">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative min-h-[16rem] lg:min-h-[22rem]">
             {cover ? (
@@ -118,8 +132,8 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
                   : 'Next event'}
             </p>
             <div className="flex items-start gap-4">
-              <motionDateBadge
-                primary={site.theme.primaryHex}
+              <EventDateBadge
+                primary={overlayColors(site.theme.primaryHex, site.theme.accentHex).overlay}
                 day={day.replace(/\D/g, '').slice(0, 2) || '–'}
               />
               <div>
@@ -150,7 +164,7 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
   );
 }
 
-function motionDateBadge({ primary, day }: { primary: string; day: string }) {
+function EventDateBadge({ primary, day }: { primary: string; day: string }) {
   return (
     <div
       className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl text-center font-display font-extrabold leading-none text-white shadow-lg"
@@ -173,9 +187,9 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
       data-block-type="eventList"
       data-block-id={block.id}
       data-testid="event-list"
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
-      <motionSectionHeader
+      <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/events', previewPath)}
         locale={locale}
@@ -231,9 +245,9 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
     <section
       data-block-type="newsList"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
-      <motionSectionHeader
+      <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/news', previewPath)}
         locale={locale}
@@ -279,13 +293,14 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
 
 function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'membershipBand' }> }) {
   const { site, locale, previewPath } = useSiteBlocks();
-  const brand = site.theme.accentHex ?? site.theme.primaryHex;
+  const { bandFrom, bandTo } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
   return (
     <section
       data-block-type="membershipBand"
       data-block-id={block.id}
-      className="hk-animate-in relative overflow-hidden py-14"
-      style={{ background: `linear-gradient(120deg, ${site.theme.primaryHex}, ${brand})` }}
+      data-testid="membership-band"
+      className="hk-animate-in relative overflow-hidden py-12"
+      style={{ background: `linear-gradient(125deg, ${bandFrom}, ${bandTo})` }}
     >
       <div className="hk-section-contained relative z-10 flex flex-col items-start gap-5 text-white sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
@@ -330,7 +345,7 @@ function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGri
       data-block-type="boardGrid"
       data-block-id={block.id}
       data-testid="board-grid"
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         {t(block.title, locale)}
@@ -380,17 +395,17 @@ function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'spons
     <section
       data-block-type="sponsorLogos"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <h2 className="font-display text-xl font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
         {t(block.title, locale)}
       </h2>
-      <div className="hk-sponsor-marquee mt-5">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {site.sponsors.map((sponsor) => (
           <a
             key={sponsor.id}
             href={sponsor.href ?? '#'}
-            className="hk-sites-card hk-card-hover flex h-24 min-w-[10rem] items-center justify-center px-6 text-center font-semibold"
+            className="hk-sites-card hk-card-hover flex h-20 items-center justify-center px-4 text-center text-sm font-semibold sm:h-24"
           >
             {sponsor.logoUrl ? (
               <img src={sponsor.logoUrl} alt={sponsor.name} className="max-h-12 object-contain" />
@@ -410,7 +425,7 @@ function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
     <section
       data-block-type="cta"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <div className="hk-section-band rounded-[var(--hk-radius)] border border-brand/30 p-8">
         <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
@@ -433,7 +448,7 @@ function ContactBlock({ block }: { block: Extract<SiteBlock, { type: 'contact' }
     <section
       data-block-type="contact"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <h2 className="font-display text-3xl font-extrabold">{t(block.title, locale)}</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -471,7 +486,7 @@ function FaqBlock({ block }: { block: Extract<SiteBlock, { type: 'faq' }> }) {
     <section
       data-block-type="faq"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
       <ul className="mt-4 space-y-3">
@@ -494,7 +509,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
     <section
       data-block-type="imageGallery"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-10"
+      className="hk-section-contained hk-animate-in py-6"
     >
       <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -512,15 +527,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
   );
 }
 
-function motionSectionHeader({
-  title,
-  href,
-  locale,
-}: {
-  title: string;
-  href: string;
-  locale: string;
-}) {
+function SectionHeader({ title, href, locale }: { title: string; href: string; locale: string }) {
   return (
     <div className="flex items-end justify-between gap-4">
       <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">

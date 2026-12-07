@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { ImageUrlField } from '@/components/sites-dashboard/editor/image-url-field';
 import type { Config } from '@puckeditor/core';
 import { SiteBlockView, SiteBlocksProvider, SiteLayout } from '@haalarikone/sites-blocks';
 import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
@@ -37,7 +40,15 @@ export function createSitesPuckConfig(
 
   return {
     root: {
-      fields: {},
+      fields: {
+        editorNote: {
+          type: 'text',
+          label: 'Sivusto',
+        },
+      },
+      defaultProps: {
+        editorNote: 'Valitse lohko esikatselusta muokataksesi kenttiä.',
+      },
       render: ({ children }: { children: ReactNode }) => {
         const site = getSite();
         const contextValue = {
@@ -75,7 +86,17 @@ export function createSitesPuckConfig(
           subtitleText: { type: 'textarea', label: 'Subtitle' },
           ctaLabelText: { type: 'text', label: 'Button label' },
           ctaHref: { type: 'text', label: 'Button link' },
-          imageUrl: { type: 'text', label: 'Hero image URL' },
+          imageUrl: {
+            type: 'custom',
+            label: 'Hero-kuva',
+            render: ({ value, onChange }) => (
+              <ImageUrlField
+                value={String(value ?? '')}
+                onChange={(v) => onChange(v)}
+                label="Hero-kuva"
+              />
+            ),
+          },
         },
         defaultProps: {
           id: 'hero-new',

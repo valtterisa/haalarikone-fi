@@ -14,7 +14,7 @@ type SiteLayoutProps = {
   chrome?: boolean;
 };
 
-function motionFooterMark({ orgName }: { orgName: string }) {
+function FooterScrollMark({ orgName }: { orgName: string }) {
   return (
     <div className="overflow-hidden border-t border-slate-800 py-6">
       <p
@@ -145,7 +145,7 @@ export function SiteLayout({
               </ul>
             </div>
           </div>
-          <motionFooterMark orgName={orgName} />
+          <FooterScrollMark orgName={orgName} />
           <div className="border-t border-slate-800 px-4 py-6 text-center text-xs text-slate-500">
             <p>
               © {new Date().getFullYear()} {orgName}

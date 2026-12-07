@@ -55,9 +55,17 @@ export function SiteEditorPage({ siteId }: { siteId: string }) {
   }
 
   return (
-    <div className="space-y-4">
-      {message ? <p className="text-sm text-green">{message}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      {message ? (
+        <p className="sr-only" aria-live="polite">
+          {message}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="border-b border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-xs text-red-600">
+          {error}
+        </p>
+      ) : null}
       <VisualSiteEditor
         initialContent={initialContent}
         planStatus={siteDoc.site.planStatus}

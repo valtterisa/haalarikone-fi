@@ -21,6 +21,19 @@ export function meetsWcagAaText(foreground: string, background: string): boolean
   return contrastRatio(foreground, background) >= 4.5;
 }
 
+export function isLightHex(hex: string): boolean {
+  return contrastRatio(hex, '#ffffff') < 2.1;
+}
+
+/** Colors safe for text overlays on photography (avoids white-haalari washing out). */
+export function overlayColors(primaryHex: string, accentHex?: string) {
+  const accent = accentHex ?? primaryHex;
+  const overlay = isLightHex(primaryHex) ? (isLightHex(accent) ? '#0f4c81' : accent) : primaryHex;
+  const bandFrom = isLightHex(accent) ? '#1e3a5f' : accent;
+  const bandTo = '#020617';
+  return { overlay, accent, bandFrom, bandTo };
+}
+
 export const SITE_DARK_PALETTE = {
   cardBg: '#1e293b',
   cardTitle: '#f8fafc',

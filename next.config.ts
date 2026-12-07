@@ -4,6 +4,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  devIndicators: {
+    appIsrStatus: false,
+    buildActivity: false,
+  },
   images: {
     unoptimized: process.env.DEPLOYMENT_PLACE === 'cloudflare' ? true : false,
     formats: ['image/avif', 'image/webp'],

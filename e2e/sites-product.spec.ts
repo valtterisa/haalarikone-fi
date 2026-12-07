@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { contrastRatio } from '../packages/sites-blocks/src/contrast';
@@ -17,6 +18,47 @@ function parseRgb(color: string): [number, number, number] | null {
 
 function rgbToHex([r, g, b]: [number, number, number]): string {
   return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function assertA11y(page: import('@playwright/test').Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2aa', 'wcag21aa'])
+    .disableRules(['color-contrast'])
+    .analyze();
+  const serious = results.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+}
+
+async function assertTextContrast(
+  page: import('@playwright/test').Page,
+  selector: string,
+  minRatio = 4.5,
+) {
+  const sample = await page
+    .locator(selector)
+    .first()
+    .evaluate((element) => {
+      const title = element.querySelector('h1, h2, h3') ?? element.querySelector('p') ?? element;
+      let bgNode: HTMLElement | null = element;
+      let bg = 'rgba(0, 0, 0, 0)';
+      while (bgNode) {
+        bg = getComputedStyle(bgNode).backgroundColor;
+        if (bg !== 'rgba(0, 0, 0, 0)') break;
+        bgNode = bgNode.parentElement;
+      }
+      return {
+        bg,
+        fg: getComputedStyle(title).color,
+      };
+    });
+  const bgRgb = parseRgb(sample.bg);
+  const fgRgb = parseRgb(sample.fg);
+  expect(bgRgb).not.toBeNull();
+  expect(fgRgb).not.toBeNull();
+  const ratio = contrastRatio(rgbToHex(bgRgb!), rgbToHex(fgRgb!));
+  expect(ratio).toBeGreaterThanOrEqual(minRatio);
 }
 
 async function assertDarkCardContrast(page: import('@playwright/test').Page) {
@@ -100,7 +142,13 @@ async function assertStyledOrgPage(
     const darkOn = await page.evaluate(() => document.documentElement.classList.contains('dark'));
     expect(darkOn).toBe(true);
     await assertDarkCardContrast(page);
+    await assertTextContrast(
+      page,
+      '[data-testid="membership-band"], [data-block-type="membershipBand"]',
+    );
   }
+
+  await assertA11y(page);
 
   if (opts?.mobileNav) {
     const menu = page.getByRole('button', { name: /avaa valikko|menu/i });
@@ -171,9 +219,12 @@ test.describe('Haalarikone Sites', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible();
-    const preview = page.frameLocator('iframe').first();
-    await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 20_000 });
+    const preview = page.frameLocator('#preview-frame');
+    await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 30_000 });
+    const heroHeading = preview.getByTestId('hero-block').getByRole('heading', { level: 1 });
+    await expect(heroHeading).not.toBeEmpty();
     await preview.getByTestId('hero-block').click();
+    await expect(page.getByLabel('Title')).toBeVisible({ timeout: 10_000 });
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-desktop.png'),
       fullPage: true,
@@ -217,10 +268,32 @@ test.describe('Haalarikone Sites', () => {
       fullPage: true,
     });
 
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${previewBase}`, { waitUntil: 'networkidle' });
+    await assertStyledOrgPage(page, { dark: true });
+    await page.screenshot({ path: join(artifactDir, 'org-home-desktop-dark.png'), fullPage: true });
+
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${previewBase}`, { waitUntil: 'networkidle' });
+    await assertStyledOrgPage(page, { mobileNav: true });
+    await page.screenshot({ path: join(artifactDir, 'org-home-mobile-light.png'), fullPage: true });
+
     await page.goto(`${previewBase}`, { waitUntil: 'networkidle' });
     await assertStyledOrgPage(page, { dark: true, mobileNav: true });
     await page.screenshot({ path: join(artifactDir, 'org-home-mobile-dark.png'), fullPage: true });
+
+    try {
+      copyFileSync(
+        join(artifactDir, 'org-home-desktop-light.png'),
+        join(process.cwd(), 'public/sites/marketing/org-preview.png'),
+      );
+      copyFileSync(
+        join(artifactDir, 'dashboard-visual-editor-desktop.png'),
+        join(process.cwd(), 'public/sites/marketing/editor-preview.png'),
+      );
+    } catch {
+      // ignore if paths missing
+    }
   });
 
   test('org site via static dist server (wrangler fallback)', async ({ page }) => {

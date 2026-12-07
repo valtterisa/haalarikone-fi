@@ -256,7 +256,13 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
         imageUrl: DEMO_MEDIA.boardPortraitThird,
       },
     ],
-    sponsors: [{ id: 's-1', name: 'Partner Oy', href: 'https://example.com' }],
+    sponsors: [
+      { id: 's-1', name: 'Reaktor', href: 'https://example.com' },
+      { id: 's-2', name: 'Gofore', href: 'https://example.com' },
+      { id: 's-3', name: 'Vincit', href: 'https://example.com' },
+      { id: 's-4', name: 'Futurice', href: 'https://example.com' },
+      { id: 's-5', name: 'Smartly', href: 'https://example.com' },
+    ],
     faq: [
       {
         id: 'faq-1',

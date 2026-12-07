@@ -51,7 +51,7 @@ export function OrgArtFallback({
           background: `repeating-linear-gradient(-45deg, ${accentHex} 0 8px, transparent 8px 16px)`,
         }}
       />
-      <motionPatch
+      <OrgPatchShape
         primary={primaryHex}
         accent={accentHex}
         rotate={rotate}
@@ -68,7 +68,7 @@ export function OrgArtFallback({
   );
 }
 
-function motionPatch({
+function OrgPatchShape({
   primary,
   accent,
   rotate,

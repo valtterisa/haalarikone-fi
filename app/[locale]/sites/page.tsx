@@ -16,7 +16,10 @@ import {
 import Link from 'next/link';
 import { Page } from '@/components/page';
 import { SitesInterestLink } from '@/components/sites/sites-interest-link';
-import { SitesProductPreviewFrame } from '@/components/sites/sites-product-preview-frame';
+import {
+  SitesLandingBento,
+  SitesProductPreviewFrame,
+} from '@/components/sites/sites-product-preview-frame';
 import { buildSitesInterestMailto, formatSitesPremiumPrice } from '@/lib/sites-contact';
 import { SITES_PRICING } from '@/lib/sites-config';
 import type { Locale } from '@/lib/slug-translations';
@@ -256,20 +259,7 @@ export default async function SitesLandingPage({
         <SitesProductPreviewFrame />
       </section>
 
-      <section className="mt-16 overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-green/10 via-card to-background px-6 py-10 sm:px-10">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-green">Editori</p>
-        <h2 className="mt-2 max-w-2xl font-display text-3xl font-extrabold tracking-tight">
-          {locale === 'fi' ? (
-            <>
-              Pikselitasolla sama kuin julkaistu sivu.{' '}
-              <span className="text-green">Kuten Framerissa.</span>
-            </>
-          ) : (
-            t('features.title')
-          )}
-        </h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">{t('features.intro')}</p>
-      </section>
+      <SitesLandingBento locale={locale} />
 
       <section className="mt-16" aria-labelledby="sites-features-heading">
         <h2
@@ -278,11 +268,22 @@ export default async function SitesLandingPage({
         >
           {t('features.title')}
         </h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => (
+        <p className="mt-2 max-w-2xl text-muted-foreground">{t('features.intro')}</p>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          {features.slice(0, 4).map((feature) => (
             <FeatureCard key={feature.title} {...feature} />
           ))}
         </ul>
+        <details className="mt-6 rounded-xl border border-border bg-card/50 p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-foreground">
+            {locale === 'fi' ? 'Lisää ominaisuuksia' : 'More features'}
+          </summary>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.slice(4).map((feature) => (
+              <FeatureCard key={feature.title} {...feature} />
+            ))}
+          </ul>
+        </details>
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{t('mcpFootnote')}</p>
       </section>
 
