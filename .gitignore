@@ -6,6 +6,7 @@ local.db
 .data/
 var/sites-work/
 var/sites-dist/
+*.tsbuildinfo
 
 # Playwright
 /test-results/
