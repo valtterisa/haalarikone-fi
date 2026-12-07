@@ -57,6 +57,11 @@
   outline-offset: 2px;
 }
 
+.hk-editor-drawer-item [class*='DrawerItem-name'],
+.hk-editor-drawer-item [class*='DrawerItem-icon'] {
+  display: none;
+}
+
 .hk-editor-drawer-item {
   border: 1px solid hsl(var(--border));
   border-radius: 10px;
