@@ -26,7 +26,7 @@ function setLocale(value: LocalizedString, locale: SiteLocale, text: string): Lo
 }
 
 export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<string, unknown> {
-  const base = { id: block.id, blockType: block.type };
+  const base = { id: block.id };
   switch (block.type) {
     case 'hero':
       return {

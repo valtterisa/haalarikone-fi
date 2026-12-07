@@ -27,7 +27,8 @@ export function useSiteBlocks() {
 }
 
 export function t(value: { fi: string; en: string; sv: string }, locale: SiteLocale): string {
-  return value[locale] || value.fi;
+  const raw = value[locale] || value.fi;
+  return typeof raw === 'string' ? raw : '';
 }
 
 export function localePath(locale: SiteLocale, path: string, basePath = '/'): string {

@@ -4,14 +4,6 @@ import { SiteBlockView, SiteBlocksProvider, SiteLayout } from '@haalarikone/site
 import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
 import { puckPropsToBlock } from '@/lib/sites-visual/puck-adapters';
 
-function blockFromRenderProps(
-  type: SiteBlock['type'],
-  props: Record<string, unknown>,
-  locale: SiteLocale,
-) {
-  return puckPropsToBlock(type, props, locale);
-}
-
 function sharedFields() {
   return {
     id: { type: 'text' as const, label: 'Block ID' },
@@ -24,7 +16,15 @@ export function createSitesPuckConfig(
   previewPath: string,
 ): Config {
   const wrapRender = (type: SiteBlock['type']) => (props: Record<string, unknown>) => {
-    const block = blockFromRenderProps(type, props, locale);
+    const previous = getSite()
+      .pages.flatMap((p) => p.blocks)
+      .find((b) => b.id === props.id);
+    const block = puckPropsToBlock(
+      type,
+      props,
+      locale,
+      previous?.type === type ? previous : undefined,
+    );
     return (
       <div
         data-puck-block={block.id}
