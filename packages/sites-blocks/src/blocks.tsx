@@ -49,7 +49,10 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white ring-1 ring-white/25 backdrop-blur-sm">
             {t(site.theme.orgName, locale)}
           </p>
-          <h1 className="font-display max-w-full text-balance text-[clamp(1.75rem,4.2vw+0.35rem,4.75rem)] font-extrabold leading-[1.08] tracking-tight [overflow-wrap:anywhere]">
+          <h1
+            lang={locale}
+            className="hk-font-display max-w-3xl hyphens-auto break-words text-[clamp(1.75rem,2.75vw+0.75rem,3.5rem)] font-extrabold leading-[1.08] tracking-tight"
+          >
             {t(block.title, locale)}
           </h1>
           {block.subtitle ? (
@@ -82,7 +85,7 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
               style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${brand} 75%, #020617), #0f172a)` }}
               aria-hidden
             >
-              <span className="font-display text-6xl font-extrabold tracking-tight text-white drop-shadow-md">
+              <span className="hk-font-display text-6xl font-extrabold tracking-tight text-white drop-shadow-md">
                 {orgInitial}
               </span>
             </div>
@@ -139,7 +142,7 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
                 day={day.replace(/\D/g, '').slice(0, 2) || '–'}
               />
               <div>
-                <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                   {t(next.title, locale)}
                 </h2>
                 <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
@@ -169,7 +172,7 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
 function EventDateBadge({ primary, day }: { primary: string; day: string }) {
   return (
     <div
-      className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl text-center font-display font-extrabold leading-none text-white shadow-lg"
+      className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl text-center hk-font-display font-extrabold leading-none text-white shadow-lg"
       style={{ background: primary }}
     >
       <span className="text-2xl">{day}</span>
@@ -225,7 +228,7 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
                   <p className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
                     {formatEventDateTime(event.startsAt, locale)}
                   </p>
-                  <h3 className="mt-2 font-display text-xl font-bold">{t(event.title, locale)}</h3>
+                  <h3 className="mt-2 hk-font-display text-xl font-bold">{t(event.title, locale)}</h3>
                   <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
                     {t(event.summary, locale)}
                   </p>
@@ -279,7 +282,7 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
                   <p className="hk-sites-card-muted text-xs font-semibold uppercase tracking-wide">
                     {formatNewsDate(item.publishedAt, locale)}
                   </p>
-                  <h3 className="mt-2 font-display text-xl font-bold">{t(item.title, locale)}</h3>
+                  <h3 className="mt-2 hk-font-display text-xl font-bold">{t(item.title, locale)}</h3>
                   <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">
                     {t(item.summary, locale)}
                   </p>
@@ -306,7 +309,7 @@ function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'mem
     >
       <div className="hk-section-contained relative z-10 flex flex-col items-start gap-5 text-white sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h2 className="hk-font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             {t(block.title, locale)}
           </h2>
           <p className="mt-3 text-lg text-white/90">{t(block.body, locale)}</p>
@@ -349,7 +352,7 @@ function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGri
       data-testid="board-grid"
       className="hk-section-contained hk-animate-in py-6"
     >
-      <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         {t(block.title, locale)}
       </h2>
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -373,7 +376,7 @@ function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGri
               )}
             </div>
             <div className="p-5">
-              <p className="font-display text-xl font-bold">{member.name}</p>
+              <p className="hk-font-display text-xl font-bold">{member.name}</p>
               <p className="text-sm font-semibold text-brand">{t(member.role, locale)}</p>
               {member.email ? (
                 <a
@@ -399,7 +402,7 @@ function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'spons
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-6"
     >
-      <h2 className="font-display text-xl font-bold uppercase tracking-[0.16em] text-slate-700 dark:text-slate-300">
+      <h2 className="hk-font-display text-xl font-bold uppercase tracking-[0.16em] text-slate-700 dark:text-slate-300">
         {t(block.title, locale)}
       </h2>
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -430,7 +433,7 @@ function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
       className="hk-section-contained hk-animate-in py-6"
     >
       <div className="hk-section-band rounded-[var(--hk-radius)] border border-brand/30 p-8">
-        <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
+        <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
         <p className="mt-3 max-w-2xl text-slate-700 dark:text-slate-200">{t(block.body, locale)}</p>
         <a
           href={localePath(locale, block.buttonHref, previewPath)}
@@ -452,7 +455,7 @@ function ContactBlock({ block }: { block: Extract<SiteBlock, { type: 'contact' }
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-6"
     >
-      <h2 className="font-display text-3xl font-extrabold">{t(block.title, locale)}</h2>
+      <h2 className="hk-font-display text-3xl font-extrabold">{t(block.title, locale)}</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="hk-sites-card space-y-3 p-6 text-slate-700 dark:text-slate-200">
           {site.contact.email ? (
@@ -490,7 +493,7 @@ function FaqBlock({ block }: { block: Extract<SiteBlock, { type: 'faq' }> }) {
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-6"
     >
-      <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
+      <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
       <ul className="mt-4 space-y-3">
         {site.faq.map((item) => (
           <li key={item.id} className="hk-sites-card p-4">
@@ -513,7 +516,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-6"
     >
-      <h2 className="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
+      <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {block.imageUrls.map((url) => (
           <li key={url}>
@@ -532,7 +535,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
 function SectionHeader({ title, href, locale }: { title: string; href: string; locale: string }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         {title}
       </h2>
       <a

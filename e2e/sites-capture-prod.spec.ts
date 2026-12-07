@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { expectEditorPublishedHeroFontParity } from './sites-editor-font-parity';
 import { expectNoPreviewHorizontalOverflow } from './sites-editor-preview-assertions';
 const artifactDir = '/opt/cursor/artifacts/sites-pr';
 const previewBase = '/sites-preview/serveri-smoke/';
@@ -63,7 +64,7 @@ test.describe('Sites PR captures (production server)', () => {
 
     await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible({ timeout: 30_000 });
-    const preview = editorPreview(page);
+    let preview = editorPreview(page);
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 45_000 });
     await expect(preview.getByTestId('hero-block').getByRole('heading', { level: 1 })).toBeVisible();
     const previewHeight = await preview.evaluate((el) => el.scrollHeight);
@@ -77,6 +78,12 @@ test.describe('Sites PR captures (production server)', () => {
       'true',
     );
     await expectNoPreviewHorizontalOverflow(preview);
+    await expectEditorPublishedHeroFontParity(page, preview, previewBase);
+
+    await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('visual-site-editor')).toBeVisible({ timeout: 30_000 });
+    preview = editorPreview(page);
+    await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 45_000 });
 
     const canvas = page.getByTestId('editor-canvas-scroll');
     await canvas.evaluate((el) => {

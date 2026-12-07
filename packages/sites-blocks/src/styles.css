@@ -6,7 +6,7 @@
 .hk-sites-brand-vars {
   --brand: var(--hk-brand, #65a30d);
   --overall: var(--hk-overall, #65a30d);
-  --hk-font-display: "Syne Variable", Syne, ui-sans-serif, system-ui;
+  --hk-font-display: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
   --hk-font-body: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
   --hk-radius: 1.25rem;
   --hk-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
@@ -62,8 +62,8 @@
   }
 }
 
-.hk-sites-brand-vars .font-display {
-  font-family: var(--hk-font-display);
+.hk-sites-brand-vars .hk-font-display {
+  font-family: var(--hk-font-display) !important;
 }
 
 .hk-sites-brand-vars .bg-brand {

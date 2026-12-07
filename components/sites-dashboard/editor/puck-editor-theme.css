@@ -56,6 +56,54 @@
 
 .hk-puck-action-bar {
   margin-top: 2.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid hsl(var(--green) / 0.45);
+  background: hsl(var(--background) / 0.96);
+  padding: 0.15rem 0.35rem;
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.hk-puck-action-bar [class*='ActionBar'] {
+  gap: 0.15rem;
+}
+
+.hk-puck-action-bar [class*='actionsAction'],
+.hk-puck-action-bar svg {
+  color: hsl(var(--foreground));
+}
+
+.hk-puck-action-bar [class*='Label'] {
+  color: hsl(var(--foreground));
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hk-puck-host #preview-frame .hk-font-display {
+  font-family: var(--hk-font-display) !important;
+}
+
+.hk-puck-host #preview-frame .hk-sites-brand-vars {
+  font-family: var(--hk-font-body) !important;
+}
+
+.hk-puck-host .hk-puck-block-outline {
+  position: relative;
+  min-height: 0;
+}
+
+.hk-puck-host [data-puck-block][data-hk-puck-selected] {
+  outline: 2px solid hsl(var(--green));
+  outline-offset: 3px;
+}
+
+.hk-puck-host [data-puck-overlay] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.hk-puck-host [data-puck-overlay] [class*='overlayWrapper'] {
+  display: none !important;
 }
 
 .hk-editor-blocks [class*='Drawer'] {

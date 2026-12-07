@@ -18,7 +18,7 @@ function FooterScrollMark({ orgName }: { orgName: string }) {
   return (
     <div className="overflow-hidden border-t border-slate-800 py-6">
       <p
-        className="select-none text-center font-display text-[clamp(2.5rem,12vw,6rem)] font-extrabold leading-none tracking-tight text-slate-800/80"
+        className="select-none text-center hk-font-display text-[clamp(2.5rem,12vw,6rem)] font-extrabold leading-none tracking-tight text-slate-800/80"
         aria-hidden
       >
         {orgName}
@@ -61,7 +61,10 @@ export function SiteLayout({
   const mapLink = site.contact.mapEmbedUrl?.replace('/embed', '') ?? undefined;
 
   return (
-    <div className="hk-sites-brand-vars min-h-full overflow-x-hidden bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div
+      lang={locale}
+      className="hk-sites-brand-vars min-h-full overflow-x-hidden bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
+    >
       <SiteThemeStyle site={site} />
       {chrome ? (
         <header
@@ -83,7 +86,7 @@ export function SiteLayout({
         <footer className="border-t border-slate-200 bg-slate-900 text-slate-200 dark:border-slate-800">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
             <div className="lg:col-span-2">
-              <p className="font-display text-2xl font-extrabold text-white">{orgName}</p>
+              <p className="hk-font-display text-2xl font-extrabold text-white">{orgName}</p>
               {site.contact.address ? (
                 <p className="mt-3 max-w-sm text-sm text-slate-300">
                   {t(site.contact.address, locale)}

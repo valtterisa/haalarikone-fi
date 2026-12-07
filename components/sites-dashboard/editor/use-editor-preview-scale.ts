@@ -23,5 +23,5 @@ export function useEditorPreviewScale(designWidth: number) {
     };
   }, [shellEl, designWidth]);
 
-  return { shellRef: setShellEl, scale, designWidth };
+  return { shellRef: setShellEl, shellEl, scale, designWidth };
 }

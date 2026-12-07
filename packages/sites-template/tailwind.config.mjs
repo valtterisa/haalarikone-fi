@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-        display: ['Arvo', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['"DM Sans Variable"', '"DM Sans"', 'system-ui', 'Segoe UI', 'sans-serif'],
+        display: ['"DM Sans Variable"', '"DM Sans"', 'system-ui', 'sans-serif'],
       },
     },
   },

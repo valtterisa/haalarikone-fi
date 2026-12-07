@@ -1,6 +1,6 @@
 'use client';
 
-import { Puck } from '@puckeditor/core';
+import { ActionBar, Puck } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import '@haalarikone/sites-blocks/styles.css';
 import './editor/puck-editor-theme.css';
@@ -148,9 +148,16 @@ export function VisualSiteEditor({
               {children}
             </div>
           ),
-          actionBar: ({ children }) => (
-            <div className="hk-puck-action-bar flex translate-y-3 items-center gap-0.5 rounded-md border border-green/45 bg-background/95 px-1 py-0.5 shadow-md backdrop-blur-md">
-              {children}
+          actionBar: ({ children, label, parentAction, dragHandle }) => (
+            <div className="hk-puck-action-bar notranslate">
+              <ActionBar>
+                <ActionBar.Group>
+                  {parentAction}
+                  {label ? <ActionBar.Label label={label} /> : null}
+                </ActionBar.Group>
+                <ActionBar.Group>{children}</ActionBar.Group>
+                {dragHandle ? <ActionBar.Group>{dragHandle}</ActionBar.Group> : null}
+              </ActionBar>
             </div>
           ),
         }}

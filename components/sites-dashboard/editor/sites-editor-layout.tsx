@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContentMetadataPanel } from '@/components/sites-dashboard/content-metadata-panel';
 import { EditorPreviewAutoHeight } from '@/components/sites-dashboard/editor/editor-preview-auto-height';
+import { EditorPreviewZoomSync } from '@/components/sites-dashboard/editor/editor-preview-zoom-sync';
 import { useEditorPreviewScale } from '@/components/sites-dashboard/editor/use-editor-preview-scale';
 
 const LOCALES: SiteLocale[] = ['fi', 'en', 'sv'];
@@ -465,8 +466,17 @@ function EditorCanvas({
     : typeof viewportWidth === 'number' && viewportWidth >= 768
       ? viewportWidth
       : 1280;
-  const { shellRef, scale } = useEditorPreviewScale(designWidth);
+  const { shellRef, shellEl, scale } = useEditorPreviewScale(designWidth);
   const scaledWidth = designWidth * scale;
+
+  useEffect(() => {
+    if (!shellEl) return;
+    const scrollRoot = shellEl.closest('[data-testid="editor-canvas-scroll"]');
+    if (!(scrollRoot instanceof HTMLElement)) return;
+    const bump = () => window.dispatchEvent(new Event('resize'));
+    scrollRoot.addEventListener('scroll', bump, { passive: true });
+    return () => scrollRoot.removeEventListener('scroll', bump);
+  }, [shellEl]);
 
   return (
     <div
@@ -489,6 +499,7 @@ function EditorCanvas({
               transformOrigin: 'top left',
             }}
           >
+            <EditorPreviewZoomSync scale={scale} />
             <Puck.Preview />
           </div>
         </div>

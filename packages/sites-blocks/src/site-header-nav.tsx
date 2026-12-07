@@ -67,7 +67,7 @@ export function SiteHeaderNav({ site, locale, previewPath = '/', assetOrigin }: 
             {orgName.slice(0, 1)}
           </span>
         )}
-        <span className="truncate font-display text-lg font-bold tracking-tight text-white">
+        <span className="truncate hk-font-display text-lg font-bold tracking-tight text-white">
           {orgName}
         </span>
       </a>

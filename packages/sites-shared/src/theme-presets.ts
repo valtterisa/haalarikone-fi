@@ -20,7 +20,7 @@ export const SITE_THEME_PRESETS: Record<SiteThemePreset, PresetTokens> = {
       en: 'Oversized type, full-color hero, high contrast.',
       sv: 'Stor typografi, färgstark hero, hög kontrast.',
     },
-    fontDisplay: '"Syne Variable", Syne, ui-sans-serif',
+    fontDisplay: '"DM Sans Variable", "DM Sans", system-ui, sans-serif',
     fontBody: '"DM Sans Variable", "DM Sans", system-ui, sans-serif',
     radius: '1.25rem',
     shadow: '0 24px 60px -24px rgb(0 0 0 / 0.45)',

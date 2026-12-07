@@ -33,10 +33,7 @@ export function createSitesPuckConfig(
       previous?.type === type ? previous : undefined,
     );
     return (
-      <div
-        data-puck-block={block.id}
-        className="hk-puck-block-outline rounded-lg ring-0 ring-green/0 data-[puck-selected]:ring-2 data-[puck-selected]:ring-green/60"
-      >
+      <div data-puck-block={block.id} className="hk-puck-block-outline">
         <SiteBlockView block={block} />
       </div>
     );
