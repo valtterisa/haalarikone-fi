@@ -25,17 +25,37 @@ function setLocale(value: LocalizedString, locale: SiteLocale, text: string): Lo
   return { ...value, [locale]: text };
 }
 
+function readHeroProp(props: Record<string, unknown>, key: string): unknown {
+  const content = props.content as Record<string, unknown> | undefined;
+  const image = props.image as Record<string, unknown> | undefined;
+  const button = props.button as Record<string, unknown> | undefined;
+  if (key === 'titleText' || key === 'subtitleText') {
+    return content?.[key] ?? props[key];
+  }
+  if (key === 'imageUrl') {
+    return image?.imageUrl ?? props.imageUrl;
+  }
+  if (key === 'ctaLabelText' || key === 'ctaHref') {
+    return button?.[key] ?? props[key];
+  }
+  return props[key];
+}
+
 export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<string, unknown> {
   const base = { id: block.id };
   switch (block.type) {
     case 'hero':
       return {
         ...base,
-        titleText: pickLocale(block.title, locale),
-        subtitleText: pickLocale(block.subtitle ?? emptyLocalized(), locale),
-        ctaLabelText: pickLocale(block.ctaLabel ?? emptyLocalized(), locale),
-        ctaHref: block.ctaHref ?? '',
-        imageUrl: block.imageUrl ?? '',
+        content: {
+          titleText: pickLocale(block.title, locale),
+          subtitleText: pickLocale(block.subtitle ?? emptyLocalized(), locale),
+        },
+        image: { imageUrl: block.imageUrl ?? '' },
+        button: {
+          ctaLabelText: pickLocale(block.ctaLabel ?? emptyLocalized(), locale),
+          ctaHref: block.ctaHref ?? '',
+        },
       };
     case 'featuredEvent':
       return {
@@ -108,15 +128,19 @@ export function puckPropsToBlock(
       return {
         type: 'hero',
         id,
-        title: setLocale(prevTitle, locale, asText(props.titleText, locale)),
-        subtitle: setLocale(prevSubtitle, locale, asText(props.subtitleText, locale)),
+        title: setLocale(prevTitle, locale, asText(readHeroProp(props, 'titleText'), locale)),
+        subtitle: setLocale(
+          prevSubtitle,
+          locale,
+          asText(readHeroProp(props, 'subtitleText'), locale),
+        ),
         ctaLabel: setLocale(
           previous?.type === 'hero' && previous.ctaLabel ? previous.ctaLabel : emptyLocalized(),
           locale,
-          asText(props.ctaLabelText, locale),
+          asText(readHeroProp(props, 'ctaLabelText'), locale),
         ),
-        ctaHref: String(props.ctaHref ?? '/membership'),
-        imageUrl: String(props.imageUrl ?? '') || undefined,
+        ctaHref: String(readHeroProp(props, 'ctaHref') ?? '/membership'),
+        imageUrl: String(readHeroProp(props, 'imageUrl') ?? '') || undefined,
       };
     case 'featuredEvent':
       return {

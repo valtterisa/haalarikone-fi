@@ -7,9 +7,13 @@ import { SiteBlockView, SiteBlocksProvider, SiteLayout } from '@haalarikone/site
 import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
 import { puckPropsToBlock } from '@/lib/sites-visual/puck-adapters';
 
-function sharedFields() {
+function heroImageField() {
   return {
-    id: { type: 'text' as const, label: 'Block ID' },
+    type: 'custom' as const,
+    label: 'Kuva',
+    render: ({ value, onChange }: { value: unknown; onChange: (v: string) => void }) => (
+      <ImageUrlField value={String(value ?? '')} onChange={onChange} />
+    ),
   };
 }
 
@@ -81,36 +85,41 @@ export function createSitesPuckConfig(
       hero: {
         label: '🖼 Hero',
         fields: {
-          ...sharedFields(),
-          titleText: { type: 'text', label: 'Title' },
-          subtitleText: { type: 'textarea', label: 'Subtitle' },
-          ctaLabelText: { type: 'text', label: 'Button label' },
-          ctaHref: { type: 'text', label: 'Button link' },
-          imageUrl: {
-            type: 'custom',
-            label: 'Hero-kuva',
-            render: ({ value, onChange }) => (
-              <ImageUrlField
-                value={String(value ?? '')}
-                onChange={(v) => onChange(v)}
-                label="Hero-kuva"
-              />
-            ),
+          content: {
+            type: 'object',
+            label: 'Sisältö',
+            objectFields: {
+              titleText: { type: 'text', label: 'Otsikko' },
+              subtitleText: { type: 'textarea', label: 'Ingressi' },
+            },
+          },
+          image: {
+            type: 'object',
+            label: 'Kuva',
+            objectFields: {
+              imageUrl: heroImageField(),
+            },
+          },
+          button: {
+            type: 'object',
+            label: 'Painike',
+            objectFields: {
+              ctaLabelText: { type: 'text', label: 'Teksti' },
+              ctaHref: { type: 'text', label: 'Linkki' },
+            },
           },
         },
         defaultProps: {
           id: 'hero-new',
-          titleText: 'Otsikko',
-          subtitleText: 'Ingressi',
-          ctaLabelText: 'Lue lisää',
-          ctaHref: '/membership',
+          content: { titleText: 'Otsikko', subtitleText: 'Ingressi' },
+          image: { imageUrl: '' },
+          button: { ctaLabelText: 'Lue lisää', ctaHref: '/membership' },
         },
         render: wrapRender('hero'),
       },
       featuredEvent: {
         label: '⭐ Next event',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Eyebrow title' },
         },
         defaultProps: { id: 'featured-event-new', titleText: 'Seuraava tapahtuma' },
@@ -119,7 +128,6 @@ export function createSitesPuckConfig(
       membershipBand: {
         label: '💚 Membership band',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           bodyText: { type: 'textarea', label: 'Body' },
           buttonLabelText: { type: 'text', label: 'Button' },
@@ -137,7 +145,6 @@ export function createSitesPuckConfig(
       richText: {
         label: '📝 Text',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           bodyText: { type: 'textarea', label: 'Body' },
         },
@@ -147,7 +154,6 @@ export function createSitesPuckConfig(
       eventList: {
         label: 'Events',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           limit: { type: 'number', label: 'Max items' },
         },
@@ -157,7 +163,6 @@ export function createSitesPuckConfig(
       newsList: {
         label: 'News',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           limit: { type: 'number', label: 'Max items' },
         },
@@ -167,7 +172,6 @@ export function createSitesPuckConfig(
       boardGrid: {
         label: 'Board',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'board-new', titleText: 'Hallitus' },
@@ -176,7 +180,6 @@ export function createSitesPuckConfig(
       sponsorLogos: {
         label: 'Sponsors',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'sponsors-new', titleText: 'Kumppanit' },
@@ -185,7 +188,6 @@ export function createSitesPuckConfig(
       cta: {
         label: 'CTA',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           bodyText: { type: 'textarea', label: 'Body' },
           buttonLabelText: { type: 'text', label: 'Button' },
@@ -203,7 +205,6 @@ export function createSitesPuckConfig(
       contact: {
         label: 'Contact',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'contact-new', titleText: 'Yhteystiedot' },
@@ -212,7 +213,6 @@ export function createSitesPuckConfig(
       faq: {
         label: 'FAQ',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'faq-new', titleText: 'UKK' },
@@ -221,7 +221,6 @@ export function createSitesPuckConfig(
       imageGallery: {
         label: 'Gallery',
         fields: {
-          ...sharedFields(),
           titleText: { type: 'text', label: 'Title' },
           imageUrlsText: { type: 'textarea', label: 'Image URLs (one per line)' },
         },

@@ -18,6 +18,7 @@ import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-sh
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContentMetadataPanel } from '@/components/sites-dashboard/content-metadata-panel';
+import { EditorPreviewAutoHeight } from '@/components/sites-dashboard/editor/editor-preview-auto-height';
 
 const LOCALES: SiteLocale[] = ['fi', 'en', 'sv'];
 
@@ -90,6 +91,11 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
   }
 
   useEffect(() => {
+    setViewport(1280);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- default to desktop on mount
+  }, []);
+
+  useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
         e.preventDefault();
@@ -115,6 +121,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="visual-site-editor">
+      <EditorPreviewAutoHeight />
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-md">
         <SaveStatusDot status={saveState} />
         <div className="min-w-0">
@@ -144,6 +151,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
             <ViewportButton
               active={!isMobileViewport}
               title="Desktop"
+              testId="editor-viewport-desktop"
               onClick={() => setViewport(1280)}
             >
               <Desktop className="h-4 w-4" weight="bold" />
@@ -151,6 +159,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
             <ViewportButton
               active={isMobileViewport}
               title="Mobile"
+              testId="editor-viewport-mobile"
               onClick={() => setViewport(390)}
             >
               <DeviceMobile className="h-4 w-4" weight="bold" />
@@ -373,23 +382,27 @@ function ViewportButton({
   active,
   children,
   title,
+  testId,
   onClick,
 }: {
   active: boolean;
   children: ReactNode;
   title: string;
+  testId?: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       title={title}
+      data-testid={testId}
       className={cn(
         'rounded-md p-1.5 transition',
         active
           ? 'bg-background text-foreground shadow-sm'
           : 'text-muted-foreground hover:text-foreground',
       )}
+      aria-pressed={active}
       onClick={onClick}
     >
       {children}
@@ -437,19 +450,15 @@ function EditorCanvas({
 }) {
   const width = isMobileViewport ? 390 : typeof viewportWidth === 'number' ? viewportWidth : 1280;
   return (
-    <div className="pointer-events-none flex h-full items-start justify-center overflow-auto p-4 md:p-6">
+    <div
+      className="hk-editor-canvas-scroll flex h-full min-h-0 justify-center overflow-y-auto overflow-x-hidden p-4 md:p-6"
+      data-testid="editor-canvas-scroll"
+    >
       <div
-        className="hk-puck-canvas-frame pointer-events-auto w-full transition-[max-width] duration-200"
-        style={{ maxWidth: isMobileViewport ? 390 : '100%' }}
+        className="hk-puck-canvas-frame w-full transition-[max-width] duration-200"
+        style={{ maxWidth: isMobileViewport ? 390 : width }}
       >
-        <div
-          className="mx-auto overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/5"
-          style={{
-            width: isMobileViewport ? width : '100%',
-            maxWidth: '100%',
-            minHeight: isMobileViewport ? '40rem' : '44rem',
-          }}
-        >
+        <div className="mx-auto overflow-visible rounded-xl bg-white shadow-2xl ring-1 ring-black/10 dark:bg-slate-950">
           <Puck.Preview />
         </div>
       </div>

@@ -1,5 +1,7 @@
 /* Haalarikone Sites — Puck skin (no stock chrome) */
 .hk-puck-host .Puck {
+  height: auto !important;
+  min-height: 100%;
   --puck-color-grey-01: hsl(var(--background));
   --puck-color-grey-02: hsl(var(--muted));
   --puck-color-grey-03: hsl(var(--border));
@@ -10,7 +12,6 @@
   --puck-color-azure-04: hsl(var(--green));
   --puck-font-family: var(--font-inter), system-ui, sans-serif;
   visibility: visible !important;
-  height: 100% !important;
   background: transparent !important;
   font-family: var(--font-inter), system-ui, sans-serif;
 }
@@ -20,22 +21,26 @@
   background: transparent !important;
 }
 
-.hk-puck-host .Puck [class*='PuckCanvas-inner'] {
-  align-items: flex-start;
-  padding: 24px;
+.hk-puck-host [data-puck-preview],
+.hk-puck-host #preview-frame {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
 }
 
-.hk-puck-host .Puck [class*='PuckCanvas-root'] {
-  border-radius: 12px;
-  box-shadow:
-    0 0 0 1px hsl(var(--border) / 0.8),
-    0 24px 64px -32px rgb(0 0 0 / 0.35);
-  overflow: hidden;
-  background: #fff;
+.hk-puck-host [class*='PuckPreview'] {
+  height: auto !important;
+  min-height: 0 !important;
 }
 
-.dark .hk-puck-host .Puck [class*='PuckCanvas-root'] {
-  background: #0f172a;
+.hk-puck-host [class*='PuckPreview-frame'] {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.hk-puck-action-bar {
+  margin-top: 2.75rem;
 }
 
 .hk-editor-blocks [class*='Drawer'] {

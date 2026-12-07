@@ -219,12 +219,15 @@ test.describe('Haalarikone Sites', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible();
-    const preview = page.frameLocator('#preview-frame');
+    const preview = page.locator('#preview-frame');
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 30_000 });
     const heroHeading = preview.getByTestId('hero-block').getByRole('heading', { level: 1 });
     await expect(heroHeading).not.toBeEmpty();
-    await preview.getByTestId('hero-block').click();
-    await expect(page.getByLabel('Title')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('editor-rail-layers').click();
+    await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
+    await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({
+      timeout: 10_000,
+    });
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-desktop.png'),
       fullPage: true,

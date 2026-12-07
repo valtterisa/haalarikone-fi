@@ -5,6 +5,10 @@ const artifactDir = '/opt/cursor/artifacts/sites-pr';
 const previewBase = '/sites-preview/serveri-smoke/';
 const repoRoot = process.cwd();
 
+function editorPreview(page: import('@playwright/test').Page) {
+  return page.locator('#preview-frame');
+}
+
 test.beforeAll(() => {
   mkdirSync(artifactDir, { recursive: true });
   for (const file of readdirSync(artifactDir)) {
@@ -40,7 +44,9 @@ test.describe('Sites PR captures (production server)', () => {
     await page.screenshot({ path: join(artifactDir, 'dashboard-signup.png'), fullPage: true });
 
     await page.goto('/sites-dashboard/overview-fixture', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('dashboard-app-shell')).toBeVisible();
     await expect(page.getByTestId('sites-overview-fixture')).toBeVisible();
+    await expect(page.getByTestId('dashboard-user-menu')).toBeVisible();
     await page.screenshot({
       path: join(artifactDir, 'dashboard-sites-overview.png'),
       fullPage: true,
@@ -50,19 +56,41 @@ test.describe('Sites PR captures (production server)', () => {
     await page.screenshot({ path: join(artifactDir, 'dashboard-onboarding.png'), fullPage: true });
 
     await page.goto('/sites-dashboard/settings-fixture', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('dashboard-app-shell')).toBeVisible();
     await expect(page.getByTestId('site-settings')).toBeVisible();
     await page.screenshot({ path: join(artifactDir, 'dashboard-settings.png'), fullPage: true });
 
     await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible({ timeout: 30_000 });
-    const preview = page.frameLocator('#preview-frame');
+    const preview = editorPreview(page);
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 45_000 });
-    await preview.getByTestId('hero-block').scrollIntoViewIfNeeded();
+    await expect(preview.getByTestId('hero-block').getByRole('heading', { level: 1 })).toBeVisible();
+    const previewHeight = await preview.evaluate((el) => el.scrollHeight);
+    expect(previewHeight).toBeGreaterThan(1200);
+
+    const canvas = page.getByTestId('editor-canvas-scroll');
+    await canvas.evaluate((el) => {
+      el.scrollTop = 900;
+    });
+    await expect(
+      preview.getByTestId('event-list').getByRole('heading', { name: /Tapahtumat/i }),
+    ).toBeVisible({ timeout: 15_000 });
+    await canvas.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await page.getByTestId('editor-viewport-desktop').click();
 
     await page.getByTestId('editor-rail-pages').click();
+    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute('aria-pressed', 'true');
+    await canvas.evaluate((el) => {
+      el.scrollTop = 380;
+    });
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-desktop.png'),
       fullPage: true,
+    });
+    await canvas.evaluate((el) => {
+      el.scrollTop = 0;
     });
 
     await page.getByTestId('editor-rail-blocks').click();
@@ -71,15 +99,17 @@ test.describe('Sites PR captures (production server)', () => {
       fullPage: true,
     });
 
+    await page.getByTestId('editor-viewport-desktop').click();
     await page.getByTestId('editor-rail-layers').click();
     await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
-    await expect(page.getByText('Title', { exact: false }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Block ID', { exact: true })).toHaveCount(0);
     await page.screenshot({
       path: join(artifactDir, 'dashboard-editor-block-selected.png'),
       fullPage: true,
     });
 
-    await page.locator('button[title="Mobile"]').click();
+    await page.getByTestId('editor-viewport-mobile').click();
     await page.waitForTimeout(800);
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-mobile.png'),
@@ -151,5 +181,26 @@ test.describe('Sites PR captures (production server)', () => {
       join(artifactDir, 'org-home-desktop-light.png'),
       join(repoRoot, 'public/sites/marketing/org-preview.png'),
     );
+  });
+
+  test('artifact count', async () => {
+    const pngs = readdirSync(artifactDir).filter((f) => f.endsWith('.png') && !f.startsWith('.'));
+    expect(pngs).toEqual(
+      expect.arrayContaining([
+        'dashboard-signup.png',
+        'dashboard-sites-overview.png',
+        'dashboard-onboarding.png',
+        'dashboard-settings.png',
+        'dashboard-visual-editor-desktop.png',
+        'dashboard-editor-blocks-open.png',
+        'dashboard-editor-block-selected.png',
+        'dashboard-visual-editor-mobile.png',
+        'landing-fi-light.png',
+        'landing-fi-dark.png',
+        'org-home-desktop-light.png',
+        'org-home-mobile-dark.png',
+      ]),
+    );
+    expect(pngs.length).toBeGreaterThanOrEqual(22);
   });
 });

@@ -4,20 +4,24 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { DashboardHeaderAuth } from '@/components/sites-dashboard/dashboard-header-auth';
-import { Moon, Sun } from '@phosphor-icons/react';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { DashboardAppShell } from '@/components/sites-dashboard/dashboard-app-shell';
+import { DashboardThemeToggle } from '@/components/sites-dashboard/dashboard-theme-toggle';
 
 const EDITOR_ROUTE = /^\/sites-dashboard\/sites\/[^/]+$/;
 const EDITOR_FIXTURE = /^\/sites-dashboard\/visual-fixture\/?$/;
+const APP_FIXTURE = /^\/sites-dashboard\/(overview-fixture|settings-fixture)\/?$/;
 
 export function DashboardChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '';
   const isEditor = EDITOR_ROUTE.test(pathname) || EDITOR_FIXTURE.test(pathname);
+  const isAppFixture = APP_FIXTURE.test(pathname);
 
   if (isEditor) {
     return <EditorChromeFrame>{children}</EditorChromeFrame>;
+  }
+
+  if (isAppFixture) {
+    return <DashboardAppShell>{children}</DashboardAppShell>;
   }
 
   return (
@@ -64,22 +68,3 @@ function EditorChromeFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function DashboardThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-  const dark = resolvedTheme === 'dark';
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      className="h-9 w-9 p-0"
-      aria-label={dark ? 'Vaalea tila' : 'Tumma tila'}
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
-    >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </Button>
-  );
-}

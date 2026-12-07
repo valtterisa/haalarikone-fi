@@ -110,7 +110,7 @@ export function VisualSiteEditor({
         config={puckConfig}
         data={puckData}
         height="100%"
-        iframe={{ enabled: true, waitForStyles: false, syncHostStyles: true }}
+        iframe={{ enabled: false }}
         viewports={[
           { width: 1280, height: 'auto', label: 'Desktop', icon: 'Monitor' },
           { width: 390, height: 'auto', label: 'Mobile', icon: 'Smartphone' },
@@ -148,14 +148,9 @@ export function VisualSiteEditor({
               {children}
             </div>
           ),
-          actionBar: ({ children, label }) => (
-            <div className="rounded-lg border border-green/40 bg-background/95 px-2 py-1 shadow-lg backdrop-blur-sm">
-              {label ? (
-                <p className="mb-1 px-1 text-[10px] font-bold uppercase tracking-wide text-green">
-                  {label}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap gap-1">{children}</div>
+          actionBar: ({ children }) => (
+            <div className="hk-puck-action-bar flex translate-y-3 items-center gap-0.5 rounded-md border border-green/45 bg-background/95 px-1 py-0.5 shadow-md backdrop-blur-md">
+              {children}
             </div>
           ),
         }}

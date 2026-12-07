@@ -27,8 +27,15 @@ test.describe('Sites dashboard UI', () => {
 
     await page.goto('/sites-dashboard/visual-fixture', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('visual-site-editor')).toBeVisible();
-    const preview = page.frameLocator('#preview-frame');
+    const preview = page.locator('#preview-frame');
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 30_000 });
+    const canvas = page.getByTestId('editor-canvas-scroll');
+    await canvas.evaluate((el) => {
+      el.scrollTop = 900;
+    });
+    await expect(
+      preview.getByTestId('event-list').getByRole('heading', { name: /Tapahtumat/i }),
+    ).toBeVisible({ timeout: 15_000 });
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-desktop.png'),
       fullPage: true,
@@ -42,7 +49,7 @@ test.describe('Sites dashboard UI', () => {
 
     await page.getByTestId('editor-rail-layers').click();
     await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
-    await expect(page.getByText('Title', { exact: false }).first()).toBeVisible({
+    await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({
       timeout: 10_000,
     });
     await page.screenshot({
