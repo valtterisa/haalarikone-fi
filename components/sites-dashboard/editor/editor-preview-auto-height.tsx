@@ -20,6 +20,15 @@ export function EditorPreviewAutoHeight() {
       }
       const height = Math.max(innerHeight, 720);
       frame.style.minHeight = `${height}px`;
+      const scaler = document.querySelector('[data-testid="editor-preview-scaler"]');
+      const inner = scaler?.firstElementChild;
+      if (scaler instanceof HTMLElement && inner instanceof HTMLElement) {
+        const scale = Number(scaler.dataset.scale ?? '1');
+        if (scale > 0 && scale <= 1) {
+          const scaled = Math.max((inner.scrollHeight || height) * scale, 240);
+          scaler.style.height = `${scaled}px`;
+        }
+      }
     }
 
     sync();

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { expectNoPreviewHorizontalOverflow } from './sites-editor-preview-assertions';
 const artifactDir = '/opt/cursor/artifacts/sites-pr';
 const previewBase = '/sites-preview/serveri-smoke/';
 const repoRoot = process.cwd();
@@ -67,6 +68,15 @@ test.describe('Sites PR captures (production server)', () => {
     await expect(preview.getByTestId('hero-block').getByRole('heading', { level: 1 })).toBeVisible();
     const previewHeight = await preview.evaluate((el) => el.scrollHeight);
     expect(previewHeight).toBeGreaterThan(1200);
+    await expect(page.getByTestId('editor-preview-scaler')).toHaveAttribute(
+      'data-design-width',
+      '1280',
+    );
+    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expectNoPreviewHorizontalOverflow(preview);
 
     const canvas = page.getByTestId('editor-canvas-scroll');
     await canvas.evaluate((el) => {
@@ -104,12 +114,31 @@ test.describe('Sites PR captures (production server)', () => {
     await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
     await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText('Block ID', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute('aria-pressed', 'true');
+    await expectNoPreviewHorizontalOverflow(preview);
+    const heroH1 = preview.getByTestId('hero-block').getByRole('heading', { level: 1 });
+    const clipped = await heroH1.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = range.getClientRects();
+      const box = el.getBoundingClientRect();
+      for (const r of rects) {
+        if (r.right > box.right + 2) return true;
+      }
+      return false;
+    });
+    expect(clipped).toBe(false);
     await page.screenshot({
       path: join(artifactDir, 'dashboard-editor-block-selected.png'),
       fullPage: true,
     });
 
     await page.getByTestId('editor-viewport-mobile').click();
+    await expect(page.getByTestId('editor-preview-scaler')).toHaveAttribute(
+      'data-design-width',
+      '390',
+    );
+    await expectNoPreviewHorizontalOverflow(preview);
     await page.waitForTimeout(800);
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-mobile.png'),
@@ -174,6 +203,7 @@ test.describe('Sites PR captures (production server)', () => {
         await expect(page.locator('html.dark')).toHaveCount(0);
       }
       await expect(page.getByTestId('site-header')).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(shot.mobile ? 700 : 400);
       await page.screenshot({ path: join(artifactDir, shot.path), fullPage: true });
     }
 

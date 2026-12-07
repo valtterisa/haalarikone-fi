@@ -23,9 +23,24 @@
 
 .hk-puck-host [data-puck-preview],
 .hk-puck-host #preview-frame {
+  width: 100% !important;
+  max-width: none !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
+  overflow-x: hidden !important;
+}
+
+/* Sticky + CSS transform on the canvas scaler breaks header width; keep chrome in-flow. */
+.hk-puck-host .hk-sites-brand-vars header {
+  position: relative !important;
+  top: auto !important;
+  width: 100%;
+}
+
+.hk-puck-host [class*='DropZone'] {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .hk-puck-host [class*='PuckPreview'] {

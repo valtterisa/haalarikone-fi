@@ -13,12 +13,13 @@ import {
   Database,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContentMetadataPanel } from '@/components/sites-dashboard/content-metadata-panel';
 import { EditorPreviewAutoHeight } from '@/components/sites-dashboard/editor/editor-preview-auto-height';
+import { useEditorPreviewScale } from '@/components/sites-dashboard/editor/use-editor-preview-scale';
 
 const LOCALES: SiteLocale[] = ['fi', 'en', 'sv'];
 
@@ -74,23 +75,34 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
 
   const isMobileViewport = viewportWidth === 390;
 
+  const viewportPresets = [
+    { width: 1280, height: 'auto' as const },
+    { width: 390, height: 'auto' as const },
+  ];
+
   function setViewport(width: number) {
-    const options = viewports.options ?? [];
-    const match = options.find((v) => v.width === width) ?? options[0];
-    if (!match) return;
+    const options =
+      viewports.options && viewports.options.length > 0 ? viewports.options : viewportPresets;
+    const match =
+      options.find((v) => v.width === width) ?? options.find((v) => v.width === 1280) ?? options[0];
     dispatch({
       type: 'setUi',
       ui: {
         viewports: {
           ...viewports,
-          current: { ...viewports.current, width: match.width, height: match.height ?? 'auto' },
+          options,
+          current: {
+            ...viewports.current,
+            width: typeof match.width === 'number' ? match.width : 1280,
+            height: match.height ?? 'auto',
+          },
         },
       },
       recordHistory: false,
     });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setViewport(1280);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- default to desktop on mount
   }, []);
@@ -448,18 +460,37 @@ function EditorCanvas({
   isMobileViewport: boolean;
   viewportWidth: number | string;
 }) {
-  const width = isMobileViewport ? 390 : typeof viewportWidth === 'number' ? viewportWidth : 1280;
+  const designWidth = isMobileViewport
+    ? 390
+    : typeof viewportWidth === 'number' && viewportWidth >= 768
+      ? viewportWidth
+      : 1280;
+  const { shellRef, scale } = useEditorPreviewScale(designWidth);
+  const scaledWidth = designWidth * scale;
+
   return (
     <div
       className="hk-editor-canvas-scroll flex h-full min-h-0 justify-center overflow-y-auto overflow-x-hidden p-4 md:p-6"
       data-testid="editor-canvas-scroll"
     >
-      <div
-        className="hk-puck-canvas-frame w-full transition-[max-width] duration-200"
-        style={{ maxWidth: isMobileViewport ? 390 : width }}
-      >
-        <div className="mx-auto overflow-visible rounded-xl bg-white shadow-2xl ring-1 ring-black/10 dark:bg-slate-950">
-          <Puck.Preview />
+      <div ref={shellRef} className="w-full max-w-full">
+        <div
+          className="hk-puck-canvas-frame mx-auto"
+          style={{ width: scaledWidth }}
+          data-testid="editor-preview-scaler"
+          data-design-width={designWidth}
+          data-scale={scale.toFixed(3)}
+        >
+          <div
+            className="rounded-xl bg-white shadow-2xl ring-1 ring-black/10 dark:bg-slate-950"
+            style={{
+              width: designWidth,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+            }}
+          >
+            <Puck.Preview />
+          </div>
         </div>
       </div>
     </div>

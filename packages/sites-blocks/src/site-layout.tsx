@@ -61,7 +61,7 @@ export function SiteLayout({
   const mapLink = site.contact.mapEmbedUrl?.replace('/embed', '') ?? undefined;
 
   return (
-    <div className="hk-sites-brand-vars min-h-full bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div className="hk-sites-brand-vars min-h-full overflow-x-hidden bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
       <SiteThemeStyle site={site} />
       {chrome ? (
         <header
@@ -78,7 +78,7 @@ export function SiteLayout({
           </div>
         </header>
       ) : null}
-      <main>{children}</main>
+      <main className="min-w-0 overflow-x-hidden">{children}</main>
       {chrome ? (
         <footer className="border-t border-slate-200 bg-slate-900 text-slate-200 dark:border-slate-800">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">

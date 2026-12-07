@@ -75,7 +75,7 @@ export function SiteHeaderNav({ site, locale, previewPath = '/', assetOrigin }: 
       <div className="ml-auto flex items-center gap-2">
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white md:hidden"
+          className="hk-site-nav-mobile-btn inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
@@ -90,7 +90,10 @@ export function SiteHeaderNav({ site, locale, previewPath = '/', assetOrigin }: 
             />
           </svg>
         </button>
-        <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Main">
+        <nav
+          className="hk-site-nav-desktop min-w-0 max-w-full flex-wrap items-center justify-end gap-0.5 text-xs font-medium lg:gap-1 lg:text-sm"
+          aria-label="Main"
+        >
           {NAV_KEYS.map((key) => {
             const page = site.pages.find((p) => p.key === key);
             if (!page) return null;
@@ -98,14 +101,14 @@ export function SiteHeaderNav({ site, locale, previewPath = '/', assetOrigin }: 
               <a
                 key={key}
                 href={localePath(locale, page.path, previewPath)}
-                className="rounded-lg px-3 py-2 text-slate-200 transition hover:bg-white/10 hover:text-white"
+                className="rounded-lg px-2 py-1.5 text-slate-200 transition hover:bg-white/10 hover:text-white lg:px-3 lg:py-2"
               >
                 {t(page.navLabel, locale)}
               </a>
             );
           })}
         </nav>
-        <div className="ml-2 hidden items-center gap-1 text-xs font-semibold md:flex">
+        <div className="hk-site-locale-desktop ml-2 items-center gap-1 text-xs font-semibold">
           {localeLinks}
         </div>
       </div>
@@ -113,7 +116,7 @@ export function SiteHeaderNav({ site, locale, previewPath = '/', assetOrigin }: 
       {open ? (
         <div
           id={panelId}
-          className="absolute left-0 right-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-4 shadow-lg dark:border-slate-700 dark:bg-slate-900 md:hidden"
+          className="hk-site-mobile-panel absolute left-0 right-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-4 shadow-lg dark:border-slate-700 dark:bg-slate-900"
         >
           <nav className="flex flex-col gap-1" aria-label="Main">
             {NAV_KEYS.map((key) => {
