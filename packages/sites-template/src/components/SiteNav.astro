@@ -1,0 +1,55 @@
+---
+import { localePath, site, t } from '../lib/site';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { locale: SiteLocale };
+const { locale } = Astro.props;
+
+const primaryPages = site.pages.filter((p) =>
+  ['home', 'organization', 'events', 'news', 'membership', 'studies', 'partners', 'contact'].includes(
+    p.key,
+  ),
+);
+const locales: SiteLocale[] = ['fi', 'en', 'sv'];
+const localeLabels = { fi: 'FI', en: 'EN', sv: 'SV' };
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<nav aria-label="Main" class="hidden items-center gap-1 text-sm font-medium md:flex">
+  {
+    primaryPages
+      .filter((p) => p.key !== 'home')
+      .map((page) => {
+        const href = localePath(locale, page.path);
+        const active = currentPath === href || currentPath.startsWith(`${href}/`);
+        return (
+          <a
+            href={href.endsWith('/') ? href : `${href}/`}
+            class:list={[
+              'rounded-md px-2 py-1 transition',
+              active ? 'text-brand' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+            ]}
+          >
+            {t(page.navLabel, locale)}
+          </a>
+        );
+      })
+  }
+</nav>
+
+<div class="flex items-center gap-1 text-xs font-semibold md:ml-2">
+  {
+    locales.map((loc) => (
+      <a
+        href={loc === 'fi' ? '/' : `/${loc}/`}
+        class:list={[
+          'rounded px-1.5 py-0.5',
+          loc === locale ? 'bg-brand text-white' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white',
+        ]}
+        hreflang={loc}
+      >
+        {localeLabels[loc]}
+      </a>
+    ))
+  }
+</div>

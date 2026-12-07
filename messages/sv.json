@@ -473,6 +473,123 @@
     "9": "Tystare här än i en föreläsningssal när man frågar efter volontärer för en projektgrupp. 🤔 Klicka på sök och fyll denna tomhet!",
     "10": "Server ry GOD TIER! Serveriii!!!! <33333 Min redan trasiga mentala hälsa gick medan jag kodade detta :) Men ja prova att använda den sökningen ovan!"
   },
+  "sites": {
+    "meta": {
+      "title": "Haalarikone Sites | Färdiga webbplatser för studentorganisationer",
+      "description": "Snabba, snygga och sökmotorvänliga webbplatser för finska studentorganisationer. Egna färger och logotyp, tre språk, egen domän och AI-uppdateringar."
+    },
+    "nav": {
+      "label": "Haalarikone Sites",
+      "shortLabel": "Sites",
+      "description": "Färdiga webbplatser för ämnesföreningar och nationer"
+    },
+    "hero": {
+      "eyebrow": "Nyhet",
+      "title": "Haalarikone Sites",
+      "subtitle": "Färdiga webbplatser för er ämnesförening, nation eller studentförening — mobil först, som Overallmaskinen.",
+      "primaryCta": "Visa intresse",
+      "secondaryCta": "Se priser"
+    },
+    "features": {
+      "title": "Det här får ni",
+      "intro": "En statisk, snabb och sökmotorvänlig sida med organisationens färger och logotyp. Overallmaskinen känner redan till era färger — sidan byggs runt dem.",
+      "performance": {
+        "title": "Snabbt och mobil först",
+        "description": "Snygga sidor, bra SEO och statisk Astro i bakgrunden. Fungerar naturligt på mobilen."
+      },
+      "branding": {
+        "title": "Egna färger och logotyp",
+        "description": "Webbplatsen följer organisationens profil. Färgerna finns redan i Haalarikone — inget extra arbete."
+      },
+      "blocks": {
+        "title": "Byggblock från instrumentpanelen",
+        "description": "Evenemang, styrelse, sponsorer, medlemskap, nyheter samt overall- och organisationsinfo — allt på ett ställe."
+      },
+      "languages": {
+        "title": "Finska, svenska och engelska",
+        "description": "Innehåll på tre språk, som mångspråkiga organisationer behöver."
+      },
+      "domain": {
+        "title": "Egen domän ingår",
+        "description": "Publicera på er egen adress, inte en tillfällig underdomän."
+      },
+      "handover": {
+        "title": "Enkelt årligt styrelsebyte",
+        "description": "När styrelsen byts överförs rättigheter och innehåll strukturerat till nästa team."
+      },
+      "ai": {
+        "title": "Uppdatera genom att chatta",
+        "description": "Efter beställning ansluter ni Haalarikone Sites MCP till Claude eller ChatGPT med OAuth. Klistra in en Instagram-text eller skärmdump — den blir ett evenemang."
+      }
+    },
+    "howItWorks": {
+      "title": "Så här kommer ni igång",
+      "step1": {
+        "title": "Registrera er i instrumentpanelen",
+        "description": "Skapa konto för organisationen och börja bygga."
+      },
+      "step2": {
+        "title": "Bygg webbplatsen",
+        "description": "Välj block och innehåll i webbinstrumentpanelen."
+      },
+      "step3": {
+        "title": "Betala och publicera",
+        "description": "Årsvis fakturering — passar kassören."
+      },
+      "step4": {
+        "title": "MCP-redigering",
+        "description": "Efter betalning låses MCP-redigering upp: uppdatera sidan via chatten."
+      }
+    },
+    "pricing": {
+      "title": "Priser",
+      "intro": "Tydliga priser. Webbbetalning är inte live än — visa intresse så onboardingar vi er.",
+      "subscription": {
+        "name": "Haalarikone Sites",
+        "price": "99 € / år",
+        "description": "Webbplats, egen domän, tre språk och instrumentpanelen. Faktureras årligen — faktura OK för kassören.",
+        "cta": "Visa intresse"
+      },
+      "setup": {
+        "name": "Färdigt paket",
+        "price": "500 €",
+        "priceNote": "engångs",
+        "description": "Vi bygger sidan och flyttar ert gamla innehåll.",
+        "cta": "Be om offert"
+      },
+      "custom": {
+        "name": "Skräddarsydd utveckling",
+        "price": "70 € / timme",
+        "description": "Särskilda önskemål eller integrationer — timdebitering.",
+        "cta": "Fråga mer"
+      },
+      "premium": {
+        "name": "Premium unikt tema",
+        "askPrice": "Fråga om pris",
+        "description": "En unik design i toppskiktet för organisationer som vill ha det bästa.",
+        "cta": "Kontakta oss"
+      },
+      "popular": "Populär"
+    },
+    "mcpFootnote": "ChatGPT:s anpassade anslutningar med skrivbehörighet kräver Business-, Enterprise- eller Edu-abonnemang. Claude fungerar med gratis konto.",
+    "finalCta": {
+      "title": "Intresserad för er organisation?",
+      "description": "Visa intresse — vi meddelar när registrering och betalning i instrumentpanelen är tillgängliga.",
+      "button": "Skicka e-post"
+    },
+    "orgPromo": {
+      "title": "Behöver er organisation en webbplats?",
+      "description": "Haalarikone Sites: färdiga sidor i era färger, tre språk och AI-uppdateringar.",
+      "link": "Utforska Haalarikone Sites"
+    },
+    "mailto": {
+      "subject": "Haalarikone Sites — intresse",
+      "body": "Hej,\n\nVi är intresserade av Haalarikone Sites för vår organisation.\n\nOrganisation:\nKontakt:\n",
+      "bodyWithOrg": "Hej,\n\nVi är intresserade av Haalarikone Sites.\n\nOrganisation: {org}\nKontakt:\n",
+      "setupSubject": "Haalarikone Sites — färdigt paket",
+      "premiumSubject": "Haalarikone Sites — premiumtema"
+    }
+  },
   "meta": {
     "siteName": "Overallmaskinen",
     "defaultTitle": "Overallmaskinen | Alla studentoverallfärger i Finland",

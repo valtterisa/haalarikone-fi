@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@haalarikone/sites-shared": ["../sites-shared/src/index.ts"]
+    }
+  }
+}

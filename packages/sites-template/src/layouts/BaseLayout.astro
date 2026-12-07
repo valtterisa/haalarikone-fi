@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { localePath, site, t } from '../lib/site';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = {
+  locale: SiteLocale;
+  title?: string;
+  description?: string;
+};
+
+const { locale, title, description } = Astro.props;
+const pageTitle = title ? `${title} · ${t(site.theme.orgName, locale)}` : t(site.theme.orgName, locale);
+const primary = site.theme.primaryHex;
+---
+
+<!doctype html>
+<html lang={locale} class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description ? <meta name="description" content={description} /> : null}
+    <style is:inline define:vars={{ primary }}>
+      :root {
+        --brand: var(--primary);
+      }
+      .bg-brand {
+        background-color: var(--primary);
+      }
+      .text-brand {
+        color: var(--primary);
+      }
+      .border-brand {
+        border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-white"
+    >
+      {locale === 'fi' ? 'Siirry sisältöön' : locale === 'sv' ? 'Hoppa till innehåll' : 'Skip to content'}
+    </a>
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+      <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+        <a href={localePath(locale, '/')} class="flex min-w-0 items-center gap-3 font-semibold">
+          {
+            site.theme.logoUrl ? (
+              <img
+                src={site.theme.logoUrl}
+                alt=""
+                class="h-10 w-10 rounded-md border border-slate-200 object-contain p-1 dark:border-slate-700"
+                style={site.theme.logoBackground ? `background:${site.theme.logoBackground}` : undefined}
+              />
+            ) : (
+              <span class="flex h-10 w-10 items-center justify-center rounded-md bg-brand text-sm font-bold text-white">
+                {t(site.theme.orgName, locale).slice(0, 1)}
+              </span>
+            )
+          }
+          <span class="truncate">{t(site.theme.orgName, locale)}</span>
+        </a>
+        <div class="ml-auto flex items-center gap-2">
+          <ThemeToggle locale={locale} />
+          <SiteNav locale={locale} />
+        </div>
+      </div>
+    </header>
+    <main id="main" class="flex-1">
+      <div class="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <slot />
+      </div>
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>

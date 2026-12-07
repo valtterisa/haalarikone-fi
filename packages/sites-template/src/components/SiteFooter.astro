@@ -1,0 +1,27 @@
+---
+import { localePath, site, t } from '../lib/site';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { locale: SiteLocale };
+const { locale } = Astro.props;
+const footerPages = site.pages.filter((p) => ['links', 'privacy', 'aboutSite'].includes(p.key));
+---
+
+<footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+  <div class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-slate-600 dark:text-slate-400">
+      © {new Date().getFullYear()} {t(site.theme.orgName, locale)}
+    </p>
+  <ul class="flex flex-wrap gap-3 text-sm">
+    {
+      footerPages.map((page) => (
+        <li>
+          <a class="text-slate-600 hover:text-brand dark:text-slate-400" href={localePath(locale, page.path)}>
+            {t(page.navLabel, locale)}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  </div>
+</footer>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlockRenderer from './blocks/BlockRenderer.astro';
+import { t } from '../lib/site';
+import type { SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import { site } from '../lib/site';
+
+type Props = { locale: SiteLocale; pageKey: SitePageKey };
+const { locale, pageKey } = Astro.props;
+const page = site.pages.find((entry) => entry.key === pageKey);
+if (!page) {
+  throw new Error(`Unknown page key: ${pageKey}`);
+}
+---
+
+<BaseLayout locale={locale} title={t(page.navLabel, locale)}>
+  <BlockRenderer blocks={page.blocks} locale={locale} />
+</BaseLayout>

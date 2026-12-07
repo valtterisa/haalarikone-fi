@@ -1,0 +1,13 @@
+---
+import { t } from '../../lib/site';
+import type { SiteBlock } from '@haalarikone/sites-shared';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { block: Extract<SiteBlock, { type: 'richText' }>; locale: SiteLocale };
+const { block, locale } = Astro.props;
+---
+
+<section class="prose-site">
+  {block.title ? <h2>{t(block.title, locale)}</h2> : null}
+  <p>{t(block.body, locale)}</p>
+</section>

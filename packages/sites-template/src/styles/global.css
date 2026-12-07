@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.prose-site {
+  @apply max-w-none text-base leading-relaxed text-slate-700 dark:text-slate-200;
+}
+
+.prose-site h2 {
+  @apply font-display text-2xl font-bold text-slate-900 dark:text-white;
+}
+
+.prose-site p + p {
+  @apply mt-4;
+}

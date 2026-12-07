@@ -20,7 +20,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@haalarikone/sites-shared": ["./packages/sites-shared/src/index.ts"],
+      "@/convex/*": ["./convex/*"]
     }
   },
   "include": [

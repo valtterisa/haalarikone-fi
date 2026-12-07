@@ -22,6 +22,7 @@ import { getFinnishName } from '@/lib/get-finnish-name';
 import { splitCsv } from '@/lib/popular-destinations';
 import { Buildings, CaretRight, GraduationCap, MapPin } from '@phosphor-icons/react/ssr';
 import SuggestChangeCard from '@/components/suggest-change-card';
+import { SitesOrgPromo } from '@/components/sites/sites-org-promo';
 import { EnrichmentAbout, EnrichmentWebsiteLink } from '@/components/enrichment-info';
 import { getEnrichedOrganization } from '@/lib/load-enrichment';
 import { ogImageAlt, ogImageUrl } from '@/lib/og/og-image-url';
@@ -396,6 +397,12 @@ export default async function OverallPage({ params }: Props) {
             </div>
           </div>
         )}
+
+        <SitesOrgPromo
+          title={t('sites.orgPromo.title')}
+          description={t('sites.orgPromo.description')}
+          linkLabel={t('sites.orgPromo.link')}
+        />
 
         <SuggestChangeCard
           title={t('overall.errorTitle')}

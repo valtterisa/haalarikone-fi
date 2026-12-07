@@ -12,6 +12,12 @@ Find out what color overall a student in a specific field wears.
 - **Explore culture:**  
   Discover and learn about the colorful traditions of Finnish student life.
 
+## Haalarikone Sites
+
+Paid subproduct for student organization websites: marketing at `/sites`, dashboard at `/sites-dashboard`, static org sites built with Astro and published to Cloudflare Pages. **Backend: Convex** (auth, sites/pages/blocks, plan status, file storage, build/deploy actions). Published sites are fully static and do not call Convex at runtime.
+
+See **[docs/HK_SITES.md](docs/HK_SITES.md)** for architecture, local Convex setup (`npx convex dev` + `npx @convex-dev/auth`), env vars, and Cloudflare deployment notes.
+
 ## Live Site and Analytics
 
 Check out the live project at: [haalarikone.fi](https://haalarikone.fi)
