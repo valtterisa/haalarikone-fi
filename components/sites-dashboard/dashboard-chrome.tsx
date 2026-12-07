@@ -10,10 +10,11 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 const EDITOR_ROUTE = /^\/sites-dashboard\/sites\/[^/]+$/;
+const EDITOR_FIXTURE = /^\/sites-dashboard\/visual-fixture\/?$/;
 
 export function DashboardChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '';
-  const isEditor = EDITOR_ROUTE.test(pathname);
+  const isEditor = EDITOR_ROUTE.test(pathname) || EDITOR_FIXTURE.test(pathname);
 
   if (isEditor) {
     return <EditorChromeFrame>{children}</EditorChromeFrame>;

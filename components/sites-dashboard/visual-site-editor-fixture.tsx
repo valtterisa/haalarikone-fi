@@ -12,6 +12,7 @@ export function VisualSiteEditorFixture({ initialContent }: { initialContent: Si
       onPreview={async () => {}}
       onPublish={async () => {}}
       onActivatePlan={async () => {}}
+      settingsHref="/sites-dashboard/settings-fixture"
     />
   );
 }

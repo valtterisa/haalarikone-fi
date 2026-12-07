@@ -68,4 +68,16 @@ export const BLOCK_CATALOG: BlockCatalogEntry[] = [
     description: 'Osoite ja lomake',
     thumbClass: 'from-slate-800 to-sky-900',
   },
+  {
+    type: 'faq',
+    label: 'FAQ',
+    description: 'Usein kysytyt',
+    thumbClass: 'from-slate-600 to-slate-800',
+  },
+  {
+    type: 'imageGallery',
+    label: 'Gallery',
+    description: 'Kuvagalleria',
+    thumbClass: 'from-violet-900 to-slate-800',
+  },
 ];

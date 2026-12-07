@@ -12,6 +12,7 @@ import {
   ListBullets,
   Database,
 } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ export type SitesEditorLayoutProps = {
   onActivatePlan: () => void;
   onContentChange: (next: SiteContent) => void;
   previewHref: string;
+  settingsHref?: string;
 };
 
 export function SitesEditorLayout(props: SitesEditorLayoutProps) {
@@ -57,6 +59,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
     onActivatePlan,
     onContentChange,
     previewHref,
+    settingsHref,
   } = props;
 
   const { dispatch, history, appState } = usePuck();
@@ -196,6 +199,17 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
             <ArrowClockwise className="h-4 w-4" />
           </Button>
 
+          {settingsHref ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="hidden h-8 px-2 text-xs sm:inline-flex"
+              asChild
+            >
+              <Link href={settingsHref}>Asetukset</Link>
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"
@@ -249,6 +263,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
           <RailIcon
             active={mode === 'visual' && rail === 'pages'}
             label="Sivut"
+            testId="editor-rail-pages"
             onClick={() => {
               onModeChange('visual');
               setRail('pages');
@@ -270,6 +285,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
           <RailIcon
             active={mode === 'visual' && rail === 'layers'}
             label="Rakenne"
+            testId="editor-rail-layers"
             onClick={() => {
               onModeChange('visual');
               setRail('layers');
@@ -421,14 +437,18 @@ function EditorCanvas({
 }) {
   const width = isMobileViewport ? 390 : typeof viewportWidth === 'number' ? viewportWidth : 1280;
   return (
-    <div className="flex h-full items-start justify-center overflow-auto p-4 md:p-6">
+    <div className="pointer-events-none flex h-full items-start justify-center overflow-auto p-4 md:p-6">
       <div
-        className="hk-puck-canvas-frame w-full transition-[max-width] duration-200"
+        className="hk-puck-canvas-frame pointer-events-auto w-full transition-[max-width] duration-200"
         style={{ maxWidth: isMobileViewport ? 390 : '100%' }}
       >
         <div
           className="mx-auto overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/5"
-          style={{ width: isMobileViewport ? width : '100%', maxWidth: '100%' }}
+          style={{
+            width: isMobileViewport ? width : '100%',
+            maxWidth: '100%',
+            minHeight: isMobileViewport ? '40rem' : '44rem',
+          }}
         >
           <Puck.Preview />
         </div>

@@ -40,6 +40,20 @@
 
 .hk-editor-blocks [class*='Drawer'] {
   padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hk-editor-blocks [class*='Drawer-header'],
+.hk-editor-blocks [class*='Drawer-search'],
+.hk-editor-blocks [class*='ComponentList-title'] {
+  display: none !important;
+}
+
+.hk-editor-blocks [class*='ComponentList'] {
+  padding: 0;
+  gap: 0.5rem;
 }
 
 .hk-editor-blocks [class*='DrawerItem'] {
@@ -63,6 +77,8 @@
 }
 
 .hk-editor-drawer-item {
+  position: relative;
+  overflow: hidden;
   border: 1px solid hsl(var(--border));
   border-radius: 10px;
   background: hsl(var(--card));
@@ -74,4 +90,11 @@
 .hk-editor-drawer-item:hover {
   border-color: hsl(var(--green) / 0.5);
   box-shadow: 0 8px 24px -16px hsl(var(--green) / 0.35);
+}
+
+.hk-editor-drawer-item > .p-1 {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
 }

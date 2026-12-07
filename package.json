@@ -18,6 +18,7 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test",
+    "sites:capture": "bash scripts/sites-capture-prod.sh",
     "sites:build": "pnpm --dir packages/sites-template build",
     "sites:smoke": "pnpm exec tsx scripts/sites-smoke.ts",
     "sites:smoke:prod": "pnpm exec tsx scripts/sites-production-smoke.ts",

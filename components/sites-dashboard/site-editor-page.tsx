@@ -107,6 +107,7 @@ export function SiteEditorPage({ siteId }: { siteId: string }) {
           await activatePlan({ siteId: siteId as Id<'sites'> });
           setMessage('Paketti aktivoitu.');
         }}
+        settingsHref={`/sites-dashboard/sites/${siteId}/settings`}
       />
     </div>
   );

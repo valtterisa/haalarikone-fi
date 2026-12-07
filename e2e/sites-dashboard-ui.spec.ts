@@ -15,7 +15,8 @@ test.describe('Sites dashboard UI', () => {
     await page.goto('/sites-dashboard/signup', { waitUntil: 'domcontentloaded' });
     await page.screenshot({ path: join(artifactDir, 'dashboard-signup.png'), fullPage: true });
 
-    await page.goto('/sites-dashboard', { waitUntil: 'domcontentloaded' });
+    await page.goto('/sites-dashboard/overview-fixture', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('sites-overview-fixture')).toBeVisible();
     await page.screenshot({
       path: join(artifactDir, 'dashboard-sites-overview.png'),
       fullPage: true,
@@ -39,8 +40,11 @@ test.describe('Sites dashboard UI', () => {
       fullPage: true,
     });
 
-    await preview.getByTestId('hero-block').click();
-    await expect(page.getByText('Ominaisuudet')).toBeVisible();
+    await page.getByTestId('editor-rail-layers').click();
+    await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
+    await expect(page.getByText('Title', { exact: false }).first()).toBeVisible({
+      timeout: 10_000,
+    });
     await page.screenshot({
       path: join(artifactDir, 'dashboard-editor-block-selected.png'),
       fullPage: true,

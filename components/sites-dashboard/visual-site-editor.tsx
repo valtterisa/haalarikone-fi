@@ -18,6 +18,7 @@ type VisualSiteEditorProps = {
   onPreview: () => Promise<void>;
   onPublish: () => Promise<void>;
   onActivatePlan: () => Promise<void>;
+  settingsHref?: string;
 };
 
 export function VisualSiteEditor({
@@ -27,6 +28,7 @@ export function VisualSiteEditor({
   onPreview,
   onPublish,
   onActivatePlan,
+  settingsHref,
 }: VisualSiteEditorProps) {
   const [content, setContent] = useState(() => structuredClone(initialContent));
   const [pageKey, setPageKey] = useState<SitePageKey>('home');
@@ -192,6 +194,7 @@ export function VisualSiteEditor({
             queueSave(next);
           }}
           previewHref={previewHref}
+          settingsHref={settingsHref}
         />
       </Puck>
     </div>

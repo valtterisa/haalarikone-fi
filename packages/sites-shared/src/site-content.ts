@@ -179,6 +179,8 @@ export const siteThemeSchema = z.object({
   social: siteSocialSchema.optional(),
 });
 
+export type SiteTheme = z.infer<typeof siteThemeSchema>;
+
 export const siteContactSchema = z.object({
   email: z.string().optional(),
   address: localizedStringSchema.optional(),

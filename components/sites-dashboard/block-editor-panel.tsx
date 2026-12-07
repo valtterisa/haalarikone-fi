@@ -294,11 +294,12 @@ function BlockFields({ block, onChange }: { block: SiteBlock; onChange: (b: Site
     );
   }
 
+  const title = 'title' in block && block.title ? block.title : emptyLocalized();
   return (
     <LocalizedInput
       label="Otsikko"
-      value={block.title}
-      onChange={(title) => onChange({ ...block, title })}
+      value={title}
+      onChange={(nextTitle) => onChange({ ...block, title: nextTitle } as SiteBlock)}
     />
   );
 }
