@@ -70,8 +70,8 @@ export function createSitesPuckConfig(
         label: 'Hero',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
-          subtitleText: { type: 'textarea', label: 'Subtitle', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
+          subtitleText: { type: 'textarea', label: 'Subtitle' },
           ctaLabelText: { type: 'text', label: 'Button label' },
           ctaHref: { type: 'text', label: 'Button link' },
         },
@@ -88,8 +88,8 @@ export function createSitesPuckConfig(
         label: 'Text',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
-          bodyText: { type: 'textarea', label: 'Body', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
+          bodyText: { type: 'textarea', label: 'Body' },
         },
         defaultProps: { id: 'text-new', titleText: 'Otsikko', bodyText: 'Sisältö' },
         render: wrapRender('richText'),
@@ -98,7 +98,7 @@ export function createSitesPuckConfig(
         label: 'Events',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
           limit: { type: 'number', label: 'Max items' },
         },
         defaultProps: { id: 'events-new', titleText: 'Tapahtumat', limit: 6 },
@@ -108,7 +108,7 @@ export function createSitesPuckConfig(
         label: 'News',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
           limit: { type: 'number', label: 'Max items' },
         },
         defaultProps: { id: 'news-new', titleText: 'Uutiset', limit: 6 },
@@ -118,7 +118,7 @@ export function createSitesPuckConfig(
         label: 'Board',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'board-new', titleText: 'Hallitus' },
         render: wrapRender('boardGrid'),
@@ -127,7 +127,7 @@ export function createSitesPuckConfig(
         label: 'Sponsors',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'sponsors-new', titleText: 'Kumppanit' },
         render: wrapRender('sponsorLogos'),
@@ -136,7 +136,7 @@ export function createSitesPuckConfig(
         label: 'CTA',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
           bodyText: { type: 'textarea', label: 'Body' },
           buttonLabelText: { type: 'text', label: 'Button' },
           buttonHref: { type: 'text', label: 'Link' },
@@ -154,7 +154,7 @@ export function createSitesPuckConfig(
         label: 'Contact',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'contact-new', titleText: 'Yhteystiedot' },
         render: wrapRender('contact'),
@@ -163,7 +163,7 @@ export function createSitesPuckConfig(
         label: 'FAQ',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
         },
         defaultProps: { id: 'faq-new', titleText: 'UKK' },
         render: wrapRender('faq'),
@@ -172,7 +172,7 @@ export function createSitesPuckConfig(
         label: 'Gallery',
         fields: {
           ...sharedFields(),
-          titleText: { type: 'text', label: 'Title', contentEditable: true },
+          titleText: { type: 'text', label: 'Title' },
           imageUrlsText: { type: 'textarea', label: 'Image URLs (one per line)' },
         },
         defaultProps: { id: 'gallery-new', titleText: 'Kuvat', imageUrlsText: '' },
