@@ -18,6 +18,8 @@ Check out the live project at: [haalarikone.fi](https://haalarikone.fi)
 
 Live analytics: https://app.databuddy.cc/public/Uu3N9TuBuUAa3wAS4pHNw
 
+AI agent / crawler traffic (including markdown vs HTML) is documented in [docs/ai-agent-traffic.md](./docs/ai-agent-traffic.md).
+
 ## Tech Stack
 
 - **Framework:** Next.js 15 (App Router) with React 18
