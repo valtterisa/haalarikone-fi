@@ -1,63 +1,119 @@
-import { AI_AGENT_USER_AGENT, trackAgents } from '@databuddy/sdk/agents';
-
-export type AgentServedAs = 'markdown' | 'html' | 'html_fallback';
+import {
+  AI_AGENT_USER_AGENT,
+  classifyServedAs,
+  databuddyFormatForHit,
+  readAgentHit,
+  type ServedAs,
+} from '@/lib/databuddy-agent-hit';
 
 const DEFAULT_API_URL = 'https://basket.databuddy.cc';
 const DEFAULT_TIMEOUT_MS = 3000;
+
+export type { ServedAs };
+
+export function aiTrafficApiUrl(): string {
+  const base = process.env.DATABUDDY_AI_TRAFFIC_URL ?? DEFAULT_API_URL;
+  return base.replace(/\/+$/, '');
+}
 
 function websiteId(): string | undefined {
   return process.env.DATABUDDY_WEBSITE_ID ?? process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID;
 }
 
-function isMarkdownResponse(response: Response): boolean {
-  const type = response.headers.get('content-type') ?? '';
-  return /text\/(?:x-)?markdown/i.test(type);
+export function buildAiTrafficPayload(
+  request: Request,
+  response: Response,
+  websiteIdOverride?: string,
+): Record<string, unknown> | null {
+  const id = websiteIdOverride ?? websiteId();
+  if (!id) {
+    return null;
+  }
+
+  const hit = readAgentHit(request, id, AI_AGENT_USER_AGENT);
+  if (!hit) {
+    return null;
+  }
+
+  const servedAs = classifyServedAs(request, response, AI_AGENT_USER_AGENT);
+  const format = databuddyFormatForHit(hit, response);
+
+  return {
+    ...hit,
+    format,
+    servedAs,
+    agentsideVariant: response.headers.get('x-agentside-variant') ?? undefined,
+  };
 }
 
-function parseAgentUserAgent(userAgent: string): string | undefined {
-  if (!userAgent) return undefined;
-  const match = userAgent.slice(0, 512);
-  return AI_AGENT_USER_AGENT.test(match) ? match : undefined;
+function logAgentsideFallback(payload: Record<string, unknown>): void {
+  if (payload.servedAs !== 'html_fallback') {
+    return;
+  }
+  console.log(
+    JSON.stringify({
+      event: 'haalarikone.agentside',
+      servedAs: 'html_fallback',
+      path: payload.path,
+      userAgent: payload.userAgent,
+      format: payload.format,
+    }),
+  );
 }
 
 /**
- * Records AI/agent requests and how they were ultimately served (markdown vs HTML).
- * Baseline: Databuddy public dashboard → AI / agent traffic (existing trackAgents hits).
+ * Records at most one `/ai-traffic` row per qualifying agent request (same endpoint as `trackAgents`).
+ * Databuddy's SQL schema documents `format` (markdown | llms | html) — not `servedAs` / `agentsideVariant`;
+ * those extra keys may be ignored by ingestion. We set `format` from the response when we served markdown.
  */
-export async function trackAiAgentRequest(
+export async function recordAgentTraffic(
   request: Request,
   response: Response,
-  options?: { htmlFallback?: boolean },
-): Promise<void> {
-  await trackAgents(request);
+  options?: { apiUrl?: string; timeoutMs?: number; websiteId?: string },
+): Promise<Record<string, unknown> | null> {
+  const payload = buildAiTrafficPayload(request, response, options?.websiteId);
+  if (!payload) {
+    return null;
+  }
 
-  const id = websiteId();
-  const userAgent = request.headers.get('user-agent') ?? '';
-  if (!id || !parseAgentUserAgent(userAgent)) return;
-
-  const url = new URL(request.url);
-  const servedAs: AgentServedAs = isMarkdownResponse(response)
-    ? 'markdown'
-    : options?.htmlFallback
-      ? 'html_fallback'
-      : 'html';
+  logAgentsideFallback(payload);
 
   try {
-    await fetch(`${DEFAULT_API_URL}/ai-traffic`, {
+    const url = `${(options?.apiUrl ?? aiTrafficApiUrl()).replace(/\/+$/, '')}/ai-traffic`;
+    await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        websiteId: id,
-        path: url.pathname,
-        userAgent: userAgent.slice(0, 512),
-        accept: (request.headers.get('accept') ?? '').slice(0, 512) || undefined,
-        format: servedAs === 'markdown' ? 'markdown' : 'html',
-        servedAs,
-        agentsideVariant: response.headers.get('x-agentside-variant') ?? undefined,
-      }),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(options?.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
   } catch {
-    // ignore
+    // Analytics must never break pages.
   }
+
+  return payload;
+}
+
+/** Cloudflare: avoid Vary: User-Agent on HTML (cache fragmentation). Worker still negotiates by UA. */
+export function applyCloudflareHtmlVary(headers: Headers, markdown: boolean): void {
+  if (markdown) {
+    const vary = headers.get('Vary');
+    if (!vary?.toLowerCase().includes('accept')) {
+      headers.set('Vary', vary ? `${vary}, Accept` : 'Accept');
+    }
+    return;
+  }
+
+  const vary = headers.get('Vary');
+  if (!vary) {
+    headers.set('Vary', 'Accept');
+    return;
+  }
+  const parts = vary
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.toLowerCase() !== 'user-agent');
+  if (!parts.some((part) => part.toLowerCase() === 'accept')) {
+    parts.push('Accept');
+  }
+  headers.set('Vary', parts.join(', '));
 }

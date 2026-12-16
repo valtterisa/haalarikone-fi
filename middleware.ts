@@ -1,7 +1,6 @@
-import { AI_AGENT_USER_AGENT, trackAgents } from '@databuddy/sdk/agents';
 import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
-import { trackAiAgentRequest } from '@/lib/ai-agent-traffic';
+import { applyCloudflareHtmlVary, recordAgentTraffic } from '@/lib/ai-agent-traffic';
 import { agentsideHandler } from '@/lib/agentside-config';
 import { routing } from './i18n/routing';
 import { resolveOverallLegacyRedirectPath } from './lib/overall-legacy-redirect';
@@ -13,7 +12,7 @@ const STATIC_DISCOVERY = /^\/(?:llms(?:-full)?\.txt)$/;
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   if (STATIC_DISCOVERY.test(request.nextUrl.pathname)) {
-    event.waitUntil(trackAgents(request));
+    event.waitUntil(recordAgentTraffic(request, new Response(null, { status: 200 })));
     return NextResponse.next();
   }
 
@@ -27,17 +26,11 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     return intlMiddleware(request);
   });
 
-  const userAgent = request.headers.get('user-agent') ?? '';
   const markdown = (response.headers.get('content-type') ?? '').includes('markdown') && response.ok;
-  const htmlFallback = !markdown && AI_AGENT_USER_AGENT.test(userAgent.slice(0, 512));
 
   const outHeaders = new Headers(response.headers);
-  if (!markdown && response.ok) {
-    const vary = outHeaders.get('Vary');
-    const needsAccept = !vary || (!vary.toLowerCase().includes('accept') && !vary.includes('*'));
-    if (needsAccept) {
-      outHeaders.set('Vary', vary ? `${vary}, Accept, User-Agent` : 'Accept, User-Agent');
-    }
+  if (response.ok) {
+    applyCloudflareHtmlVary(outHeaders, markdown);
   }
 
   const out = new NextResponse(response.body, {
@@ -46,7 +39,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     headers: outHeaders,
   });
 
-  event.waitUntil(trackAiAgentRequest(request, out, { htmlFallback }));
+  event.waitUntil(recordAgentTraffic(request, out));
 
   return out;
 }
