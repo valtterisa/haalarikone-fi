@@ -1,6 +1,10 @@
 import { AI_AGENT_USER_AGENT } from '@/lib/databuddy-agent-hit';
 import { describe, expect, it } from 'vitest';
-import { buildAiTrafficPayload } from '@/lib/ai-agent-traffic';
+import {
+  buildAiTrafficPayload,
+  canonicalAgentPath,
+  isAgentsideInternalFetch,
+} from '@/lib/ai-agent-traffic';
 import { classifyServedAs as classifyFromHit, isMarkdownResponse } from '@/lib/databuddy-agent-hit';
 
 const WEBSITE = 'test-website-id';
@@ -65,6 +69,32 @@ describe('classifyServedAs', () => {
         AI_AGENT_USER_AGENT,
       ),
     ).toBe('html_fallback');
+  });
+
+  it('returns html for agent redirects (not html_fallback)', () => {
+    const request = new Request('https://haalarikone.fi/haalari/1', {
+      headers: { 'user-agent': 'GPTBot/1.0' },
+    });
+    expect(classifyFromHit(request, new Response(null, { status: 308 }), AI_AGENT_USER_AGENT)).toBe(
+      'html',
+    );
+  });
+});
+
+describe('canonicalAgentPath', () => {
+  it('strips locale prefix', () => {
+    expect(canonicalAgentPath('/fi/foo')).toBe('/foo');
+    expect(canonicalAgentPath('/no-such')).toBe('/no-such');
+  });
+});
+
+describe('isAgentsideInternalFetch', () => {
+  it('skips agentside sub-fetches', () => {
+    const request = new Request('https://haalarikone.fi/', {
+      headers: { 'x-agentside-fetch': 'html', 'user-agent': 'GPTBot/1.0' },
+    });
+    expect(isAgentsideInternalFetch(request)).toBe(true);
+    expect(buildAiTrafficPayload(request, new Response(), WEBSITE)).toBeNull();
   });
 });
 

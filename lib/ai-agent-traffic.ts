@@ -8,6 +8,30 @@ import {
 
 const DEFAULT_API_URL = 'https://basket.databuddy.cc';
 const DEFAULT_TIMEOUT_MS = 3000;
+const DEDUPE_MS = 500;
+
+/** Collapse Agentside fromHtml sub-fetches that replay the same agent UA with a locale prefix. */
+let lastDedupeKey = '';
+let lastDedupeAt = 0;
+
+export function canonicalAgentPath(path: string): string {
+  const match = /^\/(fi|en|sv)(?=\/|$)(\/.*)?$/.exec(path);
+  if (!match) {
+    return path;
+  }
+  return match[2] || '/';
+}
+
+function shouldRecordHit(path: string, userAgent: string): boolean {
+  const key = `${canonicalAgentPath(path)}\0${userAgent}`;
+  const now = Date.now();
+  if (key === lastDedupeKey && now - lastDedupeAt < DEDUPE_MS) {
+    return false;
+  }
+  lastDedupeKey = key;
+  lastDedupeAt = now;
+  return true;
+}
 
 export type { ServedAs };
 
@@ -20,11 +44,24 @@ function websiteId(): string | undefined {
   return process.env.DATABUDDY_WEBSITE_ID ?? process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID;
 }
 
+/** Agentside `fromHtml()` sub-fetches; must not double-count in AI traffic. */
+export function isAgentsideInternalFetch(request: Request): boolean {
+  if (request.headers.has('x-agentside-fetch')) {
+    return true;
+  }
+  const ua = (request.headers.get('user-agent') ?? '').trim();
+  return ua === 'agentside' || ua.startsWith('agentside/');
+}
+
 export function buildAiTrafficPayload(
   request: Request,
   response: Response,
   websiteIdOverride?: string,
 ): Record<string, unknown> | null {
+  if (isAgentsideInternalFetch(request)) {
+    return null;
+  }
+
   const id = websiteIdOverride ?? websiteId();
   if (!id) {
     return null;
@@ -32,6 +69,10 @@ export function buildAiTrafficPayload(
 
   const hit = readAgentHit(request, id, AI_AGENT_USER_AGENT);
   if (!hit) {
+    return null;
+  }
+
+  if (!shouldRecordHit(hit.path, hit.userAgent)) {
     return null;
   }
 

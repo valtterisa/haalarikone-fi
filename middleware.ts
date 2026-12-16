@@ -16,17 +16,21 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     return NextResponse.next();
   }
 
+  const legacyTarget = resolveOverallLegacyRedirectPath(request.nextUrl.pathname);
+  if (legacyTarget) {
+    const url = request.nextUrl.clone();
+    url.pathname = legacyTarget;
+    const redirect = NextResponse.redirect(url, 308);
+    event.waitUntil(recordAgentTraffic(request, redirect));
+    return redirect;
+  }
+
   const response = await agentsideHandler.handle(request, async () => {
-    const target = resolveOverallLegacyRedirectPath(request.nextUrl.pathname);
-    if (target) {
-      const url = request.nextUrl.clone();
-      url.pathname = target;
-      return NextResponse.redirect(url, 308);
-    }
     return intlMiddleware(request);
   });
 
-  const markdown = (response.headers.get('content-type') ?? '').includes('markdown') && response.ok;
+  const markdown =
+    (response.headers.get('content-type') ?? '').includes('markdown') && response.ok;
 
   const outHeaders = new Headers(response.headers);
   if (response.ok) {

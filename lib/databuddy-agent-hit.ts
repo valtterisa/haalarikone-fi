@@ -1,11 +1,11 @@
-/**
- * Mirrors @databuddy/sdk/agents readAgentHit / contentFormat (SDK 3.2.0).
- * Kept local so we can set `format` from the actual response body served.
- */
+import { AI_AGENT_USER_AGENT } from '@databuddy/sdk/agents';
 
-/** Same pattern as `@databuddy/sdk/agents` AI_AGENT_USER_AGENT (SDK 3.2.0). */
-export const AI_AGENT_USER_AGENT =
-  /Claude-User \(claude-code\/|Google-Gemini-CLI\/|Aider\/[\d.]+ \+https:\/\/aider\.chat|^Zed\/[\d.]+ \(|^opencode$|\bDevin\/\d|\bv0bot\b|Manus-User|GoogleOther|AISearchBot|CCBot|Applebot|omgili|ICC-Crawler|Diffbot\/|VelenPublicWebCrawler|Bytespider|Amazonbot|PetalBot|GPTBot|ChatGPT-User|YouBot|ImagesiftBot|PerplexityBot\/|[cC]laude(?:[bB]ot|-[Ww]eb)|Claude-User|Claude-SearchBot|AI2Bot\s|Ai2Bot-Dolma|FriendlyCrawler|Google-CloudVertexBot|[Mm]eta-[Ee]xternal[Aa]gent|meta-externalfetcher|OAI-SearchBot|Timpibot|webzio-extended|cohere-ai|iaskspider|img2dataset|TikTokSpider|Perplexity-?User|SBIntuitionsBot\/|Google-(?:GeminiNotebook|NotebookLM)|Google-Agent|Gemini-Deep-Research|anthropic-ai|MistralAI-User|MistralAI-Index|MistralAI-Training|DuckAssistBot|FirecrawlAgent|Cloudflare-(?:AI-Search|AutoRAG)|TavilyBot|ShapBot|ZanistaBot|kagi-fetcher|Brightbot|atlassian-bot|AzureAI-SearchBot|Amzn-SearchBot|Amzn-User|Amazon-Bedrock-AgentCore-Browser|Anomura\/|ApifyBot|Channel3Bot|imageSpider|laion-huggingface-processor|LinkupBot|PhindBot|Flyriverbot|crawl4ai|Mozilla-Tabstack|ExaSearchBot|KimiBot|Kimi-User|Kimi-SearchBot|Crawlspace/;
+export { AI_AGENT_USER_AGENT };
+
+/**
+ * `readAgentHit` / `contentFormat` are not exported from `@databuddy/sdk/agents` (v3.2.0).
+ * This file mirrors `dist/agents/index.mjs` so we can set `format` from the response served.
+ */
 
 const ASSET_PATH =
   /^\/_next\/|\.(?:js|mjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|pdf|zip)$/i;
@@ -57,7 +57,10 @@ export function isMarkdownResponse(response: Response): boolean {
   return /text\/(?:x-)?markdown/i.test(type);
 }
 
-export function isKnownAgentRequest(request: Request, agentPattern: RegExp): boolean {
+export function isKnownAgentRequest(
+  request: Request,
+  agentPattern: RegExp = AI_AGENT_USER_AGENT,
+): boolean {
   const method = request.method;
   if (method !== 'GET' && method !== 'HEAD') {
     return false;
@@ -70,10 +73,11 @@ export function isKnownAgentRequest(request: Request, agentPattern: RegExp): boo
   return signatureAgent !== '' || isMarkdownFirstClient || agentPattern.test(userAgent);
 }
 
+/** @see @databuddy/sdk 3.2.0 `readAgentHit` (private in package) */
 export function readAgentHit(
   request: Request,
   websiteId: string,
-  agentPattern: RegExp,
+  agentPattern: RegExp = AI_AGENT_USER_AGENT,
 ): DatabuddyAgentHit | null {
   if (!isKnownAgentRequest(request, agentPattern)) {
     return null;
@@ -126,10 +130,13 @@ export type ServedAs = 'markdown' | 'html' | 'html_fallback' | null;
 export function classifyServedAs(
   request: Request,
   response: Response,
-  agentPattern: RegExp,
+  agentPattern: RegExp = AI_AGENT_USER_AGENT,
 ): ServedAs {
   if (!isKnownAgentRequest(request, agentPattern)) {
     return null;
+  }
+  if (response.status >= 300 && response.status < 400) {
+    return 'html';
   }
   if (isMarkdownResponse(response)) {
     return 'markdown';
