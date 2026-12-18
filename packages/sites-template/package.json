@@ -6,9 +6,14 @@
   "scripts": {
     "build": "astro build",
     "dev": "astro dev",
-    "check": "astro check"
+    "check": "astro check",
+    "build:renderer": "SITES_RENDER_MODE=server SITES_ADAPTER=cloudflare astro build",
+    "build:renderer:node": "SITES_RENDER_MODE=server SITES_ADAPTER=node astro build",
+    "deploy:renderer": "pnpm build:renderer && wrangler deploy"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/node": "^9.5.5",
     "@astrojs/react": "^4.2.3",
     "@astrojs/tailwind": "^6.0.2",
     "@haalarikone/sites-blocks": "workspace:*",

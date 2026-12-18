@@ -1,6 +1,7 @@
 import {
   EventDetail,
   NewsDetail,
+  NotFoundView,
   SiteBlocksProvider,
   SiteLayout,
   SitePageBlocks,
@@ -18,6 +19,7 @@ type Props = {
   | { kind: 'blocks'; blocks: SiteBlock[] }
   | { kind: 'event'; slug: string }
   | { kind: 'news'; slug: string }
+  | { kind: 'notFound' }
 );
 
 /** Renders a full page (header, content, footer) with the shared React blocks. */
@@ -43,8 +45,10 @@ export function ReactPageBlocks(props: Props) {
           <SitePageBlocks blocks={props.blocks} />
         ) : props.kind === 'event' ? (
           <EventDetail slug={props.slug} />
-        ) : (
+        ) : props.kind === 'news' ? (
           <NewsDetail slug={props.slug} />
+        ) : (
+          <NotFoundView />
         )}
       </SiteLayout>
     </SiteBlocksProvider>

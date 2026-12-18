@@ -92,12 +92,10 @@ export function SiteEditorPage({ siteId }: { siteId: string }) {
         }}
         onPublish={async () => {
           setError(null);
-          setMessage('Julkaisu käynnistetty…');
+          setMessage('Julkaistaan…');
           try {
-            await requestPublish({ siteId: siteId as Id<'sites'> });
-            setMessage(
-              'Julkaisu käynnissä. Staattinen sivusto päivittyy muutaman minuutin kuluttua.',
-            );
+            const { version } = await requestPublish({ siteId: siteId as Id<'sites'> });
+            setMessage(`Julkaistu (versio ${version}). Muutokset näkyvät sivustolla heti.`);
           } catch (e) {
             setError(e instanceof Error ? e.message : 'Julkaisu epäonnistui');
           }

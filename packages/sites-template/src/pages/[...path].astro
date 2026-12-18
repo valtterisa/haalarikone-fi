@@ -1,58 +1,23 @@
 ---
 import SitePage from '../components/SitePage.astro';
-import { site } from '../lib/site';
-import type { SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import NotFound from '../components/NotFound.astro';
+import { listRoutes, resolveRoute } from '@haalarikone/sites-shared';
 
-export function getStaticPaths() {
-  const paths: Array<{
-    params: { path: string };
-    props:
-      | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
-      | { kind: 'event'; locale: SiteLocale; slug: string }
-      | { kind: 'news'; locale: SiteLocale; slug: string };
-  }> = [];
-
-  const locales: SiteLocale[] = ['fi', 'en', 'sv'];
-
-  for (const page of site.pages) {
-    if (page.key === 'home') continue;
-    const base = page.path.replace(/^\//, '');
-    for (const locale of locales) {
-      const pathParam = locale === 'fi' ? base : `${locale}/${base}`;
-      paths.push({
-        params: { path: pathParam },
-        props: { kind: 'page', locale, pageKey: page.key },
-      });
-    }
-  }
-
-  for (const locale of locales) {
-    for (const event of site.events) {
-      const pathParam = locale === 'fi' ? `events/${event.slug}` : `${locale}/events/${event.slug}`;
-      paths.push({
-        params: { path: pathParam },
-        props: { kind: 'event', locale, slug: event.slug },
-      });
-    }
-    for (const item of site.news) {
-      const pathParam = locale === 'fi' ? `news/${item.slug}` : `${locale}/news/${item.slug}`;
-      paths.push({
-        params: { path: pathParam },
-        props: { kind: 'news', locale, slug: item.slug },
-      });
-    }
-  }
-
-  paths.push({ params: { path: 'en' }, props: { kind: 'page', locale: 'en', pageKey: 'home' } });
-  paths.push({ params: { path: 'sv' }, props: { kind: 'page', locale: 'sv', pageKey: 'home' } });
-
-  return paths;
+/** Static export only; the server renderer resolves routes per request. */
+export async function getStaticPaths() {
+  if (import.meta.env.SITES_RENDER_MODE !== 'static') return [];
+  const { loadFileSite } = await import('../lib/site-file');
+  return listRoutes(loadFileSite()).map((route) => ({
+    params: { path: route.urlPath.replace(/^\/|\/$/g, '') || undefined },
+  }));
 }
 
-const props = Astro.props as
-  | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
-  | { kind: 'event'; locale: SiteLocale; slug: string }
-  | { kind: 'news'; locale: SiteLocale; slug: string };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pathname = Astro.url.pathname.startsWith(base)
+  ? Astro.url.pathname.slice(base.length) || '/'
+  : Astro.url.pathname;
+const route = resolveRoute(Astro.locals.site, pathname);
+if (!route) Astro.response.status = 404;
 ---
 
-<SitePage {...props} />
+{route ? <SitePage route={route} /> : <NotFound />}

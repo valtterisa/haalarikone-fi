@@ -1,69 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ReactPageBlocks } from './ReactPageBlocks';
-import { site, t } from '../lib/site';
-import type { SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import { buildSeoHead, type SiteRoute } from '@haalarikone/sites-shared';
 
-type Props =
-  | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
-  | { kind: 'event'; locale: SiteLocale; slug: string }
-  | { kind: 'news'; locale: SiteLocale; slug: string };
+type Props = { route: SiteRoute };
 
-const props = Astro.props;
-const { locale } = props;
+const { route } = Astro.props;
+const { site, seo } = Astro.locals;
+const head = buildSeoHead(site, route, seo);
 const basePath = import.meta.env.BASE_URL;
-const assetOrigin = import.meta.env.SITE_ASSET_ORIGIN ?? '';
-
-let title: string | undefined;
-let description: string | undefined;
-let currentPath = '/';
-
-if (props.kind === 'page') {
-  const page = site.pages.find((entry) => entry.key === props.pageKey);
-  if (!page) throw new Error(`Unknown page key: ${props.pageKey}`);
-  title = page.key === 'home' ? undefined : t(page.navLabel, locale);
-  currentPath = page.path;
-  const hero = page.blocks.find((b) => b.type === 'hero');
-  description = hero && hero.type === 'hero' && hero.subtitle ? t(hero.subtitle, locale) : undefined;
-} else if (props.kind === 'event') {
-  const event = site.events.find((entry) => entry.slug === props.slug);
-  if (!event) throw new Error(`Event not found: ${props.slug}`);
-  title = t(event.title, locale);
-  description = t(event.summary, locale);
-  currentPath = `/events/${event.slug}`;
-} else {
-  const item = site.news.find((entry) => entry.slug === props.slug);
-  if (!item) throw new Error(`News not found: ${props.slug}`);
-  title = t(item.title, locale);
-  description = t(item.summary, locale);
-  currentPath = `/news/${item.slug}`;
-}
-
-const blocks =
-  props.kind === 'page' ? (site.pages.find((p) => p.key === props.pageKey)?.blocks ?? []) : [];
+const assetOrigin = seo.assetOrigin ?? '';
 ---
 
-<BaseLayout locale={locale} title={title} description={description} currentPath={currentPath}>
+<BaseLayout locale={route.locale} head={head}>
   {
-    props.kind === 'page' ? (
+    route.kind === 'page' ? (
       <ReactPageBlocks
         kind="blocks"
         site={site}
-        locale={locale}
-        blocks={blocks}
+        locale={route.locale}
+        blocks={route.page.blocks}
         basePath={basePath}
         assetOrigin={assetOrigin}
-        currentPath={currentPath}
+        currentPath={route.path}
       />
     ) : (
       <ReactPageBlocks
-        kind={props.kind}
-        slug={props.slug}
+        kind={route.kind}
+        slug={route.kind === 'event' ? route.event.slug : route.item.slug}
         site={site}
-        locale={locale}
+        locale={route.locale}
         basePath={basePath}
         assetOrigin={assetOrigin}
-        currentPath={currentPath}
+        currentPath={route.path}
       />
     )
   }

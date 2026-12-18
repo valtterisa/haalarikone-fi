@@ -18,7 +18,7 @@ import {
   orderedEvents,
   useTokens,
 } from './block-utils';
-import { assetUrl, localePath, t, useSiteBlocks } from './context';
+import { assetUrl, t, useHref, useSiteBlocks } from './context';
 import { ui } from './ui-strings';
 
 export const CARD =
@@ -64,9 +64,10 @@ function DateChip({ iso, className = '' }: { iso: string; className?: string }) 
 
 export function Hero({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const tokens = useTokens();
   const heroImg = assetUrl(block.imageUrl ?? site.theme.heroImageUrl, assetOrigin);
-  const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref, previewPath) : undefined;
+  const ctaHref = block.ctaHref ? href(block.ctaHref) : undefined;
   const orgName = t(site.theme.orgName, locale);
   const nextEvent = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
   const title = t(block.title, locale);
@@ -124,7 +125,7 @@ export function Hero({ block }: { block: Extract<SiteBlock, { type: 'hero' }> })
             ) : null}
             {nextEvent ? (
               <a
-                href={localePath(locale, `/events/${nextEvent.slug}`, previewPath)}
+                href={href(`/events/${nextEvent.slug}`)}
                 className="inline-flex items-center gap-3 rounded-site-btn bg-white/10 py-2 pl-2 pr-4 text-sm ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/20"
               >
                 <span className="rounded-[calc(var(--hk-btn-radius)*0.8)] bg-white px-2 py-1 text-xs font-bold text-slate-950">
@@ -143,6 +144,7 @@ export function Hero({ block }: { block: Extract<SiteBlock, { type: 'hero' }> })
 
 export function FeaturedEvent({ block }: { block: Extract<SiteBlock, { type: 'featuredEvent' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const next = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
   if (!next) return null;
   const label =
@@ -155,7 +157,7 @@ export function FeaturedEvent({ block }: { block: Extract<SiteBlock, { type: 'fe
       className="hk-section-contained hk-animate-in pb-4 pt-14"
     >
       <a
-        href={localePath(locale, `/events/${next.slug}`, previewPath)}
+        href={href(`/events/${next.slug}`)}
         className={`${CARD} ${CARD_HOVER} group grid overflow-hidden md:grid-cols-2`}
       >
         <CoverImage
@@ -188,10 +190,11 @@ export function FeaturedEvent({ block }: { block: Extract<SiteBlock, { type: 'fe
 
 function EventCard({ event }: { event: EventItem }) {
   const { locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const past = isPastEvent(event.startsAt);
   return (
     <a
-      href={localePath(locale, `/events/${event.slug}`, previewPath)}
+      href={href(`/events/${event.slug}`)}
       className={`${CARD} ${CARD_HOVER} group flex h-full flex-col overflow-hidden ${past ? 'opacity-70' : ''}`}
     >
       <div className="relative">
@@ -224,6 +227,7 @@ function EventCard({ event }: { event: EventItem }) {
 
 export function EventList({ block }: { block: Extract<SiteBlock, { type: 'eventList' }> }) {
   const { site, locale, previewPath } = useSiteBlocks();
+  const href = useHref();
   const events = orderedEvents(site).slice(0, block.limit);
   return (
     <section
@@ -232,10 +236,7 @@ export function EventList({ block }: { block: Extract<SiteBlock, { type: 'eventL
       data-testid="event-list"
       className="hk-section-contained hk-animate-in py-12"
     >
-      <SectionHeader
-        title={t(block.title, locale)}
-        href={localePath(locale, '/events', previewPath)}
-      />
+      <SectionHeader title={t(block.title, locale)} href={href('/events')} />
       {events.length === 0 ? (
         <p className={`${CARD} mt-8 p-6 text-sm text-site-muted`}>{ui(locale, 'noEvents')}</p>
       ) : (
@@ -253,6 +254,7 @@ export function EventList({ block }: { block: Extract<SiteBlock, { type: 'eventL
 
 export function NewsList({ block }: { block: Extract<SiteBlock, { type: 'newsList' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const news = [...site.news]
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, block.limit);
@@ -262,10 +264,7 @@ export function NewsList({ block }: { block: Extract<SiteBlock, { type: 'newsLis
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-12"
     >
-      <SectionHeader
-        title={t(block.title, locale)}
-        href={localePath(locale, '/news', previewPath)}
-      />
+      <SectionHeader title={t(block.title, locale)} href={href('/news')} />
       {news.length === 0 ? (
         <p className={`${CARD} mt-8 p-6 text-sm text-site-muted`}>{ui(locale, 'noNews')}</p>
       ) : (
@@ -273,7 +272,7 @@ export function NewsList({ block }: { block: Extract<SiteBlock, { type: 'newsLis
           {news.map((item) => (
             <li key={item.id}>
               <a
-                href={localePath(locale, `/news/${item.slug}`, previewPath)}
+                href={href(`/news/${item.slug}`)}
                 className={`${CARD} ${CARD_HOVER} group flex h-full flex-col overflow-hidden`}
               >
                 <CoverImage
@@ -308,6 +307,7 @@ export function MembershipBand({
   block: Extract<SiteBlock, { type: 'membershipBand' }>;
 }) {
   const { locale, previewPath } = useSiteBlocks();
+  const href = useHref();
   return (
     <section
       data-block-type="membershipBand"
@@ -326,7 +326,7 @@ export function MembershipBand({
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-lg text-white/90">{t(block.body, locale)}</p>
         <a
-          href={localePath(locale, block.buttonHref, previewPath)}
+          href={href(block.buttonHref)}
           className="mt-9 inline-flex items-center gap-2 rounded-site-btn bg-white px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-white/90"
         >
           {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
@@ -430,6 +430,7 @@ export function SponsorLogos({ block }: { block: Extract<SiteBlock, { type: 'spo
 
 export function Cta({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
   const { locale, previewPath } = useSiteBlocks();
+  const href = useHref();
   return (
     <section
       data-block-type="cta"
@@ -446,7 +447,7 @@ export function Cta({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
           </h2>
           <p className="mt-3 text-lg text-site-muted">{t(block.body, locale)}</p>
         </div>
-        <a href={localePath(locale, block.buttonHref, previewPath)} className={`${BTN} shrink-0`}>
+        <a href={href(block.buttonHref)} className={`${BTN} shrink-0`}>
           {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
         </a>
       </div>
@@ -462,13 +463,14 @@ export function EventDetail({
   calendarHref: (event: EventItem, locale: SiteLocale) => string;
 }) {
   const { locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const past = isPastEvent(event.startsAt);
   return (
     <article className="hk-animate-in" data-testid="event-detail">
       <div className="hk-section-contained max-w-4xl pb-16 pt-10 sm:pt-14">
         <a
           className="text-sm font-semibold text-site-muted underline-offset-4 hover:underline"
-          href={localePath(locale, '/events', previewPath)}
+          href={href('/events')}
         >
           ← {ui(locale, 'backToEvents')}
         </a>

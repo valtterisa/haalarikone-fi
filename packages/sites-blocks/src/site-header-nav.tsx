@@ -1,16 +1,12 @@
-import type { SiteContent, SiteLocale } from '@haalarikone/sites-shared';
+import {
+  defaultSiteLocale,
+  pageNavPlacement,
+  siteLocales,
+  type SiteContent,
+  type SiteLocale,
+} from '@haalarikone/sites-shared';
 import { assetUrl, localePath, t } from './context';
 import { ui } from './ui-strings';
-
-const NAV_KEYS = [
-  'organization',
-  'events',
-  'news',
-  'membership',
-  'studies',
-  'partners',
-  'contact',
-] as const;
 
 type Props = {
   site: SiteContent;
@@ -36,25 +32,25 @@ export function SiteHeaderNav({
   const logoSrc = assetUrl(site.theme.logoUrl, assetOrigin);
   const normalizedCurrent = currentPath.replace(/\/$/, '') || '/';
 
-  const navItems = NAV_KEYS.flatMap((key) => {
-    const page = site.pages.find((p) => p.key === key);
-    if (!page) return [];
-    const path = page.path.replace(/\/$/, '') || '/';
-    const active = normalizedCurrent === path || normalizedCurrent.startsWith(`${path}/`);
-    return [
-      {
-        key,
+  const defaultLocale = defaultSiteLocale(site);
+  const locales = siteLocales(site);
+  const navItems = site.pages
+    .filter((page) => pageNavPlacement(page) === 'header')
+    .map((page) => {
+      const path = page.path.replace(/\/$/, '') || '/';
+      const active = normalizedCurrent === path || normalizedCurrent.startsWith(`${path}/`);
+      return {
+        key: page.key,
         label: t(page.navLabel, locale),
-        href: localePath(locale, page.path, previewPath),
+        href: localePath(locale, page.path, previewPath, defaultLocale),
         active,
-      },
-    ];
-  });
+      };
+    });
 
-  const localeLinks = (['fi', 'en', 'sv'] as SiteLocale[]).map((loc) => (
+  const localeLinks = (locales.length > 1 ? locales : []).map((loc: SiteLocale) => (
     <a
       key={loc}
-      href={localePath(loc, currentPath, previewPath)}
+      href={localePath(loc, currentPath, previewPath, defaultLocale)}
       className={`rounded-full px-2 py-1 ${
         loc === locale ? 'bg-[var(--ink)] text-[var(--paper)]' : 'opacity-75 hover:opacity-100'
       }`}
@@ -69,7 +65,7 @@ export function SiteHeaderNav({
   return (
     <>
       <a
-        href={localePath(locale, '/', previewPath)}
+        href={localePath(locale, '/', previewPath, defaultLocale)}
         className="flex min-w-0 shrink-0 items-center gap-3"
       >
         {logoSrc ? (

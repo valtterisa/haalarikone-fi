@@ -1,25 +1,35 @@
 ---
 import '../styles/global.css';
-import type { SiteLocale } from '@haalarikone/sites-shared';
-import { assetUrl, localePath, t, site } from '../lib/site';
+import {
+  SITE_THEME_PRESETS,
+  resolveThemePreset,
+  type SeoHead,
+  type SiteLocale,
+} from '@haalarikone/sites-shared';
 
 type Props = {
   locale: SiteLocale;
-  title?: string;
-  description?: string;
-  /** Locale-neutral path, used for hreflang alternates. */
-  currentPath?: string;
+  /** Full SEO head; the 404 page passes just a title and robots. */
+  head: Partial<SeoHead> & Pick<SeoHead, 'title' | 'robots'>;
 };
 
-const { locale, title, description, currentPath = '/' } = Astro.props;
-const orgName = t(site.theme.orgName, locale);
-const pageTitle = title ? `${title} · ${orgName}` : orgName;
-const ogImage = assetUrl(site.theme.heroImageUrl);
-const ogLocale = locale === 'fi' ? 'fi_FI' : locale === 'sv' ? 'sv_SE' : 'en_GB';
+const { locale, head } = Astro.props;
+const { site } = Astro.locals;
+const theme = SITE_THEME_PRESETS[resolveThemePreset(site.theme)];
+// Theme constants (not user input), so they are safe to inline.
+const pageBg = `html{background:${theme.light.paper}}html.dark{background:${theme.dark.paper}}`;
+const logo = site.theme.logoUrl;
+const icon =
+  logo && /^https?:\/\//.test(logo)
+    ? logo
+    : logo?.startsWith('/')
+      ? `${(Astro.locals.seo.assetOrigin ?? '').replace(/\/$/, '')}${logo}`
+      : undefined;
+const themeColor = /^#[0-9a-f]{3,6}$/i.test(site.theme.primaryHex) ? site.theme.primaryHex : undefined;
 ---
 
 <!doctype html>
-<html lang={locale} class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+<html lang={locale}>
   <head>
     <script is:inline>
       (function () {
@@ -40,20 +50,31 @@ const ogLocale = locale === 'fi' ? 'fi_FI' : locale === 'sv' ? 'sv_SE' : 'en_GB'
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={site.theme.primaryHex} />
-    <title>{pageTitle}</title>
-    {description ? <meta name="description" content={description} /> : null}
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={orgName} />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:locale" content={ogLocale} />
-    {description ? <meta property="og:description" content={description} /> : null}
-    {ogImage ? <meta property="og:image" content={ogImage} /> : null}
+    <style set:html={pageBg}></style>
+    {themeColor ? <meta name="theme-color" content={themeColor} /> : null}
+    <title>{head.title}</title>
+    {head.description ? <meta name="description" content={head.description} /> : null}
+    <meta name="robots" content={head.robots} />
+    {head.canonical ? <link rel="canonical" href={head.canonical} /> : null}
+    {head.alternates?.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
     {
-      (['fi', 'en', 'sv'] as SiteLocale[]).map((loc) => (
-        <link rel="alternate" hreflang={loc} href={localePath(loc, currentPath)} />
-      ))
+      head.og ? (
+        <>
+          <meta property="og:type" content={head.og.type} />
+          <meta property="og:site_name" content={head.og.siteName} />
+          <meta property="og:title" content={head.og.title} />
+          <meta property="og:url" content={head.og.url} />
+          <meta property="og:locale" content={head.og.locale} />
+          {head.og.description ? (
+            <meta property="og:description" content={head.og.description} />
+          ) : null}
+          {head.og.image ? <meta property="og:image" content={head.og.image} /> : null}
+          <meta name="twitter:card" content={head.og.image ? 'summary_large_image' : 'summary'} />
+        </>
+      ) : null
     }
+    {head.jsonLd?.map((doc) => <script type="application/ld+json" set:html={doc} />)}
+    {icon ? <link rel="icon" href={icon} /> : null}
   </head>
   <body class="flex min-h-screen flex-col font-sans antialiased">
     <slot />

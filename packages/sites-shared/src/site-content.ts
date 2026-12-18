@@ -107,14 +107,42 @@ export const sitePageKeySchema = z.enum([
   'aboutSite',
 ]);
 
-export type SitePageKey = z.infer<typeof sitePageKeySchema>;
+/** Built-in page keys. Custom pages use any other unique key (e.g. `custom-ab12`). */
+export type BuiltinPageKey = z.infer<typeof sitePageKeySchema>;
+export type SitePageKey = string;
+
+/**
+ * Page path: `/` or lowercase slug segments (`/organization/board`).
+ * Paths are locale-neutral; `/en` and `/sv` prefixes are added by the router.
+ */
+export const pagePathSchema = z
+  .string()
+  .regex(/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/, 'Invalid page path');
+
+/** Where a page is linked from. Omitted → a sensible default per page (see `pageNavPlacement`). */
+export const pageNavSchema = z.enum(['header', 'footer', 'none']);
+export type PageNav = z.infer<typeof pageNavSchema>;
+
+export const pageSeoSchema = z.object({
+  /** `<title>` override; defaults to the nav label. */
+  title: localizedStringSchema.optional(),
+  /** Meta description; defaults to the hero subtitle or the site description. */
+  description: localizedStringSchema.optional(),
+  ogImageUrl: z.string().optional(),
+  /** Keep the page out of search engines and the sitemap. */
+  noindex: z.boolean().optional(),
+});
+export type PageSeo = z.infer<typeof pageSeoSchema>;
 
 export const sitePageSchema = z.object({
-  key: sitePageKeySchema,
-  path: z.string(),
+  key: z.string().min(1),
+  path: pagePathSchema,
   navLabel: localizedStringSchema,
+  nav: pageNavSchema.optional(),
+  seo: pageSeoSchema.optional(),
   blocks: z.array(blockSchema),
 });
+export type SitePage = z.infer<typeof sitePageSchema>;
 
 export const eventItemSchema = z.object({
   id: z.string(),
@@ -200,10 +228,25 @@ export const siteContactSchema = z.object({
   mapEmbedUrl: z.string().optional(),
 });
 
+export const siteSeoSchema = z.object({
+  /** Default meta description for pages without their own. */
+  description: localizedStringSchema.optional(),
+  /** Default share image. Falls back to the theme hero image. */
+  ogImageUrl: z.string().optional(),
+  /** Keep the whole site out of search engines (e.g. while drafting). */
+  noindex: z.boolean().optional(),
+});
+
 export const siteContentSchema = z.object({
   version: z.literal(1),
   orgSlug: z.string(),
   subdomain: z.string(),
+  /**
+   * Published languages, first one is the default (served without a prefix).
+   * Omitted → all three. Disabled languages get no pages, links or sitemap entries.
+   */
+  locales: z.array(siteLocaleSchema).min(1).optional(),
+  seo: siteSeoSchema.optional(),
   theme: siteThemeSchema,
   contact: siteContactSchema,
   pages: z.array(sitePageSchema),
@@ -223,7 +266,7 @@ export const siteContentSchema = z.object({
 
 export type SiteContent = z.infer<typeof siteContentSchema>;
 
-export const PAGE_PATHS: Record<SitePageKey, string> = {
+export const PAGE_PATHS: Record<BuiltinPageKey, string> = {
   home: '/',
   organization: '/organization',
   board: '/organization/board',
@@ -239,6 +282,45 @@ export const PAGE_PATHS: Record<SitePageKey, string> = {
   privacy: '/privacy',
   aboutSite: '/about-site',
 };
+
+const HEADER_KEYS = new Set<string>([
+  'organization',
+  'events',
+  'news',
+  'membership',
+  'studies',
+  'partners',
+  'contact',
+]);
+const FOOTER_KEYS = new Set<string>(['links', 'privacy', 'aboutSite', 'contact', 'membership']);
+const BUILTIN_KEYS = new Set<string>(sitePageKeySchema.options);
+
+export function isBuiltinPageKey(key: string): key is BuiltinPageKey {
+  return BUILTIN_KEYS.has(key);
+}
+
+/** Header/footer/none for a page, using built-in defaults when the page doesn't say. */
+export function pageNavPlacement(page: Pick<SitePage, 'key' | 'nav' | 'path'>): PageNav {
+  if (page.nav) return page.nav;
+  if (page.key === 'home') return 'none';
+  if (HEADER_KEYS.has(page.key)) return 'header';
+  if (FOOTER_KEYS.has(page.key)) return 'footer';
+  if (isBuiltinPageKey(page.key)) return 'none';
+  // Custom top-level pages go to the header; nested ones are linked from their parent.
+  return page.path.split('/').length <= 2 ? 'header' : 'none';
+}
+
+export const ALL_SITE_LOCALES: SiteLocale[] = ['fi', 'en', 'sv'];
+
+/** Enabled languages, default language first. */
+export function siteLocales(site: Pick<SiteContent, 'locales'>): SiteLocale[] {
+  const list = site.locales?.length ? site.locales : ALL_SITE_LOCALES;
+  return [...new Set(list)];
+}
+
+export function defaultSiteLocale(site: Pick<SiteContent, 'locales'>): SiteLocale {
+  return siteLocales(site)[0] ?? 'fi';
+}
 
 export function emptyLocalized(fill = ''): LocalizedString {
   return { fi: fill, en: fill, sv: fill };

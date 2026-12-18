@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ReactPageBlocks } from './ReactPageBlocks';
+import { defaultSiteLocale, siteLocales, type SiteLocale } from '@haalarikone/sites-shared';
+
+const { site, seo } = Astro.locals;
+const base = import.meta.env.BASE_URL;
+// Answer in the language the visitor was browsing, when the URL says it.
+const first = Astro.url.pathname.slice(base.length).split('/')[0] as SiteLocale;
+const locale = siteLocales(site).includes(first) ? first : defaultSiteLocale(site);
+Astro.response.status = 404;
+---
+
+<BaseLayout locale={locale} head={{ title: '404', robots: 'noindex,nofollow' }}>
+  <ReactPageBlocks
+    kind="notFound"
+    site={site}
+    locale={locale}
+    basePath={base}
+    assetOrigin={seo.assetOrigin ?? ''}
+    currentPath="/"
+  />
+</BaseLayout>

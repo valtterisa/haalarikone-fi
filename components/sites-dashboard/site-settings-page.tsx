@@ -1,6 +1,6 @@
 'use client';
 
-import { useConvexAuth, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import Link from 'next/link';
 import { api } from '@/convex/_generated/api';
 import type { Id } from '@/convex/_generated/dataModel';
@@ -12,6 +12,11 @@ export function SiteSettingsPage({ siteId }: { siteId: string }) {
     api.sites.queries.getSite,
     isAuthenticated ? { siteId: siteId as Id<'sites'> } : 'skip',
   );
+  const setCustomDomain = useMutation(api.sites.mutations.setCustomDomain);
+  const restoreVersion = useMutation(api.sites.mutations.restoreVersion);
+  const unpublish = useMutation(api.sites.mutations.unpublish);
+  const activatePlan = useMutation(api.sites.mutations.activatePlan);
+  const id = siteId as Id<'sites'>;
 
   if (isLoading || siteDoc === undefined) {
     return <p className="text-sm text-muted-foreground">Ladataan…</p>;
@@ -41,6 +46,20 @@ export function SiteSettingsPage({ siteId }: { siteId: string }) {
         orgSlug: siteDoc.site.orgSlug,
         planStatus: siteDoc.site.planStatus,
         lastPublishedAt: siteDoc.site.lastPublishedAt,
+        publishedVersion: siteDoc.site.publishedVersion,
+        origin: siteDoc.origin,
+        subdomainOrigin: siteDoc.subdomainOrigin,
+        cnameTarget: siteDoc.cnameTarget,
+        customDomain: siteDoc.site.customDomain,
+        customDomainStatus: siteDoc.site.customDomainStatus,
+        customDomainMessage: siteDoc.site.customDomainMessage,
+        versions: siteDoc.versions,
+      }}
+      actions={{
+        setCustomDomain: (domain) => setCustomDomain({ siteId: id, domain }),
+        restoreVersion: (version) => restoreVersion({ siteId: id, version }),
+        unpublish: () => unpublish({ siteId: id }),
+        activatePlan: () => activatePlan({ siteId: id }),
       }}
     />
   );

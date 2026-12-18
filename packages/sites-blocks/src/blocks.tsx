@@ -5,7 +5,7 @@ import {
   formatNewsDate,
   isPastEvent,
 } from '@haalarikone/sites-shared';
-import { assetUrl, localePath, t, useSiteBlocks } from './context';
+import { assetUrl, t, useHref, useSiteBlocks } from './context';
 import {
   CoverImage,
   type EventItem,
@@ -36,10 +36,11 @@ function NameTape({ children, className = '' }: { children: React.ReactNode; cla
 
 function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const tokens = useTokens();
   const heroImg = assetUrl(block.imageUrl ?? site.theme.heroImageUrl, assetOrigin);
   const logoSrc = assetUrl(site.theme.logoUrl, assetOrigin);
-  const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref, previewPath) : undefined;
+  const ctaHref = block.ctaHref ? href(block.ctaHref) : undefined;
   const orgName = t(site.theme.orgName, locale);
   const nextEvent = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
   const title = t(block.title, locale);
@@ -99,7 +100,7 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
             ) : null}
             {nextEvent ? (
               <a
-                href={localePath(locale, `/events/${nextEvent.slug}`, previewPath)}
+                href={href(`/events/${nextEvent.slug}`)}
                 className="group inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
               >
                 <span className="hk-on-overall-muted whitespace-nowrap text-xs uppercase tracking-[0.16em]">
@@ -169,11 +170,12 @@ function DateBadge({
 
 function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'featuredEvent' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const next = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
   if (!next) return null;
   const when = formatEventDateTime(next.startsAt, locale);
   const { day, month } = eventDateParts(next.startsAt, locale);
-  const href = localePath(locale, `/events/${next.slug}`, previewPath);
+  const eventHref = href(`/events/${next.slug}`);
   const label =
     block.title && t(block.title, locale) ? t(block.title, locale) : ui(locale, 'nextEvent');
 
@@ -185,7 +187,7 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
       className="hk-section-contained hk-animate-in pb-6 pt-14"
     >
       <a
-        href={href}
+        href={eventHref}
         className="hk-sticker hk-card-hover group grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto]"
       >
         <CoverImage
@@ -224,6 +226,7 @@ function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'feat
 
 function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventList' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const events = orderedEvents(site).slice(0, block.limit);
 
   return (
@@ -233,10 +236,7 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
       data-testid="event-list"
       className="hk-section-contained hk-animate-in py-12"
     >
-      <SectionHeader
-        title={t(block.title, locale)}
-        href={localePath(locale, '/events', previewPath)}
-      />
+      <SectionHeader title={t(block.title, locale)} href={href('/events')} />
       {events.length === 0 ? (
         <p className="hk-sticker hk-muted mt-8 p-6 text-sm">{ui(locale, 'noEvents')}</p>
       ) : (
@@ -246,7 +246,7 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
             return (
               <li key={event.id}>
                 <a
-                  href={localePath(locale, `/events/${event.slug}`, previewPath)}
+                  href={href(`/events/${event.slug}`)}
                   className={`hk-sticker hk-card-hover group flex h-full flex-col ${past ? 'hk-past' : ''}`}
                 >
                   <CoverImage
@@ -289,6 +289,7 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
 
 function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const news = [...site.news]
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, block.limit);
@@ -299,10 +300,7 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
       data-block-id={block.id}
       className="hk-section-contained hk-animate-in py-12"
     >
-      <SectionHeader
-        title={t(block.title, locale)}
-        href={localePath(locale, '/news', previewPath)}
-      />
+      <SectionHeader title={t(block.title, locale)} href={href('/news')} />
       {news.length === 0 ? (
         <p className="hk-sticker hk-muted mt-8 p-6 text-sm">{ui(locale, 'noNews')}</p>
       ) : (
@@ -310,7 +308,7 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
           {news.map((item, index) => (
             <li key={item.id} className="border-b-2 border-dashed border-[var(--rule)]">
               <a
-                href={localePath(locale, `/news/${item.slug}`, previewPath)}
+                href={href(`/news/${item.slug}`)}
                 className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8"
               >
                 <span
@@ -351,6 +349,7 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
 
 function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'membershipBand' }> }) {
   const { locale, previewPath } = useSiteBlocks();
+  const href = useHref();
   return (
     <section
       data-block-type="membershipBand"
@@ -370,7 +369,7 @@ function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'mem
             </p>
           </div>
           <a
-            href={localePath(locale, block.buttonHref, previewPath)}
+            href={href(block.buttonHref)}
             className="hk-stamp hk-font-display group relative flex h-40 w-40 shrink-0 -rotate-6 items-center justify-center rounded-full text-center text-lg font-extrabold leading-tight transition hover:rotate-0 sm:h-48 sm:w-48 sm:text-xl"
           >
             <span className="max-w-[7.5rem]">{t(block.buttonLabel, locale)} →</span>
@@ -505,6 +504,7 @@ function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'spons
 
 function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
   const { locale, previewPath } = useSiteBlocks();
+  const href = useHref();
   return (
     <section
       data-block-type="cta"
@@ -518,10 +518,7 @@ function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
           </h2>
           <p className="hk-on-overall-muted mt-3 text-lg">{t(block.body, locale)}</p>
         </div>
-        <a
-          href={localePath(locale, block.buttonHref, previewPath)}
-          className="hk-btn hk-btn-light relative shrink-0"
-        >
+        <a href={href(block.buttonHref)} className="hk-btn hk-btn-light relative shrink-0">
           {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
         </a>
       </div>
@@ -667,6 +664,7 @@ function calendarHref(event: EventItem, locale: SiteLocale): string {
 
 export function EventDetail({ slug }: { slug: string }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const design = useDesign();
   const event = site.events.find((e) => e.slug === slug);
   if (!event) return null;
@@ -678,7 +676,7 @@ export function EventDetail({ slug }: { slug: string }) {
         <div className="hk-section-contained pb-24 pt-8 sm:pt-12">
           <a
             className="text-sm font-bold underline-offset-4 hover:underline"
-            href={localePath(locale, '/events', previewPath)}
+            href={href('/events')}
           >
             ← {ui(locale, 'backToEvents')}
           </a>
@@ -740,6 +738,7 @@ export function EventDetail({ slug }: { slug: string }) {
 
 export function NewsDetail({ slug }: { slug: string }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const href = useHref();
   const item = site.news.find((n) => n.slug === slug);
   if (!item) return null;
   return (
@@ -747,7 +746,7 @@ export function NewsDetail({ slug }: { slug: string }) {
       <div className="hk-section-contained max-w-3xl pb-6 pt-10 sm:pt-14">
         <a
           className="hk-muted text-sm font-bold underline-offset-4 hover:underline"
-          href={localePath(locale, '/news', previewPath)}
+          href={href('/news')}
         >
           ← {ui(locale, 'backToNews')}
         </a>
@@ -772,6 +771,29 @@ export function NewsDetail({ slug }: { slug: string }) {
         <div className="hk-prose whitespace-pre-wrap">{t(item.body, locale)}</div>
       </div>
     </article>
+  );
+}
+
+export function NotFoundView() {
+  const { locale } = useSiteBlocks();
+  const href = useHref();
+  const clean = useDesign() === 'clean';
+  return (
+    <section className="hk-section-contained hk-animate-in flex min-h-[60vh] flex-col items-start justify-center py-20">
+      <p
+        className={`hk-font-display leading-none ${clean ? 'text-brand text-sm font-bold uppercase tracking-[0.2em]' : 'hk-outline-text text-[clamp(6rem,22vw,14rem)] font-extrabold [-webkit-text-stroke-color:var(--ink)]'}`}
+      >
+        404
+      </p>
+      <h1 className="hk-font-display mt-4 text-4xl sm:text-5xl">{ui(locale, 'notFoundTitle')}</h1>
+      <p className="hk-muted mt-4 max-w-lg text-lg">{ui(locale, 'notFoundBody')}</p>
+      <a
+        href={href('/')}
+        className={clean ? `${Clean.BTN} mt-8` : 'hk-btn bg-brand mt-8 text-white'}
+      >
+        {ui(locale, 'backHome')} <span aria-hidden>→</span>
+      </a>
+    </section>
   );
 }
 

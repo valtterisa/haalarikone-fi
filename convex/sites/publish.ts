@@ -179,3 +179,115 @@ export const runPublishBuild = internalAction({
     return { ...result, mode: 'production' as const };
   },
 });
+
+// ── Custom domains (Cloudflare for SaaS) ────────────────────────────────────
+// The org points a CNAME at SITES_CNAME_TARGET; Cloudflare issues the certificate
+// and routes the hostname to the renderer Worker. We only register and poll.
+
+type CloudflareHostname = {
+  id: string;
+  status: string;
+  ssl?: { status?: string };
+  verification_errors?: string[];
+};
+
+async function cloudflareHostnames(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+): Promise<{ ok: boolean; result?: CloudflareHostname | CloudflareHostname[]; error?: string }> {
+  const zone = process.env.CLOUDFLARE_ZONE_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!zone || !token) return { ok: false, error: 'NOT_CONFIGURED' };
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/zones/${zone}/custom_hostnames${path}`,
+    {
+      method,
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    },
+  );
+  const json = (await res.json()) as {
+    success: boolean;
+    result?: CloudflareHostname | CloudflareHostname[];
+    errors?: Array<{ message: string }>;
+  };
+  return {
+    ok: json.success,
+    result: json.result,
+    error: json.errors?.map((e) => e.message).join('; '),
+  };
+}
+
+const cnameHint = () =>
+  `Lisää DNS-tietue: CNAME → ${process.env.SITES_CNAME_TARGET ?? 'sites.haalarikone.fi'}`;
+
+export const registerCustomDomain = internalAction({
+  args: { siteId: v.id('sites') },
+  handler: async (ctx, { siteId }) => {
+    const payload = await ctx.runQuery(internal.sites.internalQueries.getBuildPayload, { siteId });
+    const domain = payload?.customDomain;
+    if (!domain) return;
+    const created = await cloudflareHostnames('POST', '', {
+      hostname: domain,
+      ssl: { method: 'http', type: 'dv' },
+    });
+    if (!created.ok && created.error === 'NOT_CONFIGURED') {
+      await ctx.runMutation(internal.sites.mutationsInternal.setCustomDomainStatusInternal, {
+        siteId,
+        domain,
+        status: 'error',
+        message: 'Omat domainit eivät ole vielä käytössä tässä ympäristössä.',
+      });
+      return;
+    }
+    // "Duplicate" just means it was registered before; polling picks it up either way.
+    await ctx.runMutation(internal.sites.mutationsInternal.setCustomDomainStatusInternal, {
+      siteId,
+      domain,
+      status: 'pending',
+      message: cnameHint(),
+    });
+    await ctx.scheduler.runAfter(30_000, internal.sites.publish.checkCustomDomain, {
+      siteId,
+      domain,
+      attempt: 1,
+    });
+  },
+});
+
+export const checkCustomDomain = internalAction({
+  args: { siteId: v.id('sites'), domain: v.string(), attempt: v.number() },
+  handler: async (ctx, { siteId, domain, attempt }) => {
+    const found = await cloudflareHostnames('GET', `?hostname=${encodeURIComponent(domain)}`);
+    const record = Array.isArray(found.result) ? found.result[0] : undefined;
+    if (record && record.status === 'active' && record.ssl?.status === 'active') {
+      await ctx.runMutation(internal.sites.mutationsInternal.setCustomDomainStatusInternal, {
+        siteId,
+        domain,
+        status: 'active',
+        message: undefined,
+      });
+      return;
+    }
+    // Back off up to 10 min between checks; give up after ~24 h.
+    if (attempt >= 150) {
+      await ctx.runMutation(internal.sites.mutationsInternal.setCustomDomainStatusInternal, {
+        siteId,
+        domain,
+        status: 'error',
+        message: `${cnameHint()}. ${record?.verification_errors?.join(' ') ?? ''}`.trim(),
+      });
+      return;
+    }
+    await ctx.scheduler.runAfter(
+      Math.min(attempt * 60_000, 600_000),
+      internal.sites.publish.checkCustomDomain,
+      {
+        siteId,
+        domain,
+        attempt: attempt + 1,
+      },
+    );
+  },
+});

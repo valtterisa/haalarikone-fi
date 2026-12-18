@@ -1,5 +1,7 @@
 import type { SiteContent, SiteLocale } from '@haalarikone/sites-shared';
 import {
+  defaultSiteLocale,
+  pageNavPlacement,
   presetCssVariables,
   presetDarkCssVariables,
   resolveDesign,
@@ -75,10 +77,9 @@ export function SiteLayout({
 }: SiteLayoutProps) {
   const orgName = t(site.theme.orgName, locale);
   const social = site.theme.social;
-  const footerKeys = ['links', 'privacy', 'aboutSite', 'contact', 'membership'] as const;
-  const footerPages = site.pages.filter((p) =>
-    footerKeys.includes(p.key as (typeof footerKeys)[number]),
-  );
+  const defaultLocale = defaultSiteLocale(site);
+  // Secondary pages (privacy, links, …); header pages are already in the top bar.
+  const footerPages = site.pages.filter((p) => pageNavPlacement(p) === 'footer');
   const mapLink = site.contact.mapEmbedUrl?.replace('/embed', '') ?? undefined;
   const socialLinks = social
     ? (Object.entries(social) as [keyof typeof SOCIAL_LABELS, string | undefined][]).filter(
@@ -160,7 +161,7 @@ export function SiteLayout({
                     <li key={page.key}>
                       <a
                         className="font-semibold hover:underline"
-                        href={localePath(locale, page.path, previewPath)}
+                        href={localePath(locale, page.path, previewPath, defaultLocale)}
                       >
                         {t(page.navLabel, locale)}
                       </a>

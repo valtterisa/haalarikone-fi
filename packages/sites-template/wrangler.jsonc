@@ -1,0 +1,20 @@
+// One Worker serves every published org site. Deploy: pnpm --dir packages/sites-template deploy:renderer
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hk-sites-renderer",
+  "main": "./dist-server/_worker.js/index.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist-server" },
+  "vars": {
+    // Convex HTTP actions URL (…convex.site), see convex/http.ts.
+    "SITES_API_URL": "https://REPLACE-ME.convex.site",
+    // Seconds a host → published version lookup is cached at each edge location.
+    "SITES_POINTER_TTL": "5",
+    "SITE_ASSET_ORIGIN": "https://haalarikone.fi"
+  },
+  // <org>.haalarikone.fi. Custom domains reach this Worker through Cloudflare for SaaS
+  // (fallback origin = SITES_CNAME_TARGET), so they need no route here.
+  "routes": [{ "pattern": "*.haalarikone.fi/*", "zone_name": "haalarikone.fi" }],
+  "observability": { "enabled": true }
+}

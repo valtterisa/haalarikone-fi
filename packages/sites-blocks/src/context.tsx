@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { SiteContent, SiteLocale } from '@haalarikone/sites-shared';
+import { defaultSiteLocale, type SiteContent, type SiteLocale } from '@haalarikone/sites-shared';
 
 export type SiteBlocksContextValue = {
   site: SiteContent;
@@ -31,15 +31,30 @@ export function t(value: { fi: string; en: string; sv: string }, locale: SiteLoc
   return typeof raw === 'string' ? raw : '';
 }
 
-export function localePath(locale: SiteLocale, path: string, basePath = '/'): string {
+/** Site-internal URL. The default language has no prefix; others get `/en/`, `/sv/`. */
+export function localePath(
+  locale: SiteLocale,
+  path: string,
+  basePath = '/',
+  defaultLocale: SiteLocale = 'fi',
+): string {
+  // External and anchor links pass through untouched.
+  if (/^(?:[a-z]+:|#|\/\/)/i.test(path)) return path;
   const base = basePath.endsWith('/') ? basePath : `${basePath}/`;
   const normalized = path.startsWith('/') ? path.slice(1) : path;
-  if (locale === 'fi') {
+  if (locale === defaultLocale) {
     return normalized ? `${base}${normalized}${normalized.endsWith('/') ? '' : '/'}` : base;
   }
   const prefix = `${locale}/`;
   const combined = normalized ? `${prefix}${normalized}` : prefix;
   return `${base}${combined}${combined.endsWith('/') ? '' : '/'}`;
+}
+
+/** `href(path, locale?)` for the current site, page language and preview base. */
+export function useHref() {
+  const { site, locale, previewPath } = useSiteBlocks();
+  const fallback = defaultSiteLocale(site);
+  return (path: string, loc: SiteLocale = locale) => localePath(loc, path, previewPath, fallback);
 }
 
 export function assetUrl(path: string | undefined, origin?: string): string | undefined {

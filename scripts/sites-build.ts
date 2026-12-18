@@ -18,6 +18,8 @@ export function runSitesAstroBuild(options: {
   content: SiteContent | string;
   mode: SitesBuildMode;
   assetOrigin?: string;
+  /** Public origin for canonical URLs; defaults to https://<subdomain>.haalarikone.fi. */
+  origin?: string;
 }): { outputDir: string; contentFile: string } {
   const { repoRoot, subdomain, mode } = options;
   const contentJson =
@@ -37,6 +39,9 @@ export function runSitesAstroBuild(options: {
       SITE_OUTPUT_DIR: outputDir,
       SITE_BASE_PATH: basePath,
       SITE_ASSET_ORIGIN: options.assetOrigin ?? process.env.SITE_ASSET_ORIGIN ?? '',
+      // Previews must never be indexed or compete with the real site in search results.
+      SITE_NOINDEX: mode === 'preview' ? '1' : '',
+      SITE_ORIGIN: options.origin ?? (mode === 'preview' ? (options.assetOrigin ?? '') : '') ?? '',
     },
     stdio: 'inherit',
   });

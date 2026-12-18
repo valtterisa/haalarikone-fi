@@ -3,6 +3,9 @@ import type { SiteLocale } from '@haalarikone/sites-shared';
 /** Fixed UI copy for published org sites (not user-editable content). */
 const STRINGS = {
   fi: {
+    notFoundTitle: 'Sivua ei löytynyt',
+    notFoundBody: 'Linkki voi olla vanha tai sivu on siirretty.',
+    backHome: 'Takaisin etusivulle',
     all: 'Kaikki',
     nextEvent: 'Seuraava tapahtuma',
     signUp: 'Ilmoittaudu',
@@ -28,6 +31,9 @@ const STRINGS = {
     contactUs: 'Ota yhteyttä',
   },
   en: {
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'The link may be old, or the page has moved.',
+    backHome: 'Back to the home page',
     all: 'See all',
     nextEvent: 'Next event',
     signUp: 'Sign up',
@@ -53,6 +59,9 @@ const STRINGS = {
     contactUs: 'Contact us',
   },
   sv: {
+    notFoundTitle: 'Sidan hittades inte',
+    notFoundBody: 'Länken kan vara gammal eller så har sidan flyttats.',
+    backHome: 'Tillbaka till startsidan',
     all: 'Visa alla',
     nextEvent: 'Nästa evenemang',
     signUp: 'Anmäl dig',
