@@ -2002,7 +2002,7 @@
       "ainejarjestoSlug": "rela"
     },
     "metadata": {
-      "hex": "background: black; color: white;"
+      "hex": "background: black; background-image: linear-gradient(to top right, black 80%, deeppink 81%);"
     }
   },
   {
