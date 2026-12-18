@@ -3837,9 +3837,9 @@
       "schools": ["Savonia"],
       "fields": ["muotoilu"],
       "areas": ["Kuopio"],
-      "website": null,
+      "website": "https://www.mutkary.fi/",
       "description": null,
-      "source": null
+      "source": "https://www.mutkary.fi/"
     },
     {
       "name": "Muusa",
