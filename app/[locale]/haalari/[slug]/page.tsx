@@ -27,6 +27,7 @@ import { getEnrichedOrganization } from '@/lib/load-enrichment';
 import { ogImageAlt, ogImageUrl } from '@/lib/og/og-image-url';
 import { OG_SIZE } from '@/lib/og/types';
 import { buildOrganizationSeoMeta } from '@/lib/organization-seo-meta';
+import { formatPocketAccentSentence, withPocketAccentDescription } from '@/lib/pocket-accent';
 
 export const revalidate = 86400;
 
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const t = await getTranslations({ locale });
   const overallPageUrl = absoluteUrl(locale, routeHref('overall', overall.slug));
-  const enrichment = getEnrichedOrganization(overall.slug, locale);
+  const enrichment = getEnrichedOrganization(overall.slug, locale, overall.ainejarjesto);
 
   const keywords = [
     `${overall.vari} haalari`,
@@ -86,7 +87,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const seo = buildOrganizationSeoMeta(overall, locale);
-  const metaDescription = enrichment?.description ?? seo.fallbackDescription;
+  const metaDescription =
+    withPocketAccentDescription(
+      enrichment?.description ?? seo.fallbackDescription,
+      overall.hex,
+      locale,
+    ) ?? seo.fallbackDescription;
 
   return {
     title: seo.documentTitle,
@@ -155,7 +161,11 @@ export default async function OverallPage({ params }: Props) {
   });
   const areas = splitCsv(overall.alue);
   const fields = splitCsv(overall.ala);
-  const enrichment = getEnrichedOrganization(overall.slug, locale);
+  const enrichment = getEnrichedOrganization(overall.slug, locale, overall.ainejarjesto);
+  const pocketSentence = formatPocketAccentSentence(overall.hex, locale);
+  const aboutDescription = enrichment?.description
+    ? withPocketAccentDescription(enrichment.description, overall.hex, locale)
+    : null;
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -266,7 +276,16 @@ export default async function OverallPage({ params }: Props) {
                   className="h-6 w-6 rounded-md ring-1 ring-black/15"
                   style={parseStyles(overall.hex)}
                 />
-                <span className="text-sm font-semibold text-foreground">{overall.vari}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-foreground">
+                    {overall.vari}
+                  </span>
+                  {pocketSentence ? (
+                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                      {pocketSentence}
+                    </span>
+                  ) : null}
+                </span>
               </Link>
               {enrichment?.website ? (
                 <EnrichmentWebsiteLink
@@ -277,9 +296,9 @@ export default async function OverallPage({ params }: Props) {
             </div>
           </div>
 
-          {enrichment?.description ? (
+          {aboutDescription ? (
             <div className="border-b border-border px-5 py-5 sm:px-6">
-              <EnrichmentAbout title={t('overall.about')} description={enrichment.description} />
+              <EnrichmentAbout title={t('overall.about')} description={aboutDescription} />
             </div>
           ) : null}
 
