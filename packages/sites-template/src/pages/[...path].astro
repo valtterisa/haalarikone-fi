@@ -1,7 +1,6 @@
 ---
-import StaticPage from '../components/StaticPage.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { localePath, site, t } from '../lib/site';
+import SitePage from '../components/SitePage.astro';
+import { site } from '../lib/site';
 import type { SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
 
 export function getStaticPaths() {
@@ -54,46 +53,6 @@ const props = Astro.props as
   | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
   | { kind: 'event'; locale: SiteLocale; slug: string }
   | { kind: 'news'; locale: SiteLocale; slug: string };
-
-const locale = props.locale;
 ---
 
-{
-  props.kind === 'page' ? (
-    <StaticPage locale={locale} pageKey={props.pageKey} />
-  ) : props.kind === 'event' ? (
-    (() => {
-      const event = site.events.find((entry) => entry.slug === props.slug);
-      if (!event) throw new Error('Event not found');
-      return (
-        <BaseLayout locale={locale} title={t(event.title, locale)}>
-          <article class="prose-site">
-            <p class="text-sm text-slate-500">{new Date(event.startsAt).toLocaleString(locale)}</p>
-            <h1 class="font-display text-3xl font-bold">{t(event.title, locale)}</h1>
-            <p class="mt-4">{t(event.body, locale)}</p>
-            <a class="mt-8 inline-flex text-sm font-semibold text-brand" href={localePath(locale, '/events')}>
-              ← {locale === 'fi' ? 'Tapahtumat' : locale === 'sv' ? 'Evenemang' : 'Events'}
-            </a>
-          </article>
-        </BaseLayout>
-      );
-    })()
-  ) : (
-    (() => {
-      const item = site.news.find((entry) => entry.slug === props.slug);
-      if (!item) throw new Error('News not found');
-      return (
-        <BaseLayout locale={locale} title={t(item.title, locale)}>
-          <article class="prose-site">
-            <p class="text-sm text-slate-500">{item.publishedAt}</p>
-            <h1 class="font-display text-3xl font-bold">{t(item.title, locale)}</h1>
-            <p class="mt-4">{t(item.body, locale)}</p>
-            <a class="mt-8 inline-flex text-sm font-semibold text-brand" href={localePath(locale, '/news')}>
-              ← {locale === 'fi' ? 'Uutiset' : locale === 'sv' ? 'Nyheter' : 'News'}
-            </a>
-          </article>
-        </BaseLayout>
-      );
-    })()
-  )
-}
+<SitePage {...props} />

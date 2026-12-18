@@ -52,3 +52,25 @@ export function formatNewsDate(
     timeZone,
   });
 }
+
+/** Day number + short month (e.g. "4" / "syys") for calendar-style date badges. */
+export function eventDateParts(
+  iso: string,
+  locale: SiteLocale,
+  timeZone = 'Europe/Helsinki',
+): { day: string; month: string } {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return { day: '–', month: '' };
+  const day = date.toLocaleDateString(localeTag[locale], { day: 'numeric', timeZone });
+  const month = date
+    .toLocaleDateString(localeTag[locale], { month: 'short', timeZone })
+    .replace(/\.$/, '')
+    .replace(/kuuta$/, '');
+  return { day: day.replace(/\D/g, ''), month };
+}
+
+/** True when the event started before `now`. */
+export function isPastEvent(iso: string, now: Date = new Date()): boolean {
+  const time = Date.parse(iso);
+  return Number.isFinite(time) && time < now.getTime();
+}

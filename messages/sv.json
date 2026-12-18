@@ -475,107 +475,165 @@
   },
   "sites": {
     "meta": {
-      "title": "Haalarikone Sites | Färdiga webbplatser för studentorganisationer",
-      "description": "Snabba, snygga och sökmotorvänliga webbplatser för finska studentorganisationer. Egna färger och logotyp, tre språk, egen domän och AI-uppdateringar."
+      "title": "Haalarikone Sites | Webbplatser för studentföreningar",
+      "description": "Färdiga, snabba webbplatser för studentföreningar i föreningens egna overallfärger. Visuell editor, tre språk, egen domän och smidiga styrelsebyten. 99 € / år."
+    },
+    "hero": {
+      "eyebrow": "Nyhet · Beta",
+      "titleLead": "Föreningens webbplats",
+      "titleAccent": "i overallens färger.",
+      "subtitle": "Haalarikone känner redan till föreningens färger. Sites bygger en färdig webbplats kring dem för evenemang, styrelse och medlemskap — redigerbar utan kod.",
+      "primaryCta": "Prova editorn gratis",
+      "secondaryCta": "Se priser",
+      "trust1": "Ingen kodning",
+      "trust2": "Finska, svenska och engelska",
+      "trust3": "Betala först när du publicerar"
+    },
+    "showcase": {
+      "pickOrg": "Prova med riktiga overallfärger:",
+      "nav": ["Föreningen", "Evenemang", "Bli medlem", "Kontakt"],
+      "heroTitle": "Studentliv och gemenskap",
+      "heroBody": "Evenemang, intressebevakning och gänget som bär genom studierna.",
+      "join": "Bli medlem",
+      "nextEvent": "Nästa evenemang",
+      "eventTitle": "Årsfestsittning",
+      "eventMonth": "mars",
+      "board": "Styrelsen 2027",
+      "overallColor": "overallfärg"
+    },
+    "features": {
+      "title": "Allt en föreningswebbplats behöver",
+      "intro": "Inget temapillande eller tilläggsuppdateringar. Färdiga sektioner för studentföreningar.",
+      "branding": {
+        "title": "Egna färger och logo",
+        "description": "Webbplatsen byggs kring föreningens overallfärg. Färgdata kommer direkt från Haalarikone."
+      },
+      "blocks": {
+        "title": "Evenemang, styrelse och partner",
+        "description": "Färdiga sektioner för evenemang, nyheter, styrelse, medlemskap, sponsorer och FAQ."
+      },
+      "editor": {
+        "title": "Redigera det du ser",
+        "description": "Klicka på texten i förhandsvisningen och skriv. Dra nya sektioner på plats. Ändringar sparas automatiskt."
+      },
+      "languages": {
+        "title": "Finska, svenska och engelska",
+        "description": "Varje sida på tre språk — vänligt för utbytesstudenter från början."
+      },
+      "performance": {
+        "title": "Snabb och mobil först",
+        "description": "Publicerade sidor är lätt statisk HTML: öppnas direkt i mobilen och hittas av sökmotorer."
+      },
+      "handover": {
+        "title": "Smidigt styrelsebyte",
+        "description": "Webbplatsen och åtkomsten flyttas till nästa styrelse — inga borttappade lösenord."
+      },
+      "domain": {
+        "title": "Egen domän",
+        "description": "Publicera på föreningens egen adress."
+      },
+      "ai": {
+        "title": "Uppdatera via chatt",
+        "description": "Klistra in ett Instagram-inlägg eller en text till en AI-assistent så blir det ett evenemang på sidan.",
+        "badge": "Kommer snart"
+      }
+    },
+    "editorShowcase": {
+      "eyebrow": "Editor",
+      "title": "En visuell editor som ser ut exakt som den publicerade sidan",
+      "description": "Editorn och den publicerade webbplatsen använder samma sektioner, så förhandsvisningen stämmer alltid.",
+      "point1": "Dator- och mobilvy med ett klick",
+      "point2": "Ångra, gör om och automatisk sparning",
+      "point3": "Alla språkversioner i samma vy",
+      "imageAlt": "Haalarikone Sites-editorn: sektionsbibliotek till vänster, förhandsvisning i mitten och fält till höger"
+    },
+    "howItWorks": {
+      "title": "Klart i tre steg",
+      "step1": {
+        "title": "Välj förening",
+        "description": "Skapa ett konto och välj din förening. Du får direkt en färdig webbplats i era färger."
+      },
+      "step2": {
+        "title": "Redigera innehållet",
+        "description": "Lägg till evenemang, styrelsen och en presentation. Bjud in resten av styrelsen."
+      },
+      "step3": {
+        "title": "Publicera",
+        "description": "Aktivera årsabonnemanget och publicera på egen domän. Fakturan går till kassören."
+      }
+    },
+    "pricing": {
+      "title": "Ett enkelt pris",
+      "intro": "Prova editorn gratis. Du betalar först när webbplatsen publiceras.",
+      "subscription": {
+        "name": "Haalarikone Sites",
+        "price": "99 €",
+        "period": "/ år",
+        "description": "Allt föreningens webbplats behöver.",
+        "cta": "Prova gratis",
+        "includes": [
+          "Visuell editor och färdiga sektioner",
+          "Egna färger, logo och domän",
+          "Finska, svenska och engelska",
+          "Underhåll, uppdateringar och snabb hosting",
+          "Årlig faktura till kassören"
+        ]
+      },
+      "addonsTitle": "Tilläggstjänster",
+      "setup": {
+        "name": "Färdigt paket",
+        "price": "500 € engångsavgift",
+        "description": "Vi bygger webbplatsen och flyttar ert gamla innehåll.",
+        "cta": "Begär offert"
+      },
+      "custom": {
+        "name": "Skräddarsydd utveckling",
+        "price": "70 € / h",
+        "description": "Specialönskemål och integrationer.",
+        "cta": "Fråga oss"
+      },
+      "premium": {
+        "name": "Unikt tema",
+        "askPrice": "Fråga om pris",
+        "description": "Helt eget utseende för föreningar som vill sticka ut.",
+        "cta": "Kontakta oss"
+      }
+    },
+    "faq": {
+      "title": "Vanliga frågor",
+      "items": [
+        {
+          "q": "Behöver vi kunna koda?",
+          "a": "Nej. Allt redigeras i den visuella editorn: klicka på texten, skriv och publicera."
+        },
+        {
+          "q": "Kan vi använda egen domän?",
+          "a": "Ja. Egen domän ingår i årspriset."
+        },
+        {
+          "q": "Vad händer när styrelsen byts?",
+          "a": "Webbplatsen är inte knuten till någons personliga konto. Den nya styrelsen får åtkomst och fortsätter där den förra slutade."
+        },
+        {
+          "q": "Kan ni flytta innehållet från vår gamla webbplats?",
+          "a": "Ja — i Färdigt paket bygger vi webbplatsen och flyttar innehållet åt er."
+        },
+        {
+          "q": "Hur fungerar betalningen?",
+          "a": "Abonnemanget faktureras en gång per år, vilket passar föreningens bokföring. Du kan prova editorn innan du betalar."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Se föreningens webbplats i sina egna färger",
+      "description": "Prova editorn gratis — eller fråga oss så hjälper vi er igång.",
+      "button": "Kom igång",
+      "secondary": "Skicka e-post"
     },
     "nav": {
       "label": "Haalarikone Sites",
       "shortLabel": "Sites",
       "description": "Färdiga webbplatser för ämnesföreningar och nationer"
-    },
-    "hero": {
-      "eyebrow": "Nyhet",
-      "title": "Haalarikone Sites",
-      "subtitle": "Färdiga webbplatser för er ämnesförening, nation eller studentförening — mobil först, som Overallmaskinen.",
-      "primaryCta": "Visa intresse",
-      "secondaryCta": "Se priser"
-    },
-    "features": {
-      "title": "Det här får ni",
-      "intro": "En statisk, snabb och sökmotorvänlig sida med organisationens färger och logotyp. Overallmaskinen känner redan till era färger — sidan byggs runt dem.",
-      "performance": {
-        "title": "Snabbt och mobil först",
-        "description": "Snygga sidor, bra SEO och statisk Astro i bakgrunden. Fungerar naturligt på mobilen."
-      },
-      "branding": {
-        "title": "Egna färger och logotyp",
-        "description": "Webbplatsen följer organisationens profil. Färgerna finns redan i Haalarikone — inget extra arbete."
-      },
-      "blocks": {
-        "title": "Byggblock från instrumentpanelen",
-        "description": "Evenemang, styrelse, sponsorer, medlemskap, nyheter samt overall- och organisationsinfo — allt på ett ställe."
-      },
-      "languages": {
-        "title": "Finska, svenska och engelska",
-        "description": "Innehåll på tre språk, som mångspråkiga organisationer behöver."
-      },
-      "domain": {
-        "title": "Egen domän ingår",
-        "description": "Publicera på er egen adress, inte en tillfällig underdomän."
-      },
-      "handover": {
-        "title": "Enkelt årligt styrelsebyte",
-        "description": "När styrelsen byts överförs rättigheter och innehåll strukturerat till nästa team."
-      },
-      "ai": {
-        "title": "Uppdatera genom att chatta",
-        "description": "Efter beställning ansluter ni Haalarikone Sites MCP till Claude eller ChatGPT med OAuth. Klistra in en Instagram-text eller skärmdump — den blir ett evenemang."
-      }
-    },
-    "howItWorks": {
-      "title": "Så här kommer ni igång",
-      "step1": {
-        "title": "Registrera er i instrumentpanelen",
-        "description": "Skapa konto för organisationen och börja bygga."
-      },
-      "step2": {
-        "title": "Bygg webbplatsen",
-        "description": "Välj block och innehåll i webbinstrumentpanelen."
-      },
-      "step3": {
-        "title": "Betala och publicera",
-        "description": "Årsvis fakturering — passar kassören."
-      },
-      "step4": {
-        "title": "MCP-redigering",
-        "description": "Efter betalning låses MCP-redigering upp: uppdatera sidan via chatten."
-      }
-    },
-    "pricing": {
-      "title": "Priser",
-      "intro": "Tydliga priser. Webbbetalning är inte live än — visa intresse så onboardingar vi er.",
-      "subscription": {
-        "name": "Haalarikone Sites",
-        "price": "99 € / år",
-        "description": "Webbplats, egen domän, tre språk och instrumentpanelen. Faktureras årligen — faktura OK för kassören.",
-        "cta": "Visa intresse"
-      },
-      "setup": {
-        "name": "Färdigt paket",
-        "price": "500 €",
-        "priceNote": "engångs",
-        "description": "Vi bygger sidan och flyttar ert gamla innehåll.",
-        "cta": "Be om offert"
-      },
-      "custom": {
-        "name": "Skräddarsydd utveckling",
-        "price": "70 € / timme",
-        "description": "Särskilda önskemål eller integrationer — timdebitering.",
-        "cta": "Fråga mer"
-      },
-      "premium": {
-        "name": "Premium unikt tema",
-        "askPrice": "Fråga om pris",
-        "description": "En unik design i toppskiktet för organisationer som vill ha det bästa.",
-        "cta": "Kontakta oss"
-      },
-      "popular": "Populär"
-    },
-    "mcpFootnote": "ChatGPT:s anpassade anslutningar med skrivbehörighet kräver Business-, Enterprise- eller Edu-abonnemang. Claude fungerar med gratis konto.",
-    "finalCta": {
-      "title": "Intresserad för er organisation?",
-      "description": "Visa intresse — vi meddelar när registrering och betalning i instrumentpanelen är tillgängliga.",
-      "button": "Skicka e-post"
     },
     "orgPromo": {
       "title": "Behöver er organisation en webbplats?",

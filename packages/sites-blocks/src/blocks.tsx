@@ -1,8 +1,78 @@
-import type { SiteBlock } from '@haalarikone/sites-shared';
-import { formatEventDateTime, formatNewsDate } from '@haalarikone/sites-shared';
+import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
+import {
+  eventDateParts,
+  formatEventDateTime,
+  formatNewsDate,
+  isPastEvent,
+} from '@haalarikone/sites-shared';
 import { assetUrl, localePath, t, useSiteBlocks } from './context';
 import { overlayColors } from './contrast';
+import { ui } from './ui-strings';
 import { OrgArtFallback } from './visual-fallbacks';
+
+type EventItem = SiteContent['events'][number];
+
+/** Upcoming events first (soonest first), then past events (most recent first). */
+function orderedEvents(site: SiteContent): EventItem[] {
+  const now = new Date();
+  const sorted = [...site.events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const upcoming = sorted.filter((e) => !isPastEvent(e.startsAt, now));
+  const past = sorted.filter((e) => isPastEvent(e.startsAt, now)).reverse();
+  return [...upcoming, ...past];
+}
+
+/** Grid columns that never leave an awkward empty column for 1–2 items. */
+function gridColsFor(count: number): string {
+  if (count <= 1) return 'max-w-xl';
+  if (count === 2) return 'sm:grid-cols-2';
+  return 'sm:grid-cols-2 lg:grid-cols-3';
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
+  return `${first}${last}`.toUpperCase();
+}
+
+/** Photo with a brand-coloured backdrop, so slow or broken images never look empty. */
+function CoverImage({
+  src,
+  seed,
+  className = '',
+  imgClassName = '',
+  label,
+}: {
+  src?: string;
+  seed: string;
+  className?: string;
+  imgClassName?: string;
+  label?: string;
+}) {
+  const { site } = useSiteBlocks();
+  const accent = site.theme.accentHex ?? site.theme.primaryHex;
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <OrgArtFallback
+        seed={seed}
+        primaryHex={site.theme.primaryHex}
+        accentHex={accent}
+        className="absolute inset-0 h-full w-full"
+        label={src ? undefined : label}
+      />
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`hk-img relative h-full w-full object-cover ${imgClassName}`}
+        />
+      ) : null}
+    </div>
+  );
+}
 
 function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
@@ -12,46 +82,55 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const logoSrc = assetUrl(site.theme.logoUrl, assetOrigin);
   const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref, previewPath) : undefined;
   const preset = site.theme.preset ?? 'bold';
-  const orgInitial = t(site.theme.orgName, locale).trim().slice(0, 1).toUpperCase() || 'O';
+  const orgName = t(site.theme.orgName, locale);
 
   return (
     <section
       data-block-type="hero"
       data-block-id={block.id}
       data-testid="hero-block"
-      className="hk-animate-in relative isolate min-h-[min(82vh,52rem)] overflow-hidden"
+      className="hk-animate-in relative isolate flex min-h-[26rem] items-center sm:min-h-[min(74vh,46rem)] overflow-hidden"
     >
       <div className="absolute inset-0">
+        <OrgArtFallback
+          seed={`${site.subdomain}-hero`}
+          primaryHex={overall}
+          accentHex={brand}
+          className="absolute inset-0 h-full w-full"
+        />
         {heroImg ? (
-          <img src={heroImg} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <OrgArtFallback
-            seed={`${site.subdomain}-hero`}
-            primaryHex={overall}
-            accentHex={brand}
-            className="h-full w-full"
+          <img
+            src={heroImg}
+            alt=""
+            fetchPriority="high"
+            className="hk-img relative h-full w-full object-cover"
           />
-        )}
+        ) : null}
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(115deg, rgb(2 6 23 / 0.5) 0%, color-mix(in srgb, ${overlay} 82%, #020617) 48%, rgb(2 6 23 / 0.9) 100%)`,
+            background: `linear-gradient(105deg, color-mix(in srgb, ${overlay} 88%, #020617) 0%, color-mix(in srgb, ${overlay} 70%, #020617) 45%, rgb(2 6 23 / 0.35) 100%)`,
           }}
         />
       </div>
 
       <div
-        className={`hk-hero-split relative mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 ${
+        className={`hk-hero-split relative mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:py-24 ${
           preset === 'editorial' ? 'hk-hero-editorial' : ''
         }`}
       >
         <div className="max-w-2xl text-white">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white ring-1 ring-white/25 backdrop-blur-sm">
-            {t(site.theme.orgName, locale)}
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-black/25 py-1 pl-1.5 pr-3 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-sm">
+            <span
+              className="h-4 w-4 rounded-full ring-2 ring-white/70"
+              style={{ background: overall }}
+              aria-hidden
+            />
+            {orgName}
           </p>
           <h1
             lang={locale}
-            className="hk-font-display max-w-3xl hyphens-auto break-words text-[clamp(1.75rem,2.75vw+0.75rem,3.5rem)] font-extrabold leading-[1.08] tracking-tight"
+            className="hk-font-display max-w-3xl hyphens-manual break-words text-[clamp(2rem,3vw+1rem,4rem)] font-extrabold leading-[1.04] tracking-tight"
           >
             {t(block.title, locale)}
           </h1>
@@ -63,235 +142,213 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
           {block.ctaLabel && ctaHref ? (
             <a
               href={ctaHref}
-              className="hk-card-hover mt-8 inline-flex rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-xl"
+              className="hk-card-hover mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-xl"
             >
               {t(block.ctaLabel, locale)}
+              <span aria-hidden>→</span>
             </a>
           ) : null}
         </div>
-        <div className="hk-hero-badge-col min-w-0 justify-end overflow-hidden">
-          {logoSrc ? (
+        {logoSrc ? (
+          <div className="hk-hero-badge-col min-w-0 items-center justify-end">
             <img
               src={logoSrc}
-              alt=""
-              className="h-48 w-48 rotate-3 rounded-[2rem] border-4 border-white/40 bg-white/95 object-contain p-4 shadow-2xl"
+              alt={orgName}
+              className="hk-img h-44 w-44 rounded-[2rem] bg-white/95 object-contain p-5 shadow-2xl ring-1 ring-white/40"
               style={
                 site.theme.logoBackground ? { background: site.theme.logoBackground } : undefined
               }
             />
-          ) : (
-            <div
-              className="flex h-48 w-48 rotate-3 items-center justify-center rounded-[2rem] border-4 border-white/50 bg-white/10 shadow-2xl backdrop-blur-sm"
-              style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${brand} 75%, #020617), #0f172a)` }}
-              aria-hidden
-            >
-              <span className="hk-font-display text-6xl font-extrabold tracking-tight text-white drop-shadow-md">
-                {orgInitial}
-              </span>
-            </div>
-          )}
-        </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
+function DateBadge({ iso, size = 'md' }: { iso: string; size?: 'sm' | 'md' }) {
+  const { site, locale } = useSiteBlocks();
+  const { overlay } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
+  const { day, month } = eventDateParts(iso, locale);
+  return (
+    <div
+      className={`hk-font-display flex shrink-0 flex-col items-center justify-center rounded-2xl text-center font-extrabold leading-none text-white shadow-lg ${
+        size === 'sm' ? 'h-14 w-14' : 'h-16 w-16'
+      }`}
+      style={{ background: overlay }}
+      aria-hidden
+    >
+      <span className={size === 'sm' ? 'text-xl' : 'text-2xl'}>{day}</span>
+      <span className="mt-1 text-[10px] uppercase tracking-wider opacity-90">{month}</span>
+    </div>
+  );
+}
+
 function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'featuredEvent' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const next = [...site.events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
+  const upcoming = orderedEvents(site).filter((e) => !isPastEvent(e.startsAt));
+  const next = upcoming[0];
   if (!next) return null;
   const when = formatEventDateTime(next.startsAt, locale);
-  const cover = assetUrl(next.coverImageUrl, assetOrigin);
   const href = localePath(locale, `/events/${next.slug}`, previewPath);
-  const dayMatch = when.match(/^(\d{1,2})/);
-  const day = dayMatch?.[1] ?? '–';
 
   return (
     <section
       data-block-type="featuredEvent"
       data-block-id={block.id}
       data-testid="featured-event"
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <div className="overflow-hidden rounded-[calc(var(--hk-radius)+0.5rem)] border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-900">
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative min-h-[16rem] lg:min-h-[22rem]">
-            {cover ? (
-              <img src={cover} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <OrgArtFallback
-                seed={next.id}
-                primaryHex={site.theme.primaryHex}
-                accentHex={site.theme.accentHex ?? site.theme.primaryHex}
-                className="h-full min-h-[16rem] w-full"
-                label={locale === 'fi' ? 'Tapahtuma' : 'Event'}
-              />
-            )}
-          </div>
-          <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
-              {block.title
-                ? t(block.title, locale)
-                : locale === 'fi'
-                  ? 'Seuraava tapahtuma'
-                  : 'Next event'}
-            </p>
-            <div className="flex items-start gap-4">
-              <EventDateBadge
-                primary={overlayColors(site.theme.primaryHex, site.theme.accentHex).overlay}
-                day={day.replace(/\D/g, '').slice(0, 2) || '–'}
-              />
-              <div>
-                <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  {t(next.title, locale)}
-                </h2>
-                <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                  {when}
-                </p>
-                {next.location ? (
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    {t(next.location, locale)}
-                  </p>
-                ) : null}
-              </div>
+      <a
+        href={href}
+        className="hk-sites-card hk-card-hover group grid overflow-hidden lg:grid-cols-[1.05fr_0.95fr]"
+      >
+        <CoverImage
+          src={assetUrl(next.coverImageUrl, assetOrigin)}
+          seed={next.id}
+          className="min-h-[14rem] lg:min-h-[22rem]"
+          imgClassName="absolute inset-0 transition duration-700 group-hover:scale-[1.03]"
+        />
+        <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
+            {block.title && t(block.title, locale)
+              ? t(block.title, locale)
+              : ui(locale, 'nextEvent')}
+          </p>
+          <div className="flex items-start gap-4">
+            <DateBadge iso={next.startsAt} />
+            <div className="min-w-0">
+              <h2 className="hk-font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {t(next.title, locale)}
+              </h2>
+              <p className="hk-sites-card-muted mt-2 text-sm font-semibold">{when}</p>
+              {next.location ? (
+                <p className="hk-sites-card-muted mt-0.5 text-sm">{t(next.location, locale)}</p>
+              ) : null}
             </div>
-            <p className="text-slate-700 dark:text-slate-200">{t(next.summary, locale)}</p>
-            <a
-              href={href}
-              className="hk-card-hover inline-flex w-fit rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
-            >
-              {locale === 'fi' ? 'Ilmoittaudu' : locale === 'sv' ? 'Anmäl dig' : 'Sign up'}
-            </a>
           </div>
+          <p className="hk-sites-card-muted leading-relaxed">{t(next.summary, locale)}</p>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white">
+            {ui(locale, 'readMore')} <span aria-hidden>→</span>
+          </span>
         </div>
-      </div>
+      </a>
     </section>
-  );
-}
-
-function EventDateBadge({ primary, day }: { primary: string; day: string }) {
-  return (
-    <div
-      className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl text-center hk-font-display font-extrabold leading-none text-white shadow-lg"
-      style={{ background: primary }}
-    >
-      <span className="text-2xl">{day}</span>
-      <span className="text-[10px] uppercase tracking-wider opacity-90">pv</span>
-    </div>
   );
 }
 
 function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventList' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const events = [...site.events]
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
-    .slice(0, block.limit);
+  const events = orderedEvents(site).slice(0, block.limit);
 
   return (
     <section
       data-block-type="eventList"
       data-block-id={block.id}
       data-testid="event-list"
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
       <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/events', previewPath)}
-        locale={locale}
       />
-      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {events.map((event) => {
-          const cover = assetUrl(event.coverImageUrl, assetOrigin);
-          return (
-            <li key={event.id}>
-              <a
-                href={localePath(locale, `/events/${event.slug}`, previewPath)}
-                className="hk-sites-card hk-card-hover group block overflow-hidden"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  {cover ? (
-                    <img
-                      src={cover}
-                      alt=""
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <OrgArtFallback
-                      seed={event.id}
-                      primaryHex={site.theme.primaryHex}
-                      accentHex={site.theme.accentHex ?? site.theme.primaryHex}
-                      className="h-full w-full"
-                    />
-                  )}
-                </div>
-                <div className="p-5">
-                  <p className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
-                    {formatEventDateTime(event.startsAt, locale)}
-                  </p>
-                  <h3 className="mt-2 hk-font-display text-xl font-bold">{t(event.title, locale)}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
-                    {t(event.summary, locale)}
-                  </p>
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {events.length === 0 ? (
+        <p className="hk-sites-card hk-sites-card-muted mt-6 p-6 text-sm">
+          {ui(locale, 'noEvents')}
+        </p>
+      ) : (
+        <ul className={`mt-6 grid gap-5 ${gridColsFor(events.length)}`}>
+          {events.map((event) => {
+            const past = isPastEvent(event.startsAt);
+            return (
+              <li key={event.id}>
+                <a
+                  href={localePath(locale, `/events/${event.slug}`, previewPath)}
+                  className={`hk-sites-card hk-card-hover group flex h-full flex-col overflow-hidden ${past ? 'opacity-75' : ''}`}
+                >
+                  <CoverImage
+                    src={assetUrl(event.coverImageUrl, assetOrigin)}
+                    seed={event.id}
+                    className="aspect-[16/9]"
+                    imgClassName="transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="flex flex-1 gap-4 p-5">
+                    <DateBadge iso={event.startsAt} size="sm" />
+                    <div className="min-w-0">
+                      <h3 className="hk-font-display text-lg font-bold leading-snug">
+                        {t(event.title, locale)}
+                      </h3>
+                      <p className="hk-sites-card-muted mt-1 text-xs font-semibold">
+                        {past
+                          ? ui(locale, 'pastEvent')
+                          : formatEventDateTime(event.startsAt, locale)}
+                        {event.location ? ` · ${t(event.location, locale)}` : ''}
+                      </p>
+                      <p className="hk-sites-card-muted mt-2 line-clamp-2 text-sm">
+                        {t(event.summary, locale)}
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }
 
 function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const news = [...site.news].slice(0, block.limit);
+  const news = [...site.news]
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .slice(0, block.limit);
 
   return (
     <section
       data-block-type="newsList"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
       <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/news', previewPath)}
-        locale={locale}
       />
-      <ul className="mt-6 grid gap-5 lg:grid-cols-2">
-        {news.map((item) => {
-          const cover = assetUrl(item.coverImageUrl, assetOrigin);
-          return (
+      {news.length === 0 ? (
+        <p className="hk-sites-card hk-sites-card-muted mt-6 p-6 text-sm">{ui(locale, 'noNews')}</p>
+      ) : (
+        <ul className={`mt-6 grid gap-5 ${news.length === 1 ? '' : 'lg:grid-cols-2'}`}>
+          {news.map((item) => (
             <li key={item.id}>
               <a
                 href={localePath(locale, `/news/${item.slug}`, previewPath)}
-                className="hk-sites-card hk-card-hover flex flex-col overflow-hidden sm:flex-row"
+                className="hk-sites-card hk-card-hover group flex h-full flex-col overflow-hidden sm:flex-row"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-auto sm:h-auto sm:w-44">
-                  {cover ? (
-                    <img src={cover} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <OrgArtFallback
-                      seed={item.id}
-                      primaryHex={site.theme.primaryHex}
-                      accentHex={site.theme.accentHex ?? site.theme.primaryHex}
-                      className="h-full min-h-[10rem] w-full sm:min-h-full"
-                    />
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col p-5">
+                <CoverImage
+                  src={assetUrl(item.coverImageUrl, assetOrigin)}
+                  seed={item.id}
+                  className={`aspect-[16/9] w-full shrink-0 sm:aspect-auto sm:min-h-[10rem] ${
+                    news.length === 1 ? 'sm:w-80' : 'sm:w-44'
+                  }`}
+                  imgClassName="absolute inset-0"
+                />
+                <div className="flex flex-1 flex-col justify-center p-5">
                   <p className="hk-sites-card-muted text-xs font-semibold uppercase tracking-wide">
                     {formatNewsDate(item.publishedAt, locale)}
                   </p>
-                  <h3 className="mt-2 hk-font-display text-xl font-bold">{t(item.title, locale)}</h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">
+                  <h3 className="hk-font-display mt-2 text-xl font-bold">
+                    {t(item.title, locale)}
+                  </h3>
+                  <p className="hk-sites-card-muted mt-2 line-clamp-3 text-sm">
                     {t(item.summary, locale)}
                   </p>
                 </div>
               </a>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -304,10 +361,10 @@ function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'mem
       data-block-type="membershipBand"
       data-block-id={block.id}
       data-testid="membership-band"
-      className="hk-animate-in relative overflow-hidden py-12"
+      className="hk-animate-in relative mt-8 overflow-hidden py-14"
       style={{ background: `linear-gradient(125deg, ${bandFrom}, ${bandTo})` }}
     >
-      <div className="hk-section-contained relative z-10 flex flex-col items-start gap-5 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="hk-section-contained relative z-10 flex flex-col items-start gap-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
           <h2 className="hk-font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             {t(block.title, locale)}
@@ -316,13 +373,13 @@ function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'mem
         </div>
         <a
           href={localePath(locale, block.buttonHref, previewPath)}
-          className="hk-card-hover rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-900 shadow-xl"
+          className="hk-card-hover inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-xl"
         >
-          {t(block.buttonLabel, locale)}
+          {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
         </a>
       </div>
       <div
-        className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full opacity-20 blur-3xl"
+        className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full opacity-25 blur-3xl"
         style={{ background: accent }}
       />
     </section>
@@ -337,89 +394,110 @@ function RichTextBlock({ block }: { block: Extract<SiteBlock, { type: 'richText'
       data-block-id={block.id}
       className="hk-section-contained hk-prose hk-animate-in py-10"
     >
-      {block.title ? <h2>{t(block.title, locale)}</h2> : null}
-      <div className="mt-4 whitespace-pre-wrap">{t(block.body, locale)}</div>
+      <div className="max-w-3xl">
+        {block.title ? <h2>{t(block.title, locale)}</h2> : null}
+        <div className="mt-4 whitespace-pre-wrap">{t(block.body, locale)}</div>
+      </div>
     </section>
   );
 }
 
 function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGrid' }> }) {
   const { site, locale, assetOrigin } = useSiteBlocks();
+  const { overlay } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
   return (
     <section
       data-block-type="boardGrid"
       data-block-id={block.id}
       data-testid="board-grid"
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
         {t(block.title, locale)}
       </h2>
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {site.board.map((member) => (
-          <li key={member.id} className="hk-sites-card hk-card-hover overflow-hidden">
-            <div className="relative aspect-[4/3]">
-              {member.imageUrl ? (
-                <img
-                  src={assetUrl(member.imageUrl, assetOrigin)}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <OrgArtFallback
-                  seed={member.id}
-                  primaryHex={site.theme.primaryHex}
-                  accentHex={site.theme.accentHex ?? site.theme.primaryHex}
-                  className="h-full w-full"
-                  label={member.name.slice(0, 1)}
-                />
-              )}
-            </div>
-            <div className="p-5">
-              <p className="hk-font-display text-xl font-bold">{member.name}</p>
-              <p className="text-sm font-semibold text-brand">{t(member.role, locale)}</p>
-              {member.email ? (
-                <a
-                  className="mt-2 block text-sm text-slate-600 hover:text-brand dark:text-slate-300"
-                  href={`mailto:${member.email}`}
-                >
-                  {member.email}
-                </a>
-              ) : null}
-            </div>
-          </li>
-        ))}
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {site.board.map((member) => {
+          const photo = assetUrl(member.imageUrl, assetOrigin);
+          return (
+            <li key={member.id} className="hk-sites-card flex items-center gap-4 p-5">
+              <div
+                className="hk-font-display relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white"
+                style={{ background: overlay }}
+                aria-hidden
+              >
+                {initials(member.name)}
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt=""
+                    className="hk-img absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : null}
+              </div>
+              <div className="min-w-0">
+                <p className="hk-font-display truncate text-lg font-bold">{member.name}</p>
+                <p className="text-sm font-semibold text-brand">{t(member.role, locale)}</p>
+                {member.email ? (
+                  <a
+                    className="hk-sites-card-muted mt-1 block truncate text-sm hover:text-brand hover:underline"
+                    href={`mailto:${member.email}`}
+                  >
+                    {member.email}
+                  </a>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
 function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'sponsorLogos' }> }) {
-  const { site, locale } = useSiteBlocks();
+  const { site, locale, assetOrigin } = useSiteBlocks();
+  if (site.sponsors.length === 0) return null;
   return (
     <section
       data-block-type="sponsorLogos"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <h2 className="hk-font-display text-xl font-bold uppercase tracking-[0.16em] text-slate-700 dark:text-slate-300">
+      <p className="hk-sites-card-muted text-center text-xs font-bold uppercase tracking-[0.2em]">
         {t(block.title, locale)}
-      </h2>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {site.sponsors.map((sponsor) => (
-          <a
-            key={sponsor.id}
-            href={sponsor.href ?? '#'}
-            className="hk-sites-card hk-card-hover flex h-20 items-center justify-center px-4 text-center text-sm font-semibold text-slate-800 dark:text-slate-100 sm:h-24"
-          >
-            {sponsor.logoUrl ? (
-              <img src={sponsor.logoUrl} alt={sponsor.name} className="max-h-12 object-contain" />
-            ) : (
-              sponsor.name
-            )}
-          </a>
-        ))}
-      </div>
+      </p>
+      <ul className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        {site.sponsors.map((sponsor) => {
+          const logo = assetUrl(sponsor.logoUrl, assetOrigin);
+          const inner = logo ? (
+            <img
+              src={logo}
+              alt={sponsor.name}
+              className="hk-img max-h-10 max-w-[8rem] object-contain"
+            />
+          ) : (
+            <span className="hk-font-display text-base font-bold">{sponsor.name}</span>
+          );
+          const cls =
+            'hk-sites-card flex h-16 min-w-[9rem] items-center justify-center px-6 text-center sm:h-20';
+          return (
+            <li key={sponsor.id}>
+              {sponsor.href ? (
+                <a
+                  href={sponsor.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${cls} hk-card-hover`}
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div className={cls}>{inner}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -430,16 +508,20 @@ function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
     <section
       data-block-type="cta"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <div className="hk-section-band rounded-[var(--hk-radius)] border border-brand/30 p-8">
-        <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
-        <p className="mt-3 max-w-2xl text-slate-700 dark:text-slate-200">{t(block.body, locale)}</p>
+      <div className="hk-section-band flex flex-col gap-6 rounded-[var(--hk-radius)] border border-brand p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div className="max-w-2xl">
+          <h2 className="hk-font-display text-2xl font-bold sm:text-3xl">
+            {t(block.title, locale)}
+          </h2>
+          <p className="hk-sites-card-muted mt-3">{t(block.body, locale)}</p>
+        </div>
         <a
           href={localePath(locale, block.buttonHref, previewPath)}
-          className="mt-6 inline-flex rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
+          className="hk-card-hover inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white"
         >
-          {t(block.buttonLabel, locale)}
+          {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
         </a>
       </div>
     </section>
@@ -453,30 +535,32 @@ function ContactBlock({ block }: { block: Extract<SiteBlock, { type: 'contact' }
     <section
       data-block-type="contact"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold">{t(block.title, locale)}</h2>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="hk-sites-card space-y-3 p-6 text-slate-700 dark:text-slate-200">
-          {site.contact.email ? (
-            <p>
-              <a
-                className="font-semibold text-brand hover:underline"
-                href={`mailto:${site.contact.email}`}
-              >
-                {site.contact.email}
-              </a>
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
+        {t(block.title, locale)}
+      </h2>
+      <div className={`mt-6 grid gap-6 ${mapUrl ? 'lg:grid-cols-2' : ''}`}>
+        <div className="hk-sites-card space-y-4 p-6 sm:p-8">
+          {site.contact.address ? (
+            <p className="hk-sites-card-muted whitespace-pre-line text-lg">
+              {t(site.contact.address, locale)}
             </p>
           ) : null}
-          {site.contact.address ? (
-            <p className="whitespace-pre-line">{t(site.contact.address, locale)}</p>
+          {site.contact.email ? (
+            <a
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
+              href={`mailto:${site.contact.email}`}
+            >
+              {site.contact.email}
+            </a>
           ) : null}
         </div>
         {mapUrl ? (
           <iframe
-            title="map"
+            title={ui(locale, 'map')}
             src={mapUrl}
-            className="hk-sites-card h-64 w-full border-0 lg:h-full"
+            className="hk-sites-card h-64 w-full border-0 lg:h-full lg:min-h-[16rem]"
             loading="lazy"
           />
         ) : null}
@@ -491,39 +575,50 @@ function FaqBlock({ block }: { block: Extract<SiteBlock, { type: 'faq' }> }) {
     <section
       data-block-type="faq"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
-      <ul className="mt-4 space-y-3">
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
+        {t(block.title, locale)}
+      </h2>
+      <div className="mt-6 max-w-3xl space-y-3">
         {site.faq.map((item) => (
-          <li key={item.id} className="hk-sites-card p-4">
-            <h3 className="font-semibold">{t(item.question, locale)}</h3>
-            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+          <details key={item.id} className="hk-sites-card hk-faq group p-0">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold">
+              {t(item.question, locale)}
+              <span className="text-brand transition-transform group-open:rotate-45" aria-hidden>
+                +
+              </span>
+            </summary>
+            <p className="hk-sites-card-muted px-5 pb-5 text-sm leading-relaxed">
               {t(item.answer, locale)}
             </p>
-          </li>
+          </details>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
 
 function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'imageGallery' }> }) {
-  const { locale } = useSiteBlocks();
+  const { locale, assetOrigin } = useSiteBlocks();
+  if (block.imageUrls.length === 0) return null;
   return (
     <section
       data-block-type="imageGallery"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-6"
+      className="hk-section-contained hk-animate-in py-8"
     >
-      <h2 className="hk-font-display text-2xl font-bold">{t(block.title, locale)}</h2>
-      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {block.imageUrls.map((url) => (
-          <li key={url}>
-            <img
-              src={url}
-              alt=""
-              className="hk-card-hover h-40 w-full rounded-[var(--hk-radius)] object-cover"
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
+        {t(block.title, locale)}
+      </h2>
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {block.imageUrls.map((url, index) => (
+          <li key={`${index}-${url}`} className="overflow-hidden rounded-[var(--hk-radius)]">
+            <CoverImage
+              src={assetUrl(url, assetOrigin)}
+              seed={`${block.id}-${index}`}
+              className="aspect-[4/3]"
+              imgClassName="transition duration-500 hover:scale-105"
             />
           </li>
         ))}
@@ -532,19 +627,133 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
   );
 }
 
-function SectionHeader({ title, href, locale }: { title: string; href: string; locale: string }) {
+function SectionHeader({ title, href }: { title: string; href: string }) {
+  const { locale } = useSiteBlocks();
   return (
     <div className="flex items-end justify-between gap-4">
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        {title}
-      </h2>
+      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">{title}</h2>
       <a
-        className="shrink-0 text-sm font-bold text-slate-700 underline-offset-2 hover:text-brand hover:underline dark:text-slate-100"
+        className="shrink-0 rounded-full border border-brand px-4 py-1.5 text-sm font-bold transition hover:bg-brand hover:text-white"
         href={href}
       >
-        {locale === 'fi' ? 'Kaikki →' : locale === 'sv' ? 'Alla →' : 'All →'}
+        {ui(locale, 'all')} <span aria-hidden>→</span>
       </a>
     </div>
+  );
+}
+
+/** Google Calendar "add event" link (2h default duration). */
+function calendarHref(event: EventItem, locale: SiteLocale): string {
+  const start = new Date(event.startsAt);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const fmt = (d: Date) =>
+    d
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}/, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: t(event.title, locale),
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details: t(event.summary, locale),
+    location: event.location ? t(event.location, locale) : '',
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export function EventDetail({ slug }: { slug: string }) {
+  const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const event = site.events.find((e) => e.slug === slug);
+  if (!event) return null;
+  const past = isPastEvent(event.startsAt);
+  return (
+    <article className="hk-animate-in" data-testid="event-detail">
+      <CoverImage
+        src={assetUrl(event.coverImageUrl, assetOrigin)}
+        seed={event.id}
+        className="h-56 w-full sm:h-80"
+      />
+      <div className="hk-section-contained -mt-16 pb-16">
+        <div className="hk-sites-card relative mx-auto max-w-3xl p-6 shadow-xl sm:p-10">
+          <a
+            className="text-sm font-semibold text-brand hover:underline"
+            href={localePath(locale, '/events', previewPath)}
+          >
+            ← {ui(locale, 'backToEvents')}
+          </a>
+          <div className="mt-5 flex items-start gap-4">
+            <DateBadge iso={event.startsAt} />
+            <h1 className="hk-font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {t(event.title, locale)}
+            </h1>
+          </div>
+          <dl className="mt-6 grid gap-4 rounded-2xl bg-slate-100 p-5 text-sm dark:bg-slate-800 sm:grid-cols-2">
+            <div>
+              <dt className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
+                {ui(locale, 'when')}
+              </dt>
+              <dd className="mt-1 font-semibold">
+                {formatEventDateTime(event.startsAt, locale)}
+                {past ? ` · ${ui(locale, 'pastEvent')}` : ''}
+              </dd>
+            </div>
+            {event.location ? (
+              <div>
+                <dt className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
+                  {ui(locale, 'where')}
+                </dt>
+                <dd className="mt-1 font-semibold">{t(event.location, locale)}</dd>
+              </div>
+            ) : null}
+          </dl>
+          <p className="mt-6 text-lg font-medium leading-relaxed">{t(event.summary, locale)}</p>
+          <div className="hk-prose mt-4 whitespace-pre-wrap">{t(event.body, locale)}</div>
+          {!past ? (
+            <a
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
+              href={calendarHref(event, locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui(locale, 'addToCalendar')}
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function NewsDetail({ slug }: { slug: string }) {
+  const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const item = site.news.find((n) => n.slug === slug);
+  if (!item) return null;
+  return (
+    <article className="hk-animate-in" data-testid="news-detail">
+      <CoverImage
+        src={assetUrl(item.coverImageUrl, assetOrigin)}
+        seed={item.id}
+        className="h-56 w-full sm:h-80"
+      />
+      <div className="hk-section-contained -mt-16 pb-16">
+        <div className="hk-sites-card relative mx-auto max-w-3xl p-6 shadow-xl sm:p-10">
+          <a
+            className="text-sm font-semibold text-brand hover:underline"
+            href={localePath(locale, '/news', previewPath)}
+          >
+            ← {ui(locale, 'backToNews')}
+          </a>
+          <p className="hk-sites-card-muted mt-5 text-xs font-semibold uppercase tracking-wide">
+            {formatNewsDate(item.publishedAt, locale)}
+          </p>
+          <h1 className="hk-font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            {t(item.title, locale)}
+          </h1>
+          <p className="mt-6 text-lg font-medium leading-relaxed">{t(item.summary, locale)}</p>
+          <div className="hk-prose mt-4 whitespace-pre-wrap">{t(item.body, locale)}</div>
+        </div>
+      </div>
+    </article>
   );
 }
 

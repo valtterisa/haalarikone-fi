@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { contrastRatio } from '../packages/sites-blocks/src/contrast';
@@ -41,7 +41,7 @@ async function assertTextContrast(
     .first()
     .evaluate((element) => {
       const title = element.querySelector('h1, h2, h3') ?? element.querySelector('p') ?? element;
-      let bgNode: HTMLElement | null = element;
+      let bgNode: Element | null = element;
       let bg = 'rgba(0, 0, 0, 0)';
       while (bgNode) {
         bg = getComputedStyle(bgNode).backgroundColor;
@@ -67,7 +67,7 @@ async function assertDarkCardContrast(page: import('@playwright/test').Page) {
   const sample = await card.evaluate((element) => {
     const title = element.querySelector('h3, h1');
     if (!title) return null;
-    let bgNode: HTMLElement | null = element;
+    let bgNode: Element | null = element;
     let bg = 'rgba(0, 0, 0, 0)';
     while (bgNode) {
       bg = getComputedStyle(bgNode).backgroundColor;
@@ -105,7 +105,7 @@ async function assertStyledOrgPage(
       localStorage.setItem('hk-sites-theme', 'dark');
       document.documentElement.classList.add('dark');
     });
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'load' });
   }
 
   await expect(page.locator('[data-testid="site-header"]')).toBeVisible({ timeout: 15_000 });
@@ -151,7 +151,8 @@ async function assertStyledOrgPage(
   await assertA11y(page);
 
   if (opts?.mobileNav) {
-    const menu = page.getByRole('button', { name: /avaa valikko|menu/i });
+    // Native <details> menu (published sites are static HTML without hydration).
+    const menu = page.locator('.hk-site-nav-mobile > summary');
     await expect(menu).toBeVisible();
     await menu.click();
     await expect(page.getByRole('link', { name: /tapahtumat|events/i }).first()).toBeVisible();
@@ -224,7 +225,11 @@ test.describe('Haalarikone Sites', () => {
     const heroHeading = preview.getByTestId('hero-block').getByRole('heading', { level: 1 });
     await expect(heroHeading).not.toBeEmpty();
     await page.getByTestId('editor-rail-layers').click();
-    await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
+    await page
+      .locator('.hk-editor-outline')
+      .getByText(/Pääkuva/i)
+      .first()
+      .click();
     await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({
       timeout: 10_000,
     });
@@ -233,7 +238,7 @@ test.describe('Haalarikone Sites', () => {
       fullPage: true,
     });
 
-    await page.getByRole('button', { name: /mobile viewport/i }).click();
+    await page.getByTestId('editor-viewport-mobile').click();
     await page.waitForTimeout(500);
     await page.screenshot({
       path: join(artifactDir, 'dashboard-visual-editor-mobile.png'),
@@ -284,19 +289,6 @@ test.describe('Haalarikone Sites', () => {
     await page.goto(`${previewBase}`, { waitUntil: 'networkidle' });
     await assertStyledOrgPage(page, { dark: true, mobileNav: true });
     await page.screenshot({ path: join(artifactDir, 'org-home-mobile-dark.png'), fullPage: true });
-
-    try {
-      copyFileSync(
-        join(artifactDir, 'org-home-desktop-light.png'),
-        join(process.cwd(), 'public/sites/marketing/org-preview.png'),
-      );
-      copyFileSync(
-        join(artifactDir, 'dashboard-visual-editor-desktop.png'),
-        join(process.cwd(), 'public/sites/marketing/editor-preview.png'),
-      );
-    } catch {
-      // ignore if paths missing
-    }
   });
 
   test('org site via static dist server (wrangler fallback)', async ({ page }) => {

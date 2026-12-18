@@ -1,16 +1,21 @@
 ---
 import '../styles/global.css';
 import type { SiteLocale } from '@haalarikone/sites-shared';
-import { t, site } from '../lib/site';
+import { assetUrl, localePath, t, site } from '../lib/site';
 
 type Props = {
   locale: SiteLocale;
   title?: string;
   description?: string;
+  /** Locale-neutral path, used for hreflang alternates. */
+  currentPath?: string;
 };
 
-const { locale, title, description } = Astro.props;
-const pageTitle = title ? `${title} · ${t(site.theme.orgName, locale)}` : t(site.theme.orgName, locale);
+const { locale, title, description, currentPath = '/' } = Astro.props;
+const orgName = t(site.theme.orgName, locale);
+const pageTitle = title ? `${title} · ${orgName}` : orgName;
+const ogImage = assetUrl(site.theme.heroImageUrl);
+const ogLocale = locale === 'fi' ? 'fi_FI' : locale === 'sv' ? 'sv_SE' : 'en_GB';
 ---
 
 <!doctype html>
@@ -19,31 +24,38 @@ const pageTitle = title ? `${title} · ${t(site.theme.orgName, locale)}` : t(sit
     <script is:inline>
       (function () {
         try {
-          var k = 'hk-sites-theme';
-          var r = document.documentElement;
-          var s = localStorage.getItem(k);
-          if (s === 'dark') r.classList.add('dark');
-          else if (s === 'light') r.classList.remove('dark');
+          var s = localStorage.getItem('hk-sites-theme');
+          if (s === 'dark') document.documentElement.classList.add('dark');
         } catch (e) {}
+        // Hide broken images so the brand-coloured backdrop shows instead of a browser icon.
+        document.addEventListener(
+          'error',
+          function (e) {
+            var el = e.target;
+            if (el && el.tagName === 'IMG') el.classList.add('hk-img-failed');
+          },
+          true,
+        );
       })();
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={site.theme.primaryHex} />
     <title>{pageTitle}</title>
     {description ? <meta name="description" content={description} /> : null}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={orgName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:locale" content={ogLocale} />
+    {description ? <meta property="og:description" content={description} /> : null}
+    {ogImage ? <meta property="og:image" content={ogImage} /> : null}
+    {
+      (['fi', 'en', 'sv'] as SiteLocale[]).map((loc) => (
+        <link rel="alternate" hreflang={loc} href={localePath(loc, currentPath)} />
+      ))
+    }
   </head>
-  <body class="min-h-screen flex flex-col font-sans antialiased">
+  <body class="flex min-h-screen flex-col font-sans antialiased">
     <slot />
-    <script is:inline>
-      (function () {
-        try {
-          var k = 'hk-sites-theme';
-          var r = document.documentElement;
-          var s = localStorage.getItem(k);
-          if (s === 'dark') r.classList.add('dark');
-          else if (s === 'light') r.classList.remove('dark');
-        } catch (e) {}
-      })();
-    </script>
   </body>
 </html>

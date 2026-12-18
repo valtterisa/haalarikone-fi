@@ -8,7 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
 import { createSitesPuckConfig } from '@/lib/sites-visual/puck-config';
 import { applyPuckData, pageToPuckData } from '@/lib/sites-visual/puck-adapters';
-import { BLOCK_CATALOG } from '@/lib/sites-visual/block-catalog';
+import { catalogEntryFor } from '@/lib/sites-visual/block-catalog';
+import { BlockThumb } from '@/components/sites-dashboard/editor/block-thumb';
 import { SitesEditorLayout } from '@/components/sites-dashboard/editor/sites-editor-layout';
 
 type VisualSiteEditorProps = {
@@ -45,20 +46,38 @@ export function VisualSiteEditor({
   );
   const contentRef = useRef(content);
   contentRef.current = content;
+  const pagePath = content.pages.find((p) => p.key === pageKey)?.path ?? '/';
   const puckConfig = useMemo(
     () =>
       createSitesPuckConfig(
         () => contentRef.current,
         locale,
         `/sites-preview/${content.subdomain}/`,
+        pagePath,
       ),
-    [locale, content.subdomain],
+    [locale, content.subdomain, pagePath],
   );
 
-  const catalogByLabel = useMemo(
-    () => Object.fromEntries(BLOCK_CATALOG.map((b) => [b.label, b])),
-    [],
-  );
+  // Broken image URLs in the canvas show the brand backdrop instead of a browser icon
+  // (same behaviour as the published site's inline script).
+  useEffect(() => {
+    const onError = (event: Event) => {
+      const el = event.target;
+      if (el instanceof HTMLImageElement && el.closest('.hk-sites-brand-vars')) {
+        el.classList.add('hk-img-failed');
+      }
+    };
+    const onLoad = (event: Event) => {
+      const el = event.target;
+      if (el instanceof HTMLImageElement) el.classList.remove('hk-img-failed');
+    };
+    document.addEventListener('error', onError, true);
+    document.addEventListener('load', onLoad, true);
+    return () => {
+      document.removeEventListener('error', onError, true);
+      document.removeEventListener('load', onLoad, true);
+    };
+  }, []);
 
   const queueSave = useCallback(
     (next: SiteContent) => {
@@ -123,22 +142,28 @@ export function VisualSiteEditor({
           header: () => <></>,
           headerActions: () => <></>,
           drawerItem: ({ name, children }) => {
-            const meta =
-              catalogByLabel[name] ??
-              BLOCK_CATALOG.find(
-                (b) =>
-                  name.toLowerCase().includes(b.type.toLowerCase()) ||
-                  name.toLowerCase().includes(b.label.toLowerCase()),
-              );
+            const meta = catalogEntryFor(name);
             return (
-              <div className="hk-editor-drawer-item mb-2 overflow-hidden">
+              <div className="hk-editor-drawer-item group" title={meta?.description}>
                 {meta ? (
-                  <div className={`bg-gradient-to-br px-3 py-2 ${meta.thumbClass}`}>
-                    <p className="text-xs font-bold text-white">{meta.label}</p>
-                    <p className="text-[10px] text-white/75">{meta.description}</p>
+                  <div className="flex items-center gap-3 p-2">
+                    <BlockThumb
+                      type={meta.type}
+                      className="transition group-hover:border-green/50"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-semibold text-foreground">
+                        {meta.label}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {meta.description}
+                      </p>
+                    </div>
                   </div>
-                ) : null}
-                <div className="p-1">{children}</div>
+                ) : (
+                  <p className="p-2 text-sm font-semibold">{name}</p>
+                )}
+                <div className="hk-editor-drawer-hit">{children}</div>
               </div>
             );
           },

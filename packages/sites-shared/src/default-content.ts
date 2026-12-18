@@ -17,6 +17,8 @@ type SeedInput = {
   logoBackground?: string | null;
   about?: LocalizedString;
   preset?: SiteThemePreset;
+  /** Reference time for demo event dates (defaults to now). */
+  now?: Date;
 };
 
 function page(
@@ -32,7 +34,17 @@ function page(
   };
 }
 
+/** ISO datetime `days` from `now` at a given Helsinki-ish local hour (UTC+2/+3 is close enough for demo data). */
+function demoDate(now: Date, days: number, hourUtc: number): string {
+  const d = new Date(now.getTime());
+  d.setUTCDate(d.getUTCDate() + days);
+  d.setUTCHours(hourUtc, 0, 0, 0);
+  return d.toISOString();
+}
+
 export function createDefaultSiteContent(input: SeedInput): SiteContent {
+  // Demo events are always upcoming relative to when the site is created.
+  const now = input.now ?? new Date();
   const org = input.orgName;
   const aboutBody =
     input.about ??
@@ -201,22 +213,22 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
       {
         id: 'evt-1',
         slug: 'kauden-avaus',
-        title: emptyLocalized('Syyskuun avajaiset'),
+        title: { fi: 'Kauden avajaiset', en: 'Season kick-off', sv: 'Säsongsstart' },
         summary: emptyLocalized('Tutustu hallitukseen ja vuoden ohjelmaan rentoon tunnelmaan.'),
         body: emptyLocalized(
           'Esimerkkikuvaus: buffa, esittäytymiskierros ja ilmoittautuminen jäsentoimintaan.',
         ),
-        startsAt: '2026-09-04T16:00:00+03:00',
+        startsAt: demoDate(now, 21, 14),
         location: emptyLocalized('Yliopiston ruokala, Kuopio'),
         coverImageUrl: DEMO_MEDIA.eventCover,
       },
       {
         id: 'evt-2',
         slug: 'sitsit',
-        title: emptyLocalized('Perinteiset sitsit'),
+        title: { fi: 'Perinteiset sitsit', en: 'Traditional sitsit', sv: 'Traditionell sittning' },
         summary: emptyLocalized('Lauluja, ruokaa ja yökylä yhdessä perinteisissä sitseissä.'),
         body: emptyLocalized('Esimerkkikuvaus: ikoniset laulut ja pöytälauluohjelma.'),
-        startsAt: '2026-10-17T18:00:00+03:00',
+        startsAt: demoDate(now, 45, 16),
         location: emptyLocalized('Järjestön klubi'),
         coverImageUrl: DEMO_MEDIA.eventCoverAlt,
       },
@@ -230,7 +242,7 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
         body: emptyLocalized(
           'Esimerkkiuutinen: voit muokata tämän ja muut artikkelit suoraan hallintapaneelissa.',
         ),
-        publishedAt: '2026-08-15',
+        publishedAt: demoDate(now, -3, 9).slice(0, 10),
         coverImageUrl: DEMO_MEDIA.newsCover,
       },
     ],
@@ -238,30 +250,25 @@ export function createDefaultSiteContent(input: SeedInput): SiteContent {
       {
         id: 'b-1',
         name: 'Emilia Virtanen',
-        role: emptyLocalized('Puheenjohtaja'),
+        role: { fi: 'Puheenjohtaja', en: 'Chair', sv: 'Ordförande' },
         email: 'puheenjohtaja@example.org',
-        imageUrl: DEMO_MEDIA.boardPortrait,
       },
       {
         id: 'b-2',
         name: 'Joonas Mäkelä',
-        role: emptyLocalized('Rahastonhoitaja'),
+        role: { fi: 'Rahastonhoitaja', en: 'Treasurer', sv: 'Kassör' },
         email: 'rahasto@example.org',
-        imageUrl: DEMO_MEDIA.boardPortraitAlt,
       },
       {
         id: 'b-3',
         name: 'Sofia Korhonen',
-        role: emptyLocalized('Viestintävastaava'),
-        imageUrl: DEMO_MEDIA.boardPortraitThird,
+        role: { fi: 'Viestintävastaava', en: 'Communications', sv: 'Kommunikationsansvarig' },
       },
     ],
     sponsors: [
-      { id: 's-1', name: 'Reaktor', href: 'https://example.com' },
-      { id: 's-2', name: 'Gofore', href: 'https://example.com' },
-      { id: 's-3', name: 'Vincit', href: 'https://example.com' },
-      { id: 's-4', name: 'Futurice', href: 'https://example.com' },
-      { id: 's-5', name: 'Smartly', href: 'https://example.com' },
+      { id: 's-1', name: 'Kumppani A' },
+      { id: 's-2', name: 'Kumppani B' },
+      { id: 's-3', name: 'Kumppani C' },
     ],
     faq: [
       {

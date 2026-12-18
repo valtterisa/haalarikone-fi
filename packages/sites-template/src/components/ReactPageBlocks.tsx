@@ -1,15 +1,28 @@
-import { SiteBlocksProvider, SiteLayout, SitePageBlocks } from '@haalarikone/sites-blocks';
+import {
+  EventDetail,
+  NewsDetail,
+  SiteBlocksProvider,
+  SiteLayout,
+  SitePageBlocks,
+} from '@haalarikone/sites-blocks';
 import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
 
 type Props = {
   site: SiteContent;
   locale: SiteLocale;
-  blocks: SiteBlock[];
   basePath: string;
   assetOrigin: string;
-};
+  /** Locale-neutral path of this page, e.g. `/events` (keeps language links on the same page). */
+  currentPath: string;
+} & (
+  | { kind: 'blocks'; blocks: SiteBlock[] }
+  | { kind: 'event'; slug: string }
+  | { kind: 'news'; slug: string }
+);
 
-export function ReactPageBlocks({ site, locale, blocks, basePath, assetOrigin }: Props) {
+/** Renders a full page (header, content, footer) with the shared React blocks. */
+export function ReactPageBlocks(props: Props) {
+  const { site, locale, basePath, assetOrigin, currentPath } = props;
   return (
     <SiteBlocksProvider
       value={{
@@ -24,8 +37,15 @@ export function ReactPageBlocks({ site, locale, blocks, basePath, assetOrigin }:
         locale={locale}
         previewPath={basePath}
         assetOrigin={assetOrigin || undefined}
+        currentPath={currentPath}
       >
-        <SitePageBlocks blocks={blocks} />
+        {props.kind === 'blocks' ? (
+          <SitePageBlocks blocks={props.blocks} />
+        ) : props.kind === 'event' ? (
+          <EventDetail slug={props.slug} />
+        ) : (
+          <NewsDetail slug={props.slug} />
+        )}
       </SiteLayout>
     </SiteBlocksProvider>
   );

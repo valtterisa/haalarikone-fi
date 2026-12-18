@@ -6,8 +6,8 @@
 .hk-sites-brand-vars {
   --brand: var(--hk-brand, #65a30d);
   --overall: var(--hk-overall, #65a30d);
-  --hk-font-display: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
-  --hk-font-body: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --hk-font-display: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  --hk-font-body: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
   --hk-radius: 1.25rem;
   --hk-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
   font-family: var(--hk-font-body);
@@ -20,8 +20,29 @@
   display: none;
 }
 
-.hk-site-nav-mobile-btn {
-  display: inline-flex;
+.hk-site-nav-mobile {
+  display: block;
+}
+
+.hk-site-nav-mobile > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hk-site-locale-mobile a:not([aria-current]) {
+  color: rgb(71 85 105);
+}
+
+.dark .hk-site-locale-mobile a:not([aria-current]) {
+  color: rgb(203 213 225);
+}
+
+.hk-faq > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Broken or blocked images reveal the brand-coloured backdrop instead of a browser icon. */
+.hk-img-failed {
+  visibility: hidden;
 }
 
 @container hk-site (min-width: 768px) {
@@ -29,16 +50,12 @@
     display: flex;
   }
 
-  .hk-site-nav-mobile-btn {
+  .hk-site-nav-mobile {
     display: none;
   }
 
   .hk-site-locale-desktop {
     display: flex;
-  }
-
-  .hk-site-mobile-panel {
-    display: none !important;
   }
 }
 
@@ -67,11 +84,20 @@
 }
 
 .hk-sites-brand-vars .bg-brand {
-  background-color: var(--brand);
+  background-color: var(--brand-solid, var(--brand));
 }
 
 .hk-sites-brand-vars .text-brand {
-  color: var(--brand);
+  color: var(--brand-solid, var(--brand));
+}
+
+.dark .hk-sites-brand-vars .text-brand,
+.hk-sites-brand-vars.dark .text-brand {
+  color: color-mix(in srgb, var(--brand) 55%, #ffffff);
+}
+
+.hk-sites-brand-vars .hover\:bg-brand:hover {
+  background-color: var(--brand-solid, var(--brand));
 }
 
 .hk-sites-brand-vars .border-brand {

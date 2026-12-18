@@ -1,25 +1,22 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import {
-  Browser,
+  ArrowRight,
+  ArrowsClockwise,
   ChatTeardropDots,
+  Check,
+  CursorClick,
   Globe,
-  Layout,
   Lightning,
   Palette,
-  Sparkle,
-  Steps,
+  SquaresFour,
   Translate,
-  UsersThree,
-  Wrench,
 } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
+import Image from 'next/image';
 import { Page } from '@/components/page';
 import { SitesInterestLink } from '@/components/sites/sites-interest-link';
-import {
-  SitesLandingBento,
-  SitesProductPreviewFrame,
-} from '@/components/sites/sites-product-preview-frame';
+import { SitesThemeShowcase } from '@/components/sites/sites-theme-showcase';
+import { getLandingShowcaseOrgs } from '@/lib/sites-product/landing-showcase';
 import { buildSitesInterestMailto, formatSitesPremiumPrice } from '@/lib/sites-contact';
 import { SITES_PRICING } from '@/lib/sites-config';
 import type { Locale } from '@/lib/slug-translations';
@@ -27,6 +24,8 @@ import { absoluteUrl } from '@/lib/use-translated-routes';
 import { cn } from '@/lib/utils';
 
 const HREF = '/sites' as const;
+/** Dashboard lives outside next-intl routing (Finnish UI, beta). */
+const DASHBOARD_SIGNUP = '/sites-dashboard/signup';
 
 export const revalidate = 86400;
 
@@ -53,14 +52,7 @@ export async function generateMetadata({
       siteName: 'Haalarikone',
       locale: locale === 'fi' ? 'fi_FI' : locale === 'en' ? 'en_US' : 'sv_SE',
       url,
-      images: [
-        {
-          url: '/haalarikone-og.png',
-          width: 1200,
-          height: 630,
-          alt: t('title'),
-        },
-      ],
+      images: [{ url: '/haalarikone-og.png', width: 1200, height: 630, alt: t('title') }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -80,73 +72,47 @@ export async function generateMetadata({
   };
 }
 
-type FeatureItem = {
-  icon: typeof Lightning;
-  title: string;
-  description: string;
-};
-
-function FeatureCard({ icon: Icon, title, description }: FeatureItem) {
+/** Breaks out of the site's narrow page column for a wider marketing layout. */
+function Wide({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) {
   return (
-    <li className="group rounded-2xl border border-border/80 bg-card p-6 transition duration-300 hover:-translate-y-0.5 hover:border-green/40 hover:shadow-[0_20px_50px_-30px_rgba(34,197,94,0.55)]">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green text-white shadow-sm">
-        <Icon className="h-5 w-5" weight="bold" aria-hidden="true" />
-      </div>
-      <h3 className="mt-4 text-lg font-bold tracking-tight text-foreground">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-    </li>
+    <section
+      className={cn(
+        'relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </section>
   );
 }
 
-type PricingCardProps = {
-  name: string;
-  price: string;
-  priceNote?: string;
-  description: string;
-  cta: string;
-  ctaHref: string;
-  highlighted?: boolean;
-  badge?: string;
-};
-
-function PricingCard({
-  name,
-  price,
-  priceNote,
-  description,
-  cta,
-  ctaHref,
-  highlighted,
-  badge,
-}: PricingCardProps) {
+function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  intro,
+  center,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  center?: boolean;
+}) {
   return (
-    <article
-      className={cn(
-        'relative flex h-full flex-col rounded-xl border p-6',
-        highlighted ? 'border-green/50 bg-green/[0.06] shadow-sm' : 'border-border bg-card',
-      )}
-    >
-      {badge ? (
-        <span className="absolute right-4 top-4 rounded-full bg-green px-2.5 py-0.5 text-xs font-semibold text-white">
-          {badge}
-        </span>
+    <div className={cn('max-w-2xl', center && 'mx-auto text-center')}>
+      {eyebrow ? (
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-green">{eyebrow}</p>
       ) : null}
-      <h3 className="pr-16 text-lg font-semibold text-foreground">{name}</h3>
-      <p className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground">
-        {price}
-        {priceNote ? (
-          <span className="ml-1.5 text-sm font-medium text-muted-foreground">{priceNote}</span>
-        ) : null}
-      </p>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
-      <SitesInterestLink
-        href={ctaHref}
-        variant={highlighted ? 'primary' : 'outline'}
-        className="mt-6 w-full sm:w-auto"
+      <h2
+        id={id}
+        className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
       >
-        {cta}
-      </SitesInterestLink>
-    </article>
+        {title}
+      </h2>
+      {intro ? <p className="mt-3 text-lg text-muted-foreground">{intro}</p> : null}
+    </div>
   );
 }
 
@@ -158,241 +124,338 @@ export default async function SitesLandingPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'sites' });
 
-  const defaultMailto = buildSitesInterestMailto({
-    subject: t('mailto.subject'),
-    body: t('mailto.body'),
-  });
-  const setupMailto = buildSitesInterestMailto({
-    subject: t('mailto.setupSubject'),
-    body: t('mailto.body'),
-  });
-  const premiumMailto = buildSitesInterestMailto({
-    subject: t('mailto.premiumSubject'),
-    body: t('mailto.body'),
-  });
+  const mailto = (subjectKey: 'subject' | 'setupSubject' | 'premiumSubject') =>
+    buildSitesInterestMailto({ subject: t(`mailto.${subjectKey}`), body: t('mailto.body') });
 
   const premiumPrice = formatSitesPremiumPrice(
     SITES_PRICING.premiumExclusiveThemeYearlyEur,
     t('pricing.premium.askPrice'),
   );
 
-  const features: FeatureItem[] = [
-    {
-      icon: Lightning,
-      title: t('features.performance.title'),
-      description: t('features.performance.description'),
-    },
-    {
-      icon: Palette,
-      title: t('features.branding.title'),
-      description: t('features.branding.description'),
-    },
-    {
-      icon: Layout,
-      title: t('features.blocks.title'),
-      description: t('features.blocks.description'),
-    },
-    {
-      icon: Translate,
-      title: t('features.languages.title'),
-      description: t('features.languages.description'),
-    },
-    {
-      icon: Globe,
-      title: t('features.domain.title'),
-      description: t('features.domain.description'),
-    },
-    {
-      icon: UsersThree,
-      title: t('features.handover.title'),
-      description: t('features.handover.description'),
-    },
-    {
-      icon: ChatTeardropDots,
-      title: t('features.ai.title'),
-      description: t('features.ai.description'),
-    },
-  ];
+  const showcaseOrgs = getLandingShowcaseOrgs();
 
-  const steps = [1, 2, 3, 4] as const;
+  const features = [
+    { key: 'branding', icon: Palette },
+    { key: 'editor', icon: CursorClick },
+    { key: 'blocks', icon: SquaresFour },
+    { key: 'languages', icon: Translate },
+    { key: 'performance', icon: Lightning },
+    { key: 'handover', icon: ArrowsClockwise },
+    { key: 'domain', icon: Globe },
+    { key: 'ai', icon: ChatTeardropDots, soon: true },
+  ] as const;
+
+  const includes = t.raw('pricing.subscription.includes') as string[];
+  const faqItems = t.raw('faq.items') as { q: string; a: string }[];
+
+  const addons = [
+    {
+      key: 'setup',
+      price: t('pricing.setup.price'),
+      href: mailto('setupSubject'),
+    },
+    {
+      key: 'custom',
+      price: t('pricing.custom.price'),
+      href: mailto('subject'),
+    },
+    {
+      key: 'premium',
+      price: premiumPrice,
+      href: mailto('premiumSubject'),
+    },
+  ] as const;
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
 
   return (
-    <Page data-testid="sites-landing" className="max-w-6xl">
-      <section className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+    <Page data-testid="sites-landing" className="pt-6 sm:pt-10">
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger -- static JSON-LD from our own translations
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
+      {/* Hero */}
+      <Wide className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-green">
+          <p className="inline-flex items-center gap-2 rounded-full border border-green/30 bg-green/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-green">
+            <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
             {t('hero.eyebrow')}
           </p>
-          <h1 className="mt-4 font-display text-[clamp(2.25rem,5.5vw,4.25rem)] font-extrabold leading-[1.02] tracking-tight text-foreground">
-            {locale === 'fi' ? (
-              <>
-                Verkkosivut, jotka näyttävät yhdistykseltäsi —{' '}
-                <span className="text-green">eivät pohjalta ladatulta.</span>
-              </>
-            ) : (
-              t('hero.title')
-            )}
+          <h1 className="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[1.03] tracking-tight text-foreground">
+            {t('hero.titleLead')} <span className="text-green">{t('hero.titleAccent')}</span>
           </h1>
-          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-muted-foreground">
             {t('hero.subtitle')}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <SitesInterestLink
-              href="/sites-dashboard/sites/new"
+              href={DASHBOARD_SIGNUP}
               data-testid="sites-hero-cta"
-              className="!rounded-full !px-6"
+              className="h-12 gap-2 !rounded-full !px-6 text-base"
             >
-              {locale === 'fi' ? 'Aloita ilmaiseksi' : t('hero.primaryCta')}
+              {t('hero.primaryCta')}
+              <ArrowRight className="h-4 w-4" weight="bold" aria-hidden />
             </SitesInterestLink>
-            <SitesInterestLink href="#pricing" variant="outline" className="!rounded-full !px-6">
+            <SitesInterestLink
+              href="#pricing"
+              variant="outline"
+              className="h-12 !rounded-full !px-6 text-base"
+            >
               {t('hero.secondaryCta')}
             </SitesInterestLink>
-            <Link
-              href="/sites-dashboard/signup"
-              className="inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
-            >
-              Dashboard (beta)
-            </Link>
           </div>
-          <TechBadges />
-        </div>
-        <SitesProductPreviewFrame />
-      </section>
-
-      <SitesLandingBento locale={locale} />
-
-      <section className="mt-16" aria-labelledby="sites-features-heading">
-        <h2
-          id="sites-features-heading"
-          className="font-display text-3xl font-extrabold tracking-tight"
-        >
-          {t('features.title')}
-        </h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{t('features.intro')}</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {features.slice(0, 4).map((feature) => (
-            <FeatureCard key={feature.title} {...feature} />
-          ))}
-        </ul>
-        <details className="mt-6 rounded-xl border border-border bg-card/50 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">
-            {locale === 'fi' ? 'Lisää ominaisuuksia' : 'More features'}
-          </summary>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.slice(4).map((feature) => (
-              <FeatureCard key={feature.title} {...feature} />
+          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {(['trust1', 'trust2', 'trust3'] as const).map((key) => (
+              <li key={key} className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-green" weight="bold" aria-hidden />
+                {t(`hero.${key}`)}
+              </li>
             ))}
           </ul>
-        </details>
-        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{t('mcpFootnote')}</p>
-      </section>
+        </div>
+        <SitesThemeShowcase
+          orgs={showcaseOrgs}
+          labels={{
+            pickOrg: t('showcase.pickOrg'),
+            nav: t.raw('showcase.nav') as [string, string, string, string],
+            heroTitle: t('showcase.heroTitle'),
+            heroBody: t('showcase.heroBody'),
+            join: t('showcase.join'),
+            nextEvent: t('showcase.nextEvent'),
+            eventTitle: t('showcase.eventTitle'),
+            eventMonth: t('showcase.eventMonth'),
+            board: t('showcase.board'),
+            overallColor: t('showcase.overallColor'),
+          }}
+        />
+      </Wide>
 
-      <section className="mt-14" aria-labelledby="sites-how-heading">
-        <h2 id="sites-how-heading" className="font-display text-2xl font-bold text-foreground">
-          {t('howItWorks.title')}
-        </h2>
-        <ol className="mt-6 space-y-4">
-          {steps.map((step) => (
-            <li
-              key={step}
-              className="flex gap-4 rounded-xl border border-border bg-card p-5 sm:items-start"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green/15 text-sm font-bold text-green">
+      {/* Features */}
+      <Wide className="mt-24 sm:mt-32" aria-labelledby="sites-features-heading">
+        <SectionHeading
+          id="sites-features-heading"
+          title={t('features.title')}
+          intro={t('features.intro')}
+        />
+        <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ key, icon: Icon, ...rest }) => (
+            <li key={key} className="relative bg-card p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green/10 text-green">
+                <Icon className="h-5 w-5" weight="bold" aria-hidden />
+              </div>
+              <h3 className="mt-4 flex items-center gap-2 font-semibold tracking-tight text-foreground">
+                {t(`features.${key}.title`)}
+                {'soon' in rest ? (
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                    {t('features.ai.badge')}
+                  </span>
+                ) : null}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t(`features.${key}.description`)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Wide>
+
+      {/* Editor showcase */}
+      <Wide
+        className="mt-24 overflow-hidden rounded-3xl border border-border bg-muted/30 sm:mt-32"
+        aria-labelledby="sites-editor-heading"
+      >
+        <div className="grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:p-12">
+          <div>
+            <SectionHeading
+              id="sites-editor-heading"
+              eyebrow={t('editorShowcase.eyebrow')}
+              title={t('editorShowcase.title')}
+              intro={t('editorShowcase.description')}
+            />
+            <ul className="mt-6 space-y-3">
+              {(['point1', 'point2', 'point3'] as const).map((key) => (
+                <li key={key} className="flex items-start gap-3 text-foreground">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green text-white">
+                    <Check className="h-3 w-3" weight="bold" aria-hidden />
+                  </span>
+                  {t(`editorShowcase.${key}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-border bg-background shadow-[0_32px_80px_-32px_rgba(0,0,0,0.4)]">
+            <Image
+              src="/sites/marketing/editor-preview.png"
+              alt={t('editorShowcase.imageAlt')}
+              width={1440}
+              height={900}
+              className="h-auto w-full"
+              sizes="(max-width: 1024px) 100vw, 680px"
+            />
+          </div>
+        </div>
+      </Wide>
+
+      {/* How it works */}
+      <Wide className="mt-24 sm:mt-32" aria-labelledby="sites-how-heading">
+        <SectionHeading id="sites-how-heading" title={t('howItWorks.title')} center />
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          {([1, 2, 3] as const).map((step) => (
+            <li key={step} className="relative rounded-2xl border border-border bg-card p-6">
+              <span className="font-display text-5xl font-extrabold leading-none text-green/25">
                 {step}
               </span>
-              <div>
-                <h3 className="font-semibold text-foreground">
-                  {t(`howItWorks.step${step}.title`)}
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {t(`howItWorks.step${step}.description`)}
-                </p>
-              </div>
+              <h3 className="mt-3 text-lg font-bold text-foreground">
+                {t(`howItWorks.step${step}.title`)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t(`howItWorks.step${step}.description`)}
+              </p>
             </li>
           ))}
         </ol>
-      </section>
+      </Wide>
 
-      <section id="pricing" className="mt-14 scroll-mt-24" aria-labelledby="sites-pricing-heading">
-        <h2 id="sites-pricing-heading" className="font-display text-2xl font-bold text-foreground">
-          {t('pricing.title')}
-        </h2>
-        <p className="mt-2 max-w-[58ch] text-muted-foreground">{t('pricing.intro')}</p>
-        <div className="mt-8 grid gap-4 lg:grid-cols-2">
-          <PricingCard
-            name={t('pricing.subscription.name')}
-            price={t('pricing.subscription.price')}
-            description={t('pricing.subscription.description')}
-            cta={t('pricing.subscription.cta')}
-            ctaHref={defaultMailto}
-            highlighted
-            badge={t('pricing.popular')}
-          />
-          <PricingCard
-            name={t('pricing.setup.name')}
-            price={t('pricing.setup.price')}
-            priceNote={t('pricing.setup.priceNote')}
-            description={t('pricing.setup.description')}
-            cta={t('pricing.setup.cta')}
-            ctaHref={setupMailto}
-          />
-          <PricingCard
-            name={t('pricing.custom.name')}
-            price={t('pricing.custom.price')}
-            description={t('pricing.custom.description')}
-            cta={t('pricing.custom.cta')}
-            ctaHref={defaultMailto}
-          />
-          <PricingCard
-            name={t('pricing.premium.name')}
-            price={premiumPrice}
-            description={t('pricing.premium.description')}
-            cta={t('pricing.premium.cta')}
-            ctaHref={premiumMailto}
-          />
+      {/* Pricing */}
+      <Wide
+        id="pricing"
+        className="mt-24 scroll-mt-24 sm:mt-32"
+        aria-labelledby="sites-pricing-heading"
+      >
+        <SectionHeading
+          id="sites-pricing-heading"
+          title={t('pricing.title')}
+          intro={t('pricing.intro')}
+          center
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <article className="relative flex flex-col rounded-3xl border-2 border-green bg-card p-8 shadow-[0_30px_70px_-40px_rgba(101,163,13,0.7)]">
+            <h3 className="text-lg font-semibold text-foreground">
+              {t('pricing.subscription.name')}
+            </h3>
+            <p className="mt-3 flex items-baseline gap-1.5">
+              <span className="font-display text-5xl font-extrabold tracking-tight text-foreground">
+                {t('pricing.subscription.price')}
+              </span>
+              <span className="text-muted-foreground">{t('pricing.subscription.period')}</span>
+            </p>
+            <p className="mt-2 text-muted-foreground">{t('pricing.subscription.description')}</p>
+            <ul className="mt-6 flex-1 space-y-3">
+              {includes.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" weight="bold" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <SitesInterestLink
+              href={DASHBOARD_SIGNUP}
+              className="mt-8 h-12 w-full !rounded-full text-base"
+            >
+              {t('pricing.subscription.cta')}
+            </SitesInterestLink>
+          </article>
+
+          <div className="rounded-3xl border border-border bg-muted/30 p-6 sm:p-8">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              {t('pricing.addonsTitle')}
+            </h3>
+            <ul className="mt-4 divide-y divide-border">
+              {addons.map((addon) => (
+                <li key={addon.key} className="py-5 first:pt-2 last:pb-0">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="font-semibold text-foreground">
+                      {t(`pricing.${addon.key}.name`)}
+                    </p>
+                    <p className="shrink-0 text-sm font-semibold text-foreground">{addon.price}</p>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t(`pricing.${addon.key}.description`)}
+                  </p>
+                  <a
+                    href={addon.href}
+                    className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-green hover:underline"
+                  >
+                    {t(`pricing.${addon.key}.cta`)}
+                    <ArrowRight className="h-3.5 w-3.5" weight="bold" aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Wide>
+
+      {/* FAQ */}
+      <section className="mt-24 sm:mt-32" aria-labelledby="sites-faq-heading">
+        <SectionHeading id="sites-faq-heading" title={t('faq.title')} center />
+        <div className="mx-auto mt-8 max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
+          {faqItems.map((item) => (
+            <details key={item.q} className="group px-6 py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span
+                  className="text-xl leading-none text-green transition-transform group-open:rotate-45"
+                  aria-hidden
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-muted-foreground">{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
-      <section
-        className="mt-14 rounded-2xl border border-border bg-muted/30 px-6 py-10 text-center sm:px-10"
+      {/* Final CTA */}
+      <Wide
+        className="mt-24 overflow-hidden rounded-3xl bg-slate-950 px-6 py-14 text-center text-white sm:mt-32 sm:px-12"
         aria-labelledby="sites-final-cta-heading"
       >
-        <Sparkle className="mx-auto h-8 w-8 text-green" weight="regular" aria-hidden="true" />
-        <h2
-          id="sites-final-cta-heading"
-          className="mt-3 font-display text-2xl font-bold text-foreground"
-        >
-          {t('finalCta.title')}
-        </h2>
-        <p className="mx-auto mt-2 max-w-[46ch] text-muted-foreground">
-          {t('finalCta.description')}
-        </p>
-        <SitesInterestLink href={defaultMailto} className="mt-6">
-          {t('finalCta.button')}
-        </SitesInterestLink>
-      </section>
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background:
+              'radial-gradient(60% 80% at 50% 0%, rgba(101,163,13,0.45), transparent 70%)',
+          }}
+          aria-hidden
+        />
+        <div className="relative">
+          <h2
+            id="sites-final-cta-heading"
+            className="mx-auto max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl"
+          >
+            {t('finalCta.title')}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[46ch] text-lg text-white/75">
+            {t('finalCta.description')}
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <SitesInterestLink
+              href={DASHBOARD_SIGNUP}
+              className="h-12 !rounded-full !px-7 text-base"
+            >
+              {t('finalCta.button')}
+            </SitesInterestLink>
+            <a
+              href={mailto('subject')}
+              className="inline-flex h-12 items-center rounded-full px-6 font-semibold text-white/80 transition hover:text-white"
+            >
+              {t('finalCta.secondary')}
+            </a>
+          </div>
+        </div>
+      </Wide>
     </Page>
-  );
-}
-
-function TechBadges() {
-  return (
-    <div
-      className="mt-8 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
-      aria-hidden="true"
-    >
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-        <Browser className="h-3.5 w-3.5 text-green" weight="regular" />
-        Astro
-      </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-        <Steps className="h-3.5 w-3.5 text-green" weight="regular" />
-        SEO
-      </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-        <Wrench className="h-3.5 w-3.5 text-green" weight="regular" />
-        MCP
-      </span>
-    </div>
   );
 }

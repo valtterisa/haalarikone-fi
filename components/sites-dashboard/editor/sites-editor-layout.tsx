@@ -2,19 +2,22 @@
 
 import { Puck, usePuck } from '@puckeditor/core';
 import {
-  DeviceMobile,
-  DeviceMobileSpeaker,
-  Desktop,
-  ArrowCounterClockwise,
   ArrowClockwise,
-  Eye,
-  SquaresFour,
-  ListBullets,
+  ArrowCounterClockwise,
+  CursorClick,
   Database,
+  Desktop,
+  DeviceMobile,
+  Eye,
+  Files,
+  GearSix,
+  PlusSquare,
+  Stack,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import type { SiteBlock, SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import { BLOCK_CATALOG_BY_TYPE } from '@/lib/sites-visual/block-catalog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContentMetadataPanel } from '@/components/sites-dashboard/content-metadata-panel';
@@ -69,6 +72,15 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
   const viewports = appState.ui.viewports;
   const viewportWidth = viewports.current.width;
   const [rail, setRail] = useState<RailTab>('blocks');
+
+  const selector = appState.ui.itemSelector;
+  const hasSelection = Boolean(selector);
+  const selectedType = hasSelection
+    ? (appState.data.content.find((_, index) => index === selector?.index)?.type as
+        SiteBlock['type'] | undefined)
+    : undefined;
+  const selectedLabel = selectedType ? BLOCK_CATALOG_BY_TYPE[selectedType]?.label : undefined;
+  const currentPage = content.pages.find((p) => p.key === pageKey);
 
   const pageItems = content.pages.filter((p) =>
     ['home', 'organization', 'events', 'news', 'membership', 'contact', 'board'].includes(p.key),
@@ -130,7 +142,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
         ? 'Tallennettu'
         : saveState === 'error'
           ? 'Virhe'
-          : 'Valmis';
+          : 'Ajan tasalla';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="visual-site-editor">
@@ -229,7 +241,10 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
               className="hidden h-8 px-2 text-xs sm:inline-flex"
               asChild
             >
-              <Link href={settingsHref}>Asetukset</Link>
+              <Link href={settingsHref}>
+                <GearSix className="mr-1 h-3.5 w-3.5" />
+                Asetukset
+              </Link>
             </Button>
           ) : null}
           <Button
@@ -281,7 +296,7 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-14 shrink-0 flex-col items-center gap-1 border-r border-border bg-muted/30 py-2">
+        <aside className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-border bg-muted/30 py-2">
           <RailIcon
             active={mode === 'visual' && rail === 'pages'}
             label="Sivut"
@@ -291,18 +306,18 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
               setRail('pages');
             }}
           >
-            <Database className="h-4 w-4" />
+            <Files className="h-5 w-5" />
           </RailIcon>
           <RailIcon
             active={mode === 'visual' && rail === 'blocks'}
-            label="Lohkot"
+            label="Lisää"
             testId="editor-rail-blocks"
             onClick={() => {
               onModeChange('visual');
               setRail('blocks');
             }}
           >
-            <SquaresFour className="h-4 w-4" />
+            <PlusSquare className="h-5 w-5" />
           </RailIcon>
           <RailIcon
             active={mode === 'visual' && rail === 'layers'}
@@ -313,10 +328,15 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
               setRail('layers');
             }}
           >
-            <ListBullets className="h-4 w-4" />
+            <Stack className="h-5 w-5" />
           </RailIcon>
-          <RailIcon active={mode === 'data'} label="Data" onClick={() => onModeChange('data')}>
-            <DeviceMobileSpeaker className="h-4 w-4" />
+          <RailIcon
+            active={mode === 'data'}
+            label="Sisältö"
+            testId="editor-rail-data"
+            onClick={() => onModeChange('data')}
+          >
+            <Database className="h-5 w-5" />
           </RailIcon>
         </aside>
 
@@ -324,11 +344,16 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
           <EditorDataPane content={content} onContentChange={onContentChange} />
         ) : (
           <>
-            <div className="hidden w-56 shrink-0 flex-col border-r border-border bg-card/80 md:flex">
+            <div className="hidden w-64 shrink-0 flex-col border-r border-border bg-card/80 md:flex">
               <div className="border-b border-border px-3 py-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  {rail === 'pages' ? 'Sivut' : rail === 'blocks' ? 'Lisää lohko' : 'Rakenne'}
+                  {rail === 'pages' ? 'Sivut' : rail === 'blocks' ? 'Lisää lohko' : 'Sivun rakenne'}
                 </p>
+                {rail === 'blocks' ? (
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    Raahaa lohko esikatseluun.
+                  </p>
+                ) : null}
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-2">
                 {rail === 'pages' ? (
@@ -365,16 +390,83 @@ export function SitesEditorLayout(props: SitesEditorLayoutProps) {
             <aside className="hidden w-72 shrink-0 flex-col border-l border-border bg-card md:flex">
               <div className="border-b border-border px-3 py-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  Ominaisuudet
+                  {selectedLabel ?? 'Muokkaa'}
                 </p>
               </div>
               <div className="hk-editor-inspector min-h-0 flex-1 overflow-y-auto p-3 [&_input]:text-sm [&_label]:text-xs [&_textarea]:text-sm">
-                <Puck.Fields wrapFields />
+                {hasSelection ? (
+                  <Puck.Fields wrapFields />
+                ) : (
+                  <InspectorEmptyState
+                    pageLabel={currentPage?.navLabel.fi ?? pageKey}
+                    pagePath={currentPage?.path ?? '/'}
+                    locale={locale}
+                    onOpenData={() => onModeChange('data')}
+                    onOpenBlocks={() => setRail('blocks')}
+                  />
+                )}
               </div>
             </aside>
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function InspectorEmptyState({
+  pageLabel,
+  pagePath,
+  locale,
+  onOpenData,
+  onOpenBlocks,
+}: {
+  pageLabel: string;
+  pagePath: string;
+  locale: SiteLocale;
+  onOpenData: () => void;
+  onOpenBlocks: () => void;
+}) {
+  return (
+    <div className="space-y-4 text-sm" data-testid="editor-inspector-empty">
+      <div className="rounded-xl border border-border bg-muted/40 p-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Sivu
+        </p>
+        <p className="mt-1 font-display text-base font-bold">{pageLabel}</p>
+        <p className="font-mono text-[11px] text-muted-foreground">
+          {locale === 'fi' ? '' : `/${locale}`}
+          {pagePath}
+        </p>
+      </div>
+      <div className="flex gap-3 rounded-xl border border-dashed border-green/40 bg-green/5 p-3">
+        <CursorClick className="mt-0.5 h-5 w-5 shrink-0 text-green" />
+        <p className="text-muted-foreground">
+          <span className="font-semibold text-foreground">Klikkaa lohkoa esikatselussa</span>{' '}
+          muokataksesi sen tekstejä, kuvaa ja painikkeita.
+        </p>
+      </div>
+      <ul className="space-y-2 text-[13px] text-muted-foreground">
+        <li>
+          <button type="button" className="text-left hover:text-foreground" onClick={onOpenBlocks}>
+            <span className="font-semibold text-foreground">+ Lisää lohko</span> — raahaa uusi osio
+            sivulle.
+          </button>
+        </li>
+        <li>
+          <button type="button" className="text-left hover:text-foreground" onClick={onOpenData}>
+            <span className="font-semibold text-foreground">Tapahtumat, hallitus & värit</span> —
+            muokkaa Sisältö-välilehdellä.
+          </button>
+        </li>
+        <li>
+          <span className="font-semibold text-foreground">Kieli</span> — FI/EN/SV-valinta
+          yläpalkissa vaihtaa muokattavan kieliversion.
+        </li>
+      </ul>
+      <p className="text-[11px] text-muted-foreground">
+        Muutokset tallentuvat automaattisesti. Kumoa: ⌘/Ctrl + Z.
+      </p>
     </div>
   );
 }
@@ -441,15 +533,17 @@ function RailIcon({
       type="button"
       title={label}
       data-testid={testId}
+      aria-pressed={active}
       className={cn(
-        'flex h-10 w-10 items-center justify-center rounded-lg transition',
+        'flex w-14 flex-col items-center justify-center gap-1 rounded-lg py-2 text-[10px] font-semibold transition',
         active
-          ? 'bg-green text-white'
+          ? 'bg-green/15 text-green'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground',
       )}
       onClick={onClick}
     >
       {children}
+      <span>{label}</span>
     </button>
   );
 }

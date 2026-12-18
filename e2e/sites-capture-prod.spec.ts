@@ -66,7 +66,9 @@ test.describe('Sites PR captures (production server)', () => {
     await expect(page.getByTestId('visual-site-editor')).toBeVisible({ timeout: 30_000 });
     let preview = editorPreview(page);
     await expect(preview.getByTestId('hero-block')).toBeVisible({ timeout: 45_000 });
-    await expect(preview.getByTestId('hero-block').getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(
+      preview.getByTestId('hero-block').getByRole('heading', { level: 1 }),
+    ).toBeVisible();
     const previewHeight = await preview.evaluate((el) => el.scrollHeight);
     expect(previewHeight).toBeGreaterThan(1200);
     await expect(page.getByTestId('editor-preview-scaler')).toHaveAttribute(
@@ -98,7 +100,10 @@ test.describe('Sites PR captures (production server)', () => {
     await page.getByTestId('editor-viewport-desktop').click();
 
     await page.getByTestId('editor-rail-pages').click();
-    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await canvas.evaluate((el) => {
       el.scrollTop = 380;
     });
@@ -118,10 +123,19 @@ test.describe('Sites PR captures (production server)', () => {
 
     await page.getByTestId('editor-viewport-desktop').click();
     await page.getByTestId('editor-rail-layers').click();
-    await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
-    await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({ timeout: 10_000 });
+    await page
+      .locator('.hk-editor-outline')
+      .getByText(/Pääkuva/i)
+      .first()
+      .click();
+    await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(page.getByText('Block ID', { exact: true })).toHaveCount(0);
-    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('editor-viewport-desktop')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expectNoPreviewHorizontalOverflow(preview);
     const heroH1 = preview.getByTestId('hero-block').getByRole('heading', { level: 1 });
     const clipped = await heroH1.evaluate((el) => {
@@ -183,10 +197,19 @@ test.describe('Sites PR captures (production server)', () => {
       { path: 'org-events-desktop-light.png', url: `${previewBase}events/` },
       { path: 'org-events-desktop-dark.png', url: `${previewBase}events/`, dark: true },
       { path: 'org-events-mobile-light.png', url: `${previewBase}events/`, mobile: true },
-      { path: 'org-events-mobile-dark.png', url: `${previewBase}events/`, mobile: true, dark: true },
+      {
+        path: 'org-events-mobile-dark.png',
+        url: `${previewBase}events/`,
+        mobile: true,
+        dark: true,
+      },
       { path: 'org-board-desktop-light.png', url: `${previewBase}organization/board/` },
       { path: 'org-board-desktop-dark.png', url: `${previewBase}organization/board/`, dark: true },
-      { path: 'org-board-mobile-light.png', url: `${previewBase}organization/board/`, mobile: true },
+      {
+        path: 'org-board-mobile-light.png',
+        url: `${previewBase}organization/board/`,
+        mobile: true,
+      },
       {
         path: 'org-board-mobile-dark.png',
         url: `${previewBase}organization/board/`,

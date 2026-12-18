@@ -475,107 +475,165 @@
   },
   "sites": {
     "meta": {
-      "title": "Haalarikone Sites | Valmiit verkkosivut ainejärjestöille",
-      "description": "Nopeat, tyylikkäät ja hakukoneystävälliset verkkosivut suomalaisille opiskelijajärjestöille. Omat värit ja logo, kolme kieltä, oma domain ja tekoälyllä päivitettävä sisältö."
-    },
-    "nav": {
-      "label": "Haalarikone Sites",
-      "shortLabel": "Sites",
-      "description": "Valmiit verkkosivut ainejärjestöille ja killoille"
+      "title": "Haalarikone Sites | Verkkosivut ainejärjestöille ja killoille",
+      "description": "Valmiit, nopeat verkkosivut opiskelijajärjestölle järjestön omilla haalariväreillä. Visuaalinen editori, kolme kieltä, oma osoite ja helppo hallituksen vaihto. 99 € / vuosi."
     },
     "hero": {
-      "eyebrow": "Uutuus",
-      "title": "Haalarikone Sites",
-      "subtitle": "Valmiit verkkosivut ainejärjestölle, killalle tai muulle opiskelijajärjestölle — yhtä hyvin mobiilissa kuin haalarikoneessa.",
-      "primaryCta": "Ilmoita kiinnostus",
-      "secondaryCta": "Katso hinnoittelu"
+      "eyebrow": "Uutuus · Beta",
+      "titleLead": "Järjestösi verkkosivut",
+      "titleAccent": "haalarin väreissä.",
+      "subtitle": "Haalarikone tuntee jo järjestösi värit. Sites rakentaa niiden ympärille valmiin sivuston tapahtumille, hallitukselle ja jäsenyydelle — muokattavissa ilman koodia.",
+      "primaryCta": "Kokeile editoria ilmaiseksi",
+      "secondaryCta": "Katso hinnat",
+      "trust1": "Ei koodausta",
+      "trust2": "Suomi, ruotsi ja englanti",
+      "trust3": "Maksat vasta kun julkaiset"
+    },
+    "showcase": {
+      "pickOrg": "Kokeile oikeilla haalariväreillä:",
+      "nav": ["Yhdistys", "Tapahtumat", "Jäseneksi", "Yhteystiedot"],
+      "heroTitle": "Opiskelijaelämää ja yhteisöä",
+      "heroBody": "Tapahtumat, edunvalvonta ja porukka, joka kantaa läpi opintojen.",
+      "join": "Liity jäseneksi",
+      "nextEvent": "Seuraava tapahtuma",
+      "eventTitle": "Vuosijuhlasitsit",
+      "eventMonth": "maalis",
+      "board": "Hallitus 2027",
+      "overallColor": "haalarin väri"
     },
     "features": {
-      "title": "Mitä saat",
-      "intro": "Staattinen, nopea ja hakukoneystävällinen sivusto järjestön omilla väreillä ja logolla. Haalarikone tuntee jo värisi — sivusto rakentuu niiden ympärille.",
-      "performance": {
-        "title": "Nopea ja mobiili ensin",
-        "description": "Tyylikkäät sivut, hyvä SEO ja staattinen Astro-tekniikka taustalla. Toimii luontevasti puhelimella."
-      },
+      "title": "Kaikki mitä järjestön sivuilta odotetaan",
+      "intro": "Ei teemojen säätämistä tai lisäosien päivittelyä. Valmiit osiot opiskelijajärjestön tarpeisiin.",
       "branding": {
         "title": "Omat värit ja logo",
-        "description": "Sivusto mukautuu järjestön ilmeeseen. Väritiedot ovat jo Haalarikoneessa — ei turhaa säätöä."
+        "description": "Sivusto rakentuu järjestön haalarivärin ympärille. Väritiedot tulevat suoraan Haalarikoneesta."
       },
       "blocks": {
-        "title": "Rakennuspalikat hallintapaneelista",
-        "description": "Tapahtumat, hallitus, sponsorit, jäsenyys, uutiset sekä haalari- ja järjestötiedot — kaikki hallittavissa yhdestä paikasta."
+        "title": "Tapahtumat, hallitus ja kumppanit",
+        "description": "Valmiit osiot tapahtumille, uutisille, hallitukselle, jäsenyydelle, sponsoreille ja UKK:lle."
+      },
+      "editor": {
+        "title": "Muokkaa näkemääsi",
+        "description": "Klikkaa tekstiä esikatselussa ja muokkaa. Raahaa uusia osioita paikalleen. Muutokset tallentuvat itsestään."
       },
       "languages": {
         "title": "Suomi, ruotsi ja englanti",
-        "description": "Sisältö kolmella kielellä, samalla tavalla kuin monikieliset järjestöt sitä tarvitsevat."
+        "description": "Jokaisella sivulla kolme kieliversiota — vaihtariystävällinen alusta asti."
       },
-      "domain": {
-        "title": "Oma domain mukana",
-        "description": "Julkaise sivut omalla osoitteella, ei väliaikaisella alidomainilla."
+      "performance": {
+        "title": "Nopea ja mobiili ensin",
+        "description": "Julkaistu sivu on kevyttä staattista HTML:ää: aukeaa heti puhelimella ja löytyy hakukoneista."
       },
       "handover": {
         "title": "Helppo hallituksen vaihto",
-        "description": "Vuosittainen vaihto sujuu: oikeudet ja sisältö siirtyvät seuraavalle hallitukselle järjestelmällisesti."
+        "description": "Sivusto ja tunnukset siirtyvät seuraavalle hallitukselle — ei enää kadonneita salasanoja."
+      },
+      "domain": {
+        "title": "Oma osoite",
+        "description": "Julkaise järjestön omalla verkkotunnuksella."
       },
       "ai": {
-        "title": "Päivitä keskustelemalla",
-        "description": "Tilauksen jälkeen yhdistä Haalarikone Sites MCP Claudeen tai ChatGPT:hen OAuthilla. Liitä esimerkiksi Instagram-kuvakaappaus tai teksti — siitä tulee tapahtuma."
+        "title": "Päivitä chatilla",
+        "description": "Liitä Instagram-julkaisu tai teksti tekoälylle, ja siitä tulee tapahtuma sivuillesi.",
+        "badge": "Tulossa"
       }
     },
+    "editorShowcase": {
+      "eyebrow": "Editori",
+      "title": "Visuaalinen editori, joka näyttää täsmälleen julkaistulta sivulta",
+      "description": "Editori ja julkaistu sivusto käyttävät samoja osioita, joten esikatselu on aina totta.",
+      "point1": "Työpöytä- ja mobiiliesikatselu yhdellä napilla",
+      "point2": "Kumoa ja tee uudelleen, automaattinen tallennus",
+      "point3": "Kieliversiot rinnakkain samassa näkymässä",
+      "imageAlt": "Haalarikone Sites -editori: osiokirjasto vasemmalla, sivun esikatselu keskellä ja muokkauskentät oikealla"
+    },
     "howItWorks": {
-      "title": "Näin pääset alkuun",
+      "title": "Valmiina kolmessa vaiheessa",
       "step1": {
-        "title": "Rekisteröidy hallintapaneeliin",
-        "description": "Luo järjestölle tili ja aloita sivun rakentaminen."
+        "title": "Valitse järjestö",
+        "description": "Luo tili ja valitse järjestösi. Saat heti valmiin pohjan omilla väreillä."
       },
       "step2": {
-        "title": "Rakenna sivu",
-        "description": "Valitse palikat ja sisältö web-hallintapaneelissa."
+        "title": "Muokkaa sisältö",
+        "description": "Lisää tapahtumat, hallitus ja esittely. Kutsu muut hallituslaiset mukaan."
       },
       "step3": {
-        "title": "Maksa ja julkaise",
-        "description": "Vuosimaksu laskulla — sopii hyvin rahastonhoitajalle."
-      },
-      "step4": {
-        "title": "MCP-päivitykset",
-        "description": "Maksun jälkeen MCP-muokkaus avautuu: päivitä sivua chatin kautta."
+        "title": "Julkaise",
+        "description": "Aktivoi vuositilaus ja julkaise omaan osoitteeseen. Lasku käy rahastonhoitajalle."
       }
     },
     "pricing": {
-      "title": "Hinnoittelu",
-      "intro": "Selkeät hinnat ilman piilokuluja. Ei vielä verkkomaksua — ilmoita kiinnostus, niin avaamme tilauksen teille.",
+      "title": "Yksi selkeä hinta",
+      "intro": "Editoria voi kokeilla ilmaiseksi. Maksat vasta, kun sivusto julkaistaan.",
       "subscription": {
         "name": "Haalarikone Sites",
-        "price": "99 € / vuosi",
-        "description": "Verkkosivut, oma domain, kolme kieltä ja hallintapaneeli. Lasku vuosittain — OK järjestön rahastonhoitajalle.",
-        "cta": "Ilmoita kiinnostus"
+        "price": "99 €",
+        "period": "/ vuosi",
+        "description": "Kaikki mitä järjestön sivustoon tarvitaan.",
+        "cta": "Kokeile ilmaiseksi",
+        "includes": [
+          "Visuaalinen editori ja valmiit osiot",
+          "Omat värit, logo ja oma osoite",
+          "Suomi, ruotsi ja englanti",
+          "Ylläpito, päivitykset ja nopea hosting",
+          "Lasku vuosittain rahastonhoitajalle"
+        ]
       },
+      "addonsTitle": "Lisäpalvelut",
       "setup": {
         "name": "Valmis paketti",
-        "price": "500 €",
-        "priceNote": "kertaluonteinen",
-        "description": "Rakennamme sivun ja siirrämme vanhan sisällön puolestanne.",
+        "price": "500 € kertamaksu",
+        "description": "Rakennamme sivuston ja siirrämme vanhan sisällön puolestanne.",
         "cta": "Pyydä tarjous"
       },
       "custom": {
         "name": "Räätälöity kehitys",
         "price": "70 € / h",
-        "description": "Erikoistoiveet tai integraatiot — laskutetaan tuntiperusteisesti.",
+        "description": "Erikoistoiveet ja integraatiot.",
         "cta": "Kysy lisää"
       },
       "premium": {
-        "name": "Premium-yksilöllinen teema",
+        "name": "Yksilöllinen teema",
         "askPrice": "Kysy hintaa",
-        "description": "Uniikki huipputason ulkoasu järjestölle, joka haluaa parasta.",
+        "description": "Täysin oma ulkoasu järjestölle, joka haluaa erottua.",
         "cta": "Ota yhteyttä"
-      },
-      "popular": "Suosittu"
+      }
     },
-    "mcpFootnote": "ChatGPT:n mukautetut liittimet kirjoitusoikeuksilla vaativat Business-, Enterprise- tai Edu-paketin. Claude toimii myös ilmaisella tilillä.",
+    "faq": {
+      "title": "Usein kysyttyä",
+      "items": [
+        {
+          "q": "Tarvitaanko koodaustaitoja?",
+          "a": "Ei. Kaikki muokataan visuaalisessa editorissa: klikkaa tekstiä, kirjoita ja julkaise."
+        },
+        {
+          "q": "Voimmeko käyttää omaa verkkotunnusta?",
+          "a": "Kyllä. Oma osoite kuuluu vuosihintaan."
+        },
+        {
+          "q": "Mitä tapahtuu, kun hallitus vaihtuu?",
+          "a": "Sivusto ei ole kenenkään henkilökohtaisen tilin takana. Uusi hallitus saa oikeudet, ja sisältö jatkuu siitä mihin jäätiin."
+        },
+        {
+          "q": "Voitteko siirtää vanhan sivustomme sisällön?",
+          "a": "Kyllä — Valmis paketti -lisäpalvelussa rakennamme sivuston ja siirrämme sisällöt puolestanne."
+        },
+        {
+          "q": "Miten maksaminen toimii?",
+          "a": "Vuosimaksu laskutetaan kerran vuodessa, joten se sopii järjestön kirjanpitoon. Editoria voi kokeilla ennen maksua."
+        }
+      ]
+    },
     "finalCta": {
-      "title": "Kiinnostaako järjestöllesi?",
-      "description": "Ilmoita kiinnostus — kerromme, kun hallintapaneelin rekisteröityminen ja maksu ovat käytössä.",
-      "button": "Lähetä sähköpostia"
+      "title": "Näytä järjestösi sivut omissa väreissä",
+      "description": "Kokeile editoria ilmaiseksi — tai kysy lisää, niin autamme alkuun.",
+      "button": "Aloita nyt",
+      "secondary": "Lähetä sähköpostia"
+    },
+    "nav": {
+      "label": "Haalarikone Sites",
+      "shortLabel": "Sites",
+      "description": "Valmiit verkkosivut ainejärjestöille ja killoille"
     },
     "orgPromo": {
       "title": "Tarvitseeko järjestösi verkkosivut?",

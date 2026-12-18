@@ -6,6 +6,14 @@ import type { Config } from '@puckeditor/core';
 import { SiteBlockView, SiteBlocksProvider, SiteLayout } from '@haalarikone/sites-blocks';
 import type { SiteBlock, SiteContent, SiteLocale } from '@haalarikone/sites-shared';
 import { puckPropsToBlock } from '@/lib/sites-visual/puck-adapters';
+import {
+  BLOCK_CATALOG,
+  BLOCK_CATALOG_BY_TYPE,
+  BLOCK_CATEGORY_LABELS,
+  type BlockCategory,
+} from '@/lib/sites-visual/block-catalog';
+
+const label = (type: SiteBlock['type']) => BLOCK_CATALOG_BY_TYPE[type].label;
 
 function heroImageField() {
   return {
@@ -21,6 +29,8 @@ export function createSitesPuckConfig(
   getSite: () => SiteContent,
   locale: SiteLocale,
   previewPath: string,
+  /** Locale-neutral path of the page being edited (highlights it in the site nav). */
+  pagePath = '/',
 ): Config {
   const wrapRender = (type: SiteBlock['type']) => (props: Record<string, unknown>) => {
     const previous = getSite()
@@ -41,15 +51,6 @@ export function createSitesPuckConfig(
 
   return {
     root: {
-      fields: {
-        editorNote: {
-          type: 'text',
-          label: 'Sivusto',
-        },
-      },
-      defaultProps: {
-        editorNote: 'Valitse lohko esikatselusta muokataksesi kenttiä.',
-      },
       render: ({ children }: { children: ReactNode }) => {
         const site = getSite();
         const contextValue = {
@@ -65,6 +66,7 @@ export function createSitesPuckConfig(
               locale={locale}
               previewPath={previewPath}
               assetOrigin={contextValue.assetOrigin}
+              currentPath={pagePath}
             >
               {children}
             </SiteLayout>
@@ -72,15 +74,18 @@ export function createSitesPuckConfig(
         );
       },
     },
-    categories: {
-      spotlight: { components: ['hero', 'featuredEvent', 'membershipBand'] },
-      content: { components: ['richText', 'cta'] },
-      lists: { components: ['eventList', 'newsList', 'boardGrid', 'sponsorLogos'] },
-      other: { components: ['contact', 'faq', 'imageGallery'] },
-    },
+    categories: Object.fromEntries(
+      (Object.keys(BLOCK_CATEGORY_LABELS) as BlockCategory[]).map((category) => [
+        category,
+        {
+          title: BLOCK_CATEGORY_LABELS[category],
+          components: BLOCK_CATALOG.filter((b) => b.category === category).map((b) => b.type),
+        },
+      ]),
+    ),
     components: {
       hero: {
-        label: '🖼 Hero',
+        label: label('hero'),
         fields: {
           content: {
             type: 'object',
@@ -102,33 +107,33 @@ export function createSitesPuckConfig(
             label: 'Painike',
             objectFields: {
               ctaLabelText: { type: 'text', label: 'Teksti' },
-              ctaHref: { type: 'text', label: 'Linkki' },
+              ctaHref: { type: 'text', label: 'Linkki (esim. /membership)' },
             },
           },
         },
         defaultProps: {
           id: 'hero-new',
-          content: { titleText: 'Otsikko', subtitleText: 'Ingressi' },
+          content: { titleText: 'Uusi otsikko', subtitleText: 'Kerro lyhyesti, mistä on kyse.' },
           image: { imageUrl: '' },
           button: { ctaLabelText: 'Lue lisää', ctaHref: '/membership' },
         },
         render: wrapRender('hero'),
       },
       featuredEvent: {
-        label: '⭐ Next event',
+        label: label('featuredEvent'),
         fields: {
-          titleText: { type: 'text', label: 'Eyebrow title' },
+          titleText: { type: 'text', label: 'Yläotsikko' },
         },
         defaultProps: { id: 'featured-event-new', titleText: 'Seuraava tapahtuma' },
         render: wrapRender('featuredEvent'),
       },
       membershipBand: {
-        label: '💚 Membership band',
+        label: label('membershipBand'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          bodyText: { type: 'textarea', label: 'Body' },
-          buttonLabelText: { type: 'text', label: 'Button' },
-          buttonHref: { type: 'text', label: 'Link' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          bodyText: { type: 'textarea', label: 'Teksti' },
+          buttonLabelText: { type: 'text', label: 'Painikkeen teksti' },
+          buttonHref: { type: 'text', label: 'Painikkeen linkki' },
         },
         defaultProps: {
           id: 'membership-band-new',
@@ -140,86 +145,86 @@ export function createSitesPuckConfig(
         render: wrapRender('membershipBand'),
       },
       richText: {
-        label: '📝 Text',
+        label: label('richText'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          bodyText: { type: 'textarea', label: 'Body' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          bodyText: { type: 'textarea', label: 'Teksti' },
         },
-        defaultProps: { id: 'text-new', titleText: 'Otsikko', bodyText: 'Sisältö' },
+        defaultProps: { id: 'text-new', titleText: 'Otsikko', bodyText: 'Kirjoita tähän tekstiä.' },
         render: wrapRender('richText'),
       },
       eventList: {
-        label: 'Events',
+        label: label('eventList'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          limit: { type: 'number', label: 'Max items' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          limit: { type: 'number', label: 'Näytä enintään' },
         },
         defaultProps: { id: 'events-new', titleText: 'Tapahtumat', limit: 6 },
         render: wrapRender('eventList'),
       },
       newsList: {
-        label: 'News',
+        label: label('newsList'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          limit: { type: 'number', label: 'Max items' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          limit: { type: 'number', label: 'Näytä enintään' },
         },
         defaultProps: { id: 'news-new', titleText: 'Uutiset', limit: 6 },
         render: wrapRender('newsList'),
       },
       boardGrid: {
-        label: 'Board',
+        label: label('boardGrid'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
+          titleText: { type: 'text', label: 'Otsikko' },
         },
         defaultProps: { id: 'board-new', titleText: 'Hallitus' },
         render: wrapRender('boardGrid'),
       },
       sponsorLogos: {
-        label: 'Sponsors',
+        label: label('sponsorLogos'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
+          titleText: { type: 'text', label: 'Otsikko' },
         },
         defaultProps: { id: 'sponsors-new', titleText: 'Kumppanit' },
         render: wrapRender('sponsorLogos'),
       },
       cta: {
-        label: 'CTA',
+        label: label('cta'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          bodyText: { type: 'textarea', label: 'Body' },
-          buttonLabelText: { type: 'text', label: 'Button' },
-          buttonHref: { type: 'text', label: 'Link' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          bodyText: { type: 'textarea', label: 'Teksti' },
+          buttonLabelText: { type: 'text', label: 'Painikkeen teksti' },
+          buttonHref: { type: 'text', label: 'Painikkeen linkki' },
         },
         defaultProps: {
           id: 'cta-new',
-          titleText: 'Toimintakehotus',
-          bodyText: 'Kuvaus',
-          buttonLabelText: 'Jatka',
+          titleText: 'Kysyttävää?',
+          bodyText: 'Ota yhteyttä hallitukseen — vastaamme mielellämme.',
+          buttonLabelText: 'Ota yhteyttä',
           buttonHref: '/contact',
         },
         render: wrapRender('cta'),
       },
       contact: {
-        label: 'Contact',
+        label: label('contact'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
+          titleText: { type: 'text', label: 'Otsikko' },
         },
         defaultProps: { id: 'contact-new', titleText: 'Yhteystiedot' },
         render: wrapRender('contact'),
       },
       faq: {
-        label: 'FAQ',
+        label: label('faq'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
+          titleText: { type: 'text', label: 'Otsikko' },
         },
-        defaultProps: { id: 'faq-new', titleText: 'UKK' },
+        defaultProps: { id: 'faq-new', titleText: 'Usein kysyttyä' },
         render: wrapRender('faq'),
       },
       imageGallery: {
-        label: 'Gallery',
+        label: label('imageGallery'),
         fields: {
-          titleText: { type: 'text', label: 'Title' },
-          imageUrlsText: { type: 'textarea', label: 'Image URLs (one per line)' },
+          titleText: { type: 'text', label: 'Otsikko' },
+          imageUrlsText: { type: 'textarea', label: 'Kuvien osoitteet (yksi per rivi)' },
         },
         defaultProps: { id: 'gallery-new', titleText: 'Kuvat', imageUrlsText: '' },
         render: wrapRender('imageGallery'),

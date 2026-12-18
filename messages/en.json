@@ -475,107 +475,165 @@
   },
   "sites": {
     "meta": {
-      "title": "Haalarikone Sites | Ready-made websites for student organizations",
-      "description": "Fast, polished, SEO-friendly websites for Finnish student organizations. Your colors and logo, three languages, custom domain, and AI-assisted updates."
-    },
-    "nav": {
-      "label": "Haalarikone Sites",
-      "shortLabel": "Sites",
-      "description": "Ready-made websites for guilds and subject organizations"
+      "title": "Haalarikone Sites | Websites for Finnish student organizations",
+      "description": "Ready-made, fast websites for student organizations in your own overall colours. Visual editor, three languages, your own domain and easy board handovers. €99 / year."
     },
     "hero": {
-      "eyebrow": "New",
-      "title": "Haalarikone Sites",
-      "subtitle": "Ready-made websites for your guild, subject organization, or student association — mobile-first, like Haalarikone itself.",
-      "primaryCta": "Express interest",
-      "secondaryCta": "See pricing"
+      "eyebrow": "New · Beta",
+      "titleLead": "Your student org's website,",
+      "titleAccent": "in your overall colours.",
+      "subtitle": "Haalarikone already knows your organization's colours. Sites builds a ready website around them for events, the board and membership — editable without code.",
+      "primaryCta": "Try the editor for free",
+      "secondaryCta": "See pricing",
+      "trust1": "No coding",
+      "trust2": "Finnish, Swedish and English",
+      "trust3": "Pay only when you publish"
+    },
+    "showcase": {
+      "pickOrg": "Try it with real overall colours:",
+      "nav": ["About", "Events", "Join", "Contact"],
+      "heroTitle": "Student life and community",
+      "heroBody": "Events, advocacy and people who carry you through your studies.",
+      "join": "Become a member",
+      "nextEvent": "Next event",
+      "eventTitle": "Anniversary sitsit",
+      "eventMonth": "mar",
+      "board": "Board 2027",
+      "overallColor": "overall colour"
     },
     "features": {
-      "title": "What you get",
-      "intro": "A static, fast, SEO-friendly site in your organization's colors and logo. Haalarikone already knows your palette — the site is built around it.",
-      "performance": {
-        "title": "Fast and mobile-first",
-        "description": "Polished pages, strong SEO, and static Astro under the hood. Feels natural on phones."
-      },
+      "title": "Everything a student org website needs",
+      "intro": "No theme tweaking, no plugin updates. Ready-made sections built for student organizations.",
       "branding": {
-        "title": "Your colors and logo",
-        "description": "The site matches your organization's look. Color data is already in Haalarikone — no duplicate setup."
+        "title": "Your colours and logo",
+        "description": "The site is built around your overall colour. Colour data comes straight from Haalarikone."
       },
       "blocks": {
-        "title": "Blocks from the dashboard",
-        "description": "Events, board, sponsors, membership, news, and overall or org info — all managed in one place."
+        "title": "Events, board and partners",
+        "description": "Ready sections for events, news, the board, membership, sponsors and FAQ."
+      },
+      "editor": {
+        "title": "Edit what you see",
+        "description": "Click text in the preview and type. Drag new sections into place. Changes save automatically."
       },
       "languages": {
-        "title": "Finnish, Swedish, and English",
-        "description": "Content in three languages, the way bilingual student orgs need it."
+        "title": "Finnish, Swedish and English",
+        "description": "Every page in three languages — exchange-student friendly from day one."
       },
-      "domain": {
-        "title": "Custom domain included",
-        "description": "Publish on your own address, not a temporary subdomain."
+      "performance": {
+        "title": "Fast and mobile-first",
+        "description": "Published sites are lightweight static HTML: instant on phones and easy for search engines."
       },
       "handover": {
-        "title": "Easy yearly board handover",
-        "description": "When the board changes, access and content move to the next team in a structured way."
+        "title": "Painless board handovers",
+        "description": "The site and access move to the next board — no more lost passwords."
+      },
+      "domain": {
+        "title": "Your own domain",
+        "description": "Publish on your organization's own address."
       },
       "ai": {
-        "title": "Edit by chatting",
-        "description": "After subscribing, connect the Haalarikone Sites MCP to Claude or ChatGPT with OAuth. Paste an Instagram caption or screenshot — it becomes an event."
+        "title": "Update via chat",
+        "description": "Paste an Instagram post or some text into an AI assistant and it becomes an event on your site.",
+        "badge": "Coming soon"
       }
     },
+    "editorShowcase": {
+      "eyebrow": "Editor",
+      "title": "A visual editor that looks exactly like your published site",
+      "description": "The editor and the published site use the same sections, so the preview is always true.",
+      "point1": "Desktop and mobile preview with one click",
+      "point2": "Undo, redo and automatic saving",
+      "point3": "All language versions in the same view",
+      "imageAlt": "Haalarikone Sites editor: section library on the left, page preview in the middle, fields on the right"
+    },
     "howItWorks": {
-      "title": "How it works",
+      "title": "Live in three steps",
       "step1": {
-        "title": "Sign up in the dashboard",
-        "description": "Create an account for your organization and start building."
+        "title": "Pick your organization",
+        "description": "Create an account and choose your organization. You get a ready site in your colours right away."
       },
       "step2": {
-        "title": "Set up the site",
-        "description": "Pick blocks and content in the web dashboard."
+        "title": "Edit the content",
+        "description": "Add events, the board and an introduction. Invite the rest of the board."
       },
       "step3": {
-        "title": "Pay and publish",
-        "description": "Yearly billing with invoice — works well for your treasurer."
-      },
-      "step4": {
-        "title": "MCP editing",
-        "description": "After payment, MCP editing unlocks: update the site through chat."
+        "title": "Publish",
+        "description": "Activate the yearly plan and publish on your own domain. Invoiced to your treasurer."
       }
     },
     "pricing": {
-      "title": "Pricing",
-      "intro": "Straightforward pricing. Online checkout is not live yet — express interest and we will onboard you.",
+      "title": "One simple price",
+      "intro": "Try the editor for free. You only pay when the site goes live.",
       "subscription": {
         "name": "Haalarikone Sites",
-        "price": "99 € / year",
-        "description": "Website, custom domain, three languages, and the dashboard. Billed yearly — invoice OK for your treasurer.",
-        "cta": "Express interest"
+        "price": "€99",
+        "period": "/ year",
+        "description": "Everything your organization's website needs.",
+        "cta": "Try for free",
+        "includes": [
+          "Visual editor and ready-made sections",
+          "Your colours, logo and domain",
+          "Finnish, Swedish and English",
+          "Maintenance, updates and fast hosting",
+          "Yearly invoice for your treasurer"
+        ]
       },
+      "addonsTitle": "Add-ons",
       "setup": {
         "name": "Done-for-you setup",
-        "price": "500 €",
-        "priceNote": "one-time",
+        "price": "€500 one-off",
         "description": "We build the site and migrate your old content.",
         "cta": "Request a quote"
       },
       "custom": {
         "name": "Custom development",
-        "price": "70 € / hour",
-        "description": "Special requests or integrations — billed hourly.",
-        "cta": "Ask for details"
+        "price": "€70 / h",
+        "description": "Special requests and integrations.",
+        "cta": "Ask us"
       },
       "premium": {
-        "name": "Premium exclusive theme",
-        "askPrice": "Ask for price",
-        "description": "A one-of-a-kind, top-tier design for orgs that want the very best.",
-        "cta": "Get in touch"
-      },
-      "popular": "Popular"
+        "name": "Exclusive theme",
+        "askPrice": "Ask for a price",
+        "description": "A fully custom look for organizations that want to stand out.",
+        "cta": "Contact us"
+      }
     },
-    "mcpFootnote": "ChatGPT custom connectors with write access require a Business, Enterprise, or Edu plan. Claude works on the free plan.",
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "Do we need to know how to code?",
+          "a": "No. Everything is edited in the visual editor: click the text, type and publish."
+        },
+        {
+          "q": "Can we use our own domain?",
+          "a": "Yes. Your own domain is included in the yearly price."
+        },
+        {
+          "q": "What happens when the board changes?",
+          "a": "The site isn't tied to anyone's personal account. The new board gets access and carries on where the last one left off."
+        },
+        {
+          "q": "Can you migrate our old website?",
+          "a": "Yes — with the done-for-you setup we build the site and move your content for you."
+        },
+        {
+          "q": "How does payment work?",
+          "a": "The plan is invoiced once a year, which suits association bookkeeping. You can try the editor before paying."
+        }
+      ]
+    },
     "finalCta": {
-      "title": "Interested for your organization?",
-      "description": "Express interest — we will let you know when dashboard signup and payment are available.",
-      "button": "Send email"
+      "title": "See your organization's site in its own colours",
+      "description": "Try the editor for free — or ask us and we'll help you get started.",
+      "button": "Get started",
+      "secondary": "Send an email"
+    },
+    "nav": {
+      "label": "Haalarikone Sites",
+      "shortLabel": "Sites",
+      "description": "Ready-made websites for guilds and subject organizations"
     },
     "orgPromo": {
       "title": "Does your organization need a website?",

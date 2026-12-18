@@ -1,4 +1,10 @@
 /* Haalarikone Sites — Puck skin (no stock chrome) */
+
+/* Tailwind's `green` is a hex value; this HSL triplet (#65a30d) backs hsl(var(--green)) below. */
+:root {
+  --green: 85 85% 35%;
+}
+
 .hk-puck-host .Puck {
   height: auto !important;
   min-height: 100%;
@@ -114,9 +120,23 @@
 }
 
 .hk-editor-blocks [class*='Drawer-header'],
-.hk-editor-blocks [class*='Drawer-search'],
-.hk-editor-blocks [class*='ComponentList-title'] {
+.hk-editor-blocks [class*='Drawer-search'] {
   display: none !important;
+}
+
+.hk-editor-blocks [class*='ComponentList-title'] {
+  padding: 0.75rem 0.25rem 0.35rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: none;
+}
+
+.hk-editor-blocks [class*='ComponentList-title'] svg {
+  display: none;
 }
 
 .hk-editor-blocks [class*='ComponentList'] {
@@ -160,9 +180,34 @@
   box-shadow: 0 8px 24px -16px hsl(var(--green) / 0.35);
 }
 
-.hk-editor-drawer-item > .p-1 {
+.hk-editor-drawer-item {
+  cursor: grab;
+  margin-bottom: 0.4rem;
+}
+
+.hk-editor-drawer-item .hk-editor-drawer-hit {
   position: absolute;
   inset: 0;
   z-index: 2;
   opacity: 0;
+}
+/* Selection + hover rings drawn inside the block (the canvas clips outlines at its edges). */
+.hk-puck-host .hk-puck-block-outline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: 2px;
+  transition: box-shadow 0.12s ease;
+}
+
+.hk-puck-host [data-puck-component]:hover > .hk-puck-block-outline::after {
+  box-shadow: inset 0 0 0 2px hsl(var(--green) / 0.45);
+}
+
+.hk-puck-host .hk-puck-block-outline[data-hk-puck-selected]::after {
+  box-shadow:
+    inset 0 0 0 3px hsl(var(--green)),
+    inset 0 0 0 6px hsl(var(--green) / 0.18);
 }

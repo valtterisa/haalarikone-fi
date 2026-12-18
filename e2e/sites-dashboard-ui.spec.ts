@@ -48,7 +48,11 @@ test.describe('Sites dashboard UI', () => {
     });
 
     await page.getByTestId('editor-rail-layers').click();
-    await page.locator('.hk-editor-outline').getByText(/Hero/i).first().click();
+    await page
+      .locator('.hk-editor-outline')
+      .getByText(/Pääkuva/i)
+      .first()
+      .click();
     await expect(page.getByText('Otsikko', { exact: false }).first()).toBeVisible({
       timeout: 10_000,
     });
