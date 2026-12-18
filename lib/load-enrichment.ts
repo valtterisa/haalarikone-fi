@@ -74,6 +74,10 @@ const organizationsBySlug = new Map(
   data.organizations.map((org) => [org.slug.trim().toLowerCase(), org]),
 );
 
+const organizationsByName = new Map(
+  data.organizations.map((org) => [org.name.trim().toLowerCase(), org]),
+);
+
 function resolveDescription(value: LocaleString | null, locale: Locale): string | null {
   if (value == null) return null;
   const resolved = getLocaleString(value, locale).trim();
@@ -131,9 +135,19 @@ export function getEnrichedSchool(
 export function getEnrichedOrganization(
   slug: string,
   locale: Locale = 'fi',
+  organizationName?: string | null,
 ): EnrichedOrganization | null {
   const key = slug.trim().toLowerCase();
-  if (!key) return null;
-  const org = organizationsBySlug.get(key);
-  return org ? resolveOrganization(org, locale) : null;
+  if (key) {
+    const bySlug = organizationsBySlug.get(key);
+    if (bySlug) return resolveOrganization(bySlug, locale);
+  }
+
+  const nameKey = organizationName?.trim().toLowerCase();
+  if (nameKey) {
+    const byName = organizationsByName.get(nameKey);
+    if (byName) return resolveOrganization(byName, locale);
+  }
+
+  return null;
 }

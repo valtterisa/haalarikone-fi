@@ -65,4 +65,10 @@ describe('buildOrganizationSeoMeta', () => {
     const withoutOrg: University = { ...overall, ainejarjesto: '   ' };
     expect(buildOrganizationSeoMeta(withoutOrg, 'en').primaryName).toBe('Unknown organization');
   });
+
+  it('mentions different-colored pockets in the fallback description', () => {
+    const overall = findOrganizationBySlug(universities, 'dentina')!;
+    const meta = buildOrganizationSeoMeta(overall, 'fi');
+    expect(meta.fallbackDescription).toContain('mustia valkoisilla taskuilla');
+  });
 });
