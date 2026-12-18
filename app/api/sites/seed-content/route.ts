@@ -1,6 +1,6 @@
 import { buildSiteContentForOrg } from '@/lib/sites-product/org-seed';
 import type { SiteThemePreset } from '@haalarikone/sites-shared';
-import { siteThemePresetSchema } from '@haalarikone/sites-shared';
+import { siteDesignSchema, siteThemePresetSchema } from '@haalarikone/sites-shared';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
@@ -14,5 +14,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'orgSlug required' }, { status: 400 });
   }
   const content = buildSiteContentForOrg(orgSlug, subdomain, preset);
+  const design = siteDesignSchema.safeParse(url.searchParams.get('design'));
+  if (design.success) content.theme.design = design.data;
   return NextResponse.json(content);
 }

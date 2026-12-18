@@ -1,9 +1,12 @@
+import sitesPreset from '../sites-blocks/tailwind-preset.mjs';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
     './src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}',
     '../sites-blocks/src/**/*.{tsx,ts}',
   ],
+  presets: [sitesPreset],
   darkMode: 'class',
   theme: {
     extend: {

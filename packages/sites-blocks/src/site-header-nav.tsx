@@ -101,7 +101,7 @@ export function SiteHeaderNav({
               key={item.key}
               href={item.href}
               aria-current={item.active ? 'page' : undefined}
-              className={`rounded-full px-2 py-1.5 font-semibold transition lg:px-3 ${
+              className={`hk-nav-link rounded-full px-2 py-1.5 font-semibold transition lg:px-3 ${
                 item.active
                   ? 'bg-[var(--ink)] text-[var(--paper)]'
                   : 'hover:bg-[color-mix(in_srgb,var(--on-overall)_14%,transparent)]'
@@ -119,7 +119,7 @@ export function SiteHeaderNav({
         </div>
 
         <details className="hk-site-nav-mobile group">
-          <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border-2 border-current px-4 text-sm font-bold">
+          <summary className="hk-menu-button inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border-2 border-current px-4 text-sm font-bold">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M4 7h16M4 12h16M4 17h16"
@@ -130,7 +130,7 @@ export function SiteHeaderNav({
             </svg>
             {ui(locale, 'menu')}
           </summary>
-          <div className="absolute left-0 right-0 top-full z-50 border-b-2 border-[var(--ink)] bg-[var(--card)] px-4 py-4 text-[var(--ink)] shadow-[0_6px_0_0_var(--ink)]">
+          <div className="hk-menu-panel absolute left-0 right-0 top-full z-50 border-b-2 border-[var(--ink)] bg-[var(--card)] px-4 py-4 text-[var(--ink)] shadow-[0_6px_0_0_var(--ink)]">
             <nav className="flex flex-col gap-1" aria-label={ui(locale, 'mainNav')}>
               {navItems.map((item) => (
                 <a

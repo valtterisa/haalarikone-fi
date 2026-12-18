@@ -1,6 +1,8 @@
 import type { Config } from 'tailwindcss';
+import sitesPreset from './packages/sites-blocks/tailwind-preset.mjs';
 
 const config = {
+  presets: [sitesPreset],
   darkMode: ['class'],
   content: [
     './pages/**/*.{ts,tsx}',

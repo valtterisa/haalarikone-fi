@@ -1,11 +1,14 @@
 @import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/syne';
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/fraunces';
-@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /*
- * Haalarikone Sites — "haalari" look.
+ * Haalarikone Sites. Two designs (.hk-design-haalari / .hk-design-clean) share
+ * every component; the theme sets the tokens below (see SITE_THEME_PRESETS),
+ * which Tailwind also exposes as bg-site-*, rounded-site, shadow-site, ….
+ *
+ * Haalari design:
  * The overall colour is a surface (header, hero, footer), not an accent.
  * Motifs: stitched seams, embroidered patches, tickets, reflective tape,
  * sticker cards with hard ink shadows, on a warm canvas background.
@@ -24,7 +27,13 @@
   --hk-font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --hk-font-body: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
   --hk-radius: 0.9rem;
+  --hk-btn-radius: 999px;
+  --hk-border: 2px;
+  --hk-line: var(--ink);
+  --hk-display-weight: 800;
+  --hk-display-tracking: -0.03em;
   --hk-shadow: 5px 5px 0 0 var(--ink);
+  --hk-shadow-hover: 7px 7px 0 0 var(--ink);
   font-family: var(--hk-font-body);
   background: var(--paper);
   color: var(--ink);
@@ -130,6 +139,12 @@
   font-variation-settings: 'opsz' 96;
 }
 
+/* Headings follow the theme's display weight and tracking. */
+.hk-sites-brand-vars :is(h1, h2, h3, dd).hk-font-display {
+  font-weight: var(--hk-display-weight);
+  letter-spacing: var(--hk-display-tracking);
+}
+
 /* ——— Colour utilities ——— */
 
 .hk-sites-brand-vars .bg-brand {
@@ -228,7 +243,7 @@
 .hk-sticker,
 .hk-sites-card {
   border-radius: var(--hk-radius);
-  border: 2px solid var(--ink);
+  border: var(--hk-border) solid var(--hk-line);
   background-color: var(--card);
   color: var(--ink);
   box-shadow: var(--hk-shadow);
@@ -246,12 +261,11 @@
 
 .hk-card-hover:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 0 var(--ink);
+  box-shadow: var(--hk-shadow-hover);
 }
 
 .hk-card-hover:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 0 var(--ink);
+  transform: translate(1px, 1px);
 }
 
 /* Pill button with ink outline */
@@ -259,8 +273,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
+  border: var(--hk-border) solid var(--hk-line);
+  border-radius: var(--hk-btn-radius);
   padding: 0.7rem 1.4rem;
   font-weight: 800;
   font-size: 0.9rem;
@@ -273,6 +287,10 @@
 .hk-btn:hover {
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 0 var(--ink);
+}
+
+.hk-btn.bg-brand {
+  border-color: var(--ink);
 }
 
 .hk-btn-light {
@@ -339,7 +357,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 3px solid var(--ink);
+  border: calc(var(--hk-border) + 1px) solid var(--ink);
   box-shadow: var(--hk-shadow);
 }
 
@@ -485,7 +503,8 @@ a:hover > .hk-news-num {
 
 @media (prefers-reduced-motion: reduce) {
   .hk-animate-in,
-  .hk-spin-slow {
+  .hk-spin-slow,
+  .hk-tilt {
     animation: none;
   }
 
@@ -525,6 +544,116 @@ a:hover > .hk-news-num {
   -webkit-text-stroke: 2px color-mix(in srgb, var(--on-overall) 55%, transparent);
 }
 
+/* ——— Clean design ———
+ * Same components, quieter surfaces: no seams, tape or tilts; the overall
+ * colour becomes an accent instead of a surface. */
+
+.hk-design-clean .hk-tilt {
+  --tw-rotate: 0deg !important;
+}
+
+.hk-design-clean .hk-stitched::after,
+.hk-design-clean .hk-seam-bottom::after,
+.hk-design-clean .hk-seam-top::before,
+.hk-design-clean .hk-patch::after,
+.hk-design-clean .hk-tape,
+.hk-design-clean .hk-outline-text {
+  display: none;
+}
+
+.hk-design-clean .hk-site-header {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+}
+
+.hk-design-clean .hk-nav-link:not([aria-current]) {
+  color: var(--muted-ink);
+}
+
+.hk-design-clean .hk-nav-link:not([aria-current]):hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.hk-design-clean .hk-nav-link[aria-current] {
+  background: color-mix(in srgb, var(--brand-solid) 12%, transparent);
+  color: var(--ink);
+}
+
+.hk-design-clean .hk-site-locale-desktop a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hk-design-clean .hk-menu-button {
+  border-width: 1px;
+  border-color: var(--rule);
+}
+
+.hk-design-clean .hk-menu-panel {
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 24px 40px -24px rgb(15 23 42 / 0.35);
+}
+
+.hk-design-clean .hk-site-header .hk-patch,
+.hk-design-clean .hk-site-header img {
+  border-width: 0;
+  box-shadow: none;
+}
+
+.hk-design-clean .hk-site-footer {
+  background: var(--card);
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  box-shadow: inset 0 4px 0 0 var(--overall);
+}
+
+.hk-design-clean .hk-site-footer .hk-on-overall-muted {
+  color: var(--muted-ink);
+}
+
+.hk-design-clean .hk-site-footer .hk-seam-top {
+  border-top: 1px solid var(--rule);
+}
+
+.hk-design-clean .hk-name-tape {
+  background: color-mix(in srgb, var(--brand-solid) 12%, var(--card));
+  color: var(--ink);
+  border-radius: 999px;
+  box-shadow: none;
+  outline: none;
+  letter-spacing: 0.12em;
+}
+
+.hk-design-clean .hk-photo-frame {
+  padding: 0;
+  border: 0;
+  border-radius: var(--hk-radius);
+  overflow: hidden;
+}
+
+.hk-design-clean .hk-btn {
+  box-shadow: none;
+}
+
+.hk-design-clean .hk-btn:hover {
+  transform: none;
+  box-shadow: none;
+  filter: brightness(1.08);
+}
+
+.hk-design-clean .hk-faq .hk-overall {
+  border-width: 1px;
+  border-color: var(--rule);
+}
+
 .hk-editor-shell .Puck {
   --puck-color-grey-09: hsl(var(--background));
+}
+
+.hk-design-clean .hk-site-header .hk-patch {
+  border: 1px solid var(--rule);
 }

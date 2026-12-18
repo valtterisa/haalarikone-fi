@@ -177,10 +177,7 @@ importers:
       '@fontsource-variable/fraunces':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/nunito':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/syne':
+      '@fontsource-variable/plus-jakarta-sans':
         specifier: ^5.3.1
         version: 5.3.1
       '@haalarikone/sites-shared':
@@ -1766,11 +1763,8 @@ packages:
   '@fontsource-variable/fraunces@5.3.1':
     resolution: {integrity: sha512-/OitBdfr1lVvUPNyR/AYqc0qhzcA0woIXa+aaVj07oXBr9eTvKa7L9S9tpLTgW/9s6Ye6sZ9f+wSlmLGhGZO3g==}
 
-  '@fontsource-variable/nunito@5.3.1':
-    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
-
-  '@fontsource-variable/syne@5.3.1':
-    resolution: {integrity: sha512-vsLN6OSEUqKJ9xHf5SRUeD7Q+3GQGjxoQUFwX2s9ARtQe6yiCayfhITJVFJ+KAINdxcwM1SbFyMhyFTIPuGjmQ==}
+  '@fontsource-variable/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -8356,9 +8350,7 @@ snapshots:
 
   '@fontsource-variable/fraunces@5.3.1': {}
 
-  '@fontsource-variable/nunito@5.3.1': {}
-
-  '@fontsource-variable/syne@5.3.1': {}
+  '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

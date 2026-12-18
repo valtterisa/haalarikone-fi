@@ -5,7 +5,8 @@ import { useMutation } from 'convex/react';
 import { useMemo, useState } from 'react';
 import { api } from '@/convex/_generated/api';
 import type { OrgOption } from '@/lib/sites-product/list-orgs';
-import { SITE_THEME_PRESETS, type SiteThemePreset } from '@haalarikone/sites-shared';
+import type { SiteDesign, SiteThemePreset } from '@haalarikone/sites-shared';
+import { SiteStylePicker } from '@/components/sites-dashboard/site-style-picker';
 import { Button } from '@/components/ui/button';
 
 type Step = 'org' | 'theme' | 'launch';
@@ -22,6 +23,7 @@ export function SitesOnboarding({
   const [step, setStep] = useState<Step>('org');
   const [orgSlug, setOrgSlug] = useState(defaultOrgSlug ?? orgs[0]?.slug ?? '');
   const [preset, setPreset] = useState<SiteThemePreset>('bold');
+  const [design, setDesign] = useState<SiteDesign>('haalari');
   const [subdomain, setSubdomain] = useState(defaultOrgSlug ?? 'yhdistys');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,31 +89,17 @@ export function SitesOnboarding({
         {step === 'theme' ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Valitse visuaalinen suunta. Voit vaihtaa myöhemmin.
+              Valitse ulkoasu ja teema. Voit vaihtaa niitä myöhemmin editorissa.
             </p>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {(Object.keys(SITE_THEME_PRESETS) as SiteThemePreset[]).map((id) => {
-                const card = SITE_THEME_PRESETS[id];
-                const active = preset === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setPreset(id)}
-                    className={`rounded-2xl border p-4 text-left transition ${active ? 'border-green ring-2 ring-green/30' : 'border-border hover:border-green/40'}`}
-                  >
-                    <p className="font-display font-bold">{card.label.fi}</p>
-                    <p className="mt-2 text-xs text-muted-foreground">{card.description.fi}</p>
-                    <div
-                      className="mt-4 h-16 rounded-xl"
-                      style={{
-                        background: `linear-gradient(135deg, ${id === 'playful' ? '#fbbf24' : id === 'editorial' ? '#1e293b' : '#0f4c81'}, #65a30d)`,
-                      }}
-                    />
-                  </button>
-                );
-              })}
-            </div>
+            <SiteStylePicker
+              design={design}
+              preset={preset}
+              overall="#65a30d"
+              onChange={(next) => {
+                setDesign(next.design);
+                setPreset(next.preset);
+              }}
+            />
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => setStep('org')}>
                 Takaisin
@@ -132,7 +120,7 @@ export function SitesOnboarding({
               setError(null);
               try {
                 const seedRes = await fetch(
-                  `/api/sites/seed-content?orgSlug=${encodeURIComponent(orgSlug)}&subdomain=${encodeURIComponent(subdomain)}&preset=${preset}`,
+                  `/api/sites/seed-content?orgSlug=${encodeURIComponent(orgSlug)}&subdomain=${encodeURIComponent(subdomain)}&preset=${preset}&design=${design}`,
                 );
                 if (!seedRes.ok) throw new Error('seed');
                 const content = await seedRes.json();

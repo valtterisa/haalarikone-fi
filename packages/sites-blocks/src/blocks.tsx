@@ -6,83 +6,22 @@ import {
   isPastEvent,
 } from '@haalarikone/sites-shared';
 import { assetUrl, localePath, t, useSiteBlocks } from './context';
-import { siteColorTokens } from './contrast';
+import {
+  CoverImage,
+  type EventItem,
+  gridColsFor,
+  initials,
+  orderedEvents,
+  useDesign,
+  useTokens,
+} from './block-utils';
+import * as Clean from './blocks-clean';
 import { OrgPatch } from './org-patch';
 import { ui } from './ui-strings';
-import { OrgArtFallback } from './visual-fallbacks';
-
-type EventItem = SiteContent['events'][number];
-
-/** Upcoming events first (soonest first), then past events (most recent first). */
-function orderedEvents(site: SiteContent): EventItem[] {
-  const now = new Date();
-  const sorted = [...site.events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  const upcoming = sorted.filter((e) => !isPastEvent(e.startsAt, now));
-  const past = sorted.filter((e) => isPastEvent(e.startsAt, now)).reverse();
-  return [...upcoming, ...past];
-}
-
-/** Grid columns that never leave an awkward empty column for 1–2 items. */
-function gridColsFor(count: number): string {
-  if (count <= 1) return 'max-w-xl';
-  if (count === 2) return 'sm:grid-cols-2';
-  return 'sm:grid-cols-2 lg:grid-cols-3';
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  const first = parts[0]?.[0] ?? '';
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
-}
-
-/** Photo with a brand-coloured backdrop, so slow or broken images never look empty. */
-function CoverImage({
-  src,
-  seed,
-  className = '',
-  imgClassName = '',
-  label,
-}: {
-  src?: string;
-  seed: string;
-  className?: string;
-  imgClassName?: string;
-  label?: string;
-}) {
-  const { site } = useSiteBlocks();
-  const accent = site.theme.accentHex ?? site.theme.primaryHex;
-  return (
-    <div className={`relative overflow-hidden ${className}`}>
-      <OrgArtFallback
-        seed={seed}
-        primaryHex={site.theme.primaryHex}
-        accentHex={accent}
-        className="absolute inset-0 h-full w-full"
-        label={src ? undefined : label}
-      />
-      {src ? (
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className={`hk-img relative h-full w-full object-cover ${imgClassName}`}
-        />
-      ) : null}
-    </div>
-  );
-}
 
 /** Small alternating tilts make sticker/patch rows feel hand-placed. */
 const TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', 'rotate-0', '-rotate-3'];
-const tilt = (i: number) => TILTS[i % TILTS.length];
-
-function useTokens() {
-  const { site } = useSiteBlocks();
-  return siteColorTokens(site.theme.primaryHex, site.theme.accentHex);
-}
+const tilt = (i: number) => `hk-tilt ${TILTS[i % TILTS.length]}`;
 
 /** Black cloth label with white print, like a nimilappu sewn on an overall. */
 function NameTape({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -686,6 +625,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
 }
 
 function SectionTitle({ title }: { title: string }) {
+  if (useDesign() === 'clean') return <Clean.SectionHeader title={title} />;
   return (
     <h2 className="hk-font-display text-4xl font-extrabold leading-none tracking-[-0.03em] sm:text-5xl">
       {title}
@@ -727,8 +667,10 @@ function calendarHref(event: EventItem, locale: SiteLocale): string {
 
 export function EventDetail({ slug }: { slug: string }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
+  const design = useDesign();
   const event = site.events.find((e) => e.slug === slug);
   if (!event) return null;
+  if (design === 'clean') return <Clean.EventDetail event={event} calendarHref={calendarHref} />;
   const past = isPastEvent(event.startsAt);
   return (
     <article className="hk-animate-in" data-testid="event-detail">
@@ -834,25 +776,26 @@ export function NewsDetail({ slug }: { slug: string }) {
 }
 
 export function SiteBlockView({ block }: { block: SiteBlock }) {
+  const clean = useDesign() === 'clean';
   switch (block.type) {
     case 'hero':
-      return <HeroBlock block={block} />;
+      return clean ? <Clean.Hero block={block} /> : <HeroBlock block={block} />;
     case 'featuredEvent':
-      return <FeaturedEventBlock block={block} />;
+      return clean ? <Clean.FeaturedEvent block={block} /> : <FeaturedEventBlock block={block} />;
     case 'membershipBand':
-      return <MembershipBandBlock block={block} />;
+      return clean ? <Clean.MembershipBand block={block} /> : <MembershipBandBlock block={block} />;
     case 'richText':
       return <RichTextBlock block={block} />;
     case 'eventList':
-      return <EventListBlock block={block} />;
+      return clean ? <Clean.EventList block={block} /> : <EventListBlock block={block} />;
     case 'newsList':
-      return <NewsListBlock block={block} />;
+      return clean ? <Clean.NewsList block={block} /> : <NewsListBlock block={block} />;
     case 'boardGrid':
-      return <BoardGridBlock block={block} />;
+      return clean ? <Clean.BoardGrid block={block} /> : <BoardGridBlock block={block} />;
     case 'sponsorLogos':
-      return <SponsorLogosBlock block={block} />;
+      return clean ? <Clean.SponsorLogos block={block} /> : <SponsorLogosBlock block={block} />;
     case 'cta':
-      return <CtaBlock block={block} />;
+      return clean ? <Clean.Cta block={block} /> : <CtaBlock block={block} />;
     case 'contact':
       return <ContactBlock block={block} />;
     case 'faq':

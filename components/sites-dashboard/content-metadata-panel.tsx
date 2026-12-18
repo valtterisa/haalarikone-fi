@@ -1,10 +1,7 @@
 'use client';
 
-import {
-  SITE_THEME_PRESETS,
-  type SiteContent,
-  type SiteThemePreset,
-} from '@haalarikone/sites-shared';
+import { resolveDesign, resolveThemePreset, type SiteContent } from '@haalarikone/sites-shared';
+import { SiteStylePicker } from '@/components/sites-dashboard/site-style-picker';
 import { LocalizedInput } from '@/components/sites-dashboard/localized-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,18 +16,17 @@ export function ContentMetadataPanel({
   return (
     <div className="space-y-6">
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="font-display text-lg font-bold">Teema</h3>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {(Object.keys(SITE_THEME_PRESETS) as SiteThemePreset[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`rounded-xl border px-3 py-2 text-left text-sm ${content.theme.preset === id ? 'border-green bg-green/5' : 'border-border'}`}
-              onClick={() => onChange({ ...content, theme: { ...content.theme, preset: id } })}
-            >
-              <span className="font-semibold">{SITE_THEME_PRESETS[id].label.fi}</span>
-            </button>
-          ))}
+        <h3 className="font-display text-lg font-bold">Ulkoasu ja teema</h3>
+        <div className="mt-3">
+          <SiteStylePicker
+            design={resolveDesign(content.theme)}
+            preset={resolveThemePreset(content.theme)}
+            overall={content.theme.primaryHex}
+            brand={content.theme.accentHex ?? content.theme.primaryHex}
+            onChange={({ design, preset }) =>
+              onChange({ ...content, theme: { ...content.theme, design, preset } })
+            }
+          />
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>

@@ -1,5 +1,10 @@
 import type { SiteContent, SiteLocale } from '@haalarikone/sites-shared';
-import { presetCssVariables, siteUsesDemoMedia } from '@haalarikone/sites-shared';
+import {
+  presetCssVariables,
+  presetDarkCssVariables,
+  resolveDesign,
+  siteUsesDemoMedia,
+} from '@haalarikone/sites-shared';
 import { localePath, t } from './context';
 import { SiteHeaderNav } from './site-header-nav';
 import { siteColorTokens } from './contrast';
@@ -37,16 +42,26 @@ const SOCIAL_LABELS = {
   discord: 'Discord',
 } as const;
 
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+/** Theme colours are user content that ends up in raw CSS: accept plain hex only. */
+function safeHex(value: string | undefined, fallback: string): string {
+  return value && HEX.test(value.trim()) ? value.trim() : fallback;
+}
+
 export function SiteThemeStyle({ site }: { site: SiteContent }) {
-  const brand = site.theme.accentHex ?? site.theme.primaryHex;
+  const primary = safeHex(site.theme.primaryHex, '#65a30d');
+  const accent = site.theme.accentHex ? safeHex(site.theme.accentHex, primary) : undefined;
+  const brand = accent ?? primary;
   // The overall colour is a surface; `--on-overall` keeps text readable on it
   // (white/yellow overalls get dark ink), `--brand-solid` is safe for white text.
-  const tokens = siteColorTokens(site.theme.primaryHex, site.theme.accentHex);
-  return (
-    <style>{`
-      .hk-sites-brand-vars { --hk-brand: ${brand}; --brand: ${brand}; --hk-overall: ${tokens.overall}; --overall: ${tokens.overall}; --on-overall: ${tokens.onOverall}; --brand-solid: ${tokens.deep}; --ink: ${tokens.ink}; ${presetCssVariables(site.theme)} }
-    `}</style>
-  );
+  const tokens = siteColorTokens(primary, accent);
+  const css = `
+      .hk-sites-brand-vars { --hk-brand: ${brand}; --brand: ${brand}; --hk-overall: ${tokens.overall}; --overall: ${tokens.overall}; --on-overall: ${tokens.onOverall}; --brand-solid: ${tokens.deep}; ${presetCssVariables(site.theme)} }
+      .dark .hk-sites-brand-vars, .hk-sites-brand-vars.dark { ${presetDarkCssVariables(site.theme)} }
+    `;
+  // Raw HTML: React would escape the quotes in font names, which breaks the CSS.
+  // `<` can never appear in valid output here; escaping it keeps `</style>` out regardless.
+  return <style dangerouslySetInnerHTML={{ __html: css.replace(/</g, '\\3c ') }} />;
 }
 
 export function SiteLayout({
@@ -71,14 +86,18 @@ export function SiteLayout({
       )
     : [];
   const usesDemoPhotos = siteUsesDemoMedia(site);
+  const design = resolveDesign(site.theme);
 
   return (
-    <div lang={locale} className="hk-sites-brand-vars min-h-full overflow-x-hidden antialiased">
+    <div
+      lang={locale}
+      className={`hk-sites-brand-vars hk-design-${design} min-h-full overflow-x-hidden antialiased`}
+    >
       <SiteThemeStyle site={site} />
       {chrome ? (
         <header
           data-testid="site-header"
-          className="hk-overall hk-seam-bottom sticky top-0 z-50 border-b-2 border-[var(--ink)]"
+          className="hk-site-header hk-overall hk-seam-bottom sticky top-0 z-50 border-b-2 border-[var(--ink)]"
         >
           <div className="relative mx-auto flex max-w-6xl items-center gap-3 px-4 pb-4 pt-3">
             <SiteHeaderNav
@@ -93,7 +112,7 @@ export function SiteLayout({
       ) : null}
       <main className="min-w-0 overflow-x-hidden">{children}</main>
       {chrome ? (
-        <footer className="hk-overall relative border-t-2 border-[var(--ink)]">
+        <footer className="hk-site-footer hk-overall relative border-t-2 border-[var(--ink)]">
           <div className="hk-tape h-4" aria-hidden />
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
             <div className="lg:col-span-2">

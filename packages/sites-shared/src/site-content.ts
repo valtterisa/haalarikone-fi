@@ -165,8 +165,20 @@ export const siteSocialSchema = z.object({
   discord: z.string().optional(),
 });
 
-export const siteThemePresetSchema = z.enum(['bold', 'editorial', 'playful']);
+/** Predefined token themes (fonts, radius, shadows, palette). Ids are stable storage keys. */
+export const siteThemePresetSchema = z.enum([
+  'bold',
+  'playful',
+  'night',
+  'clean',
+  'editorial',
+  'sharp',
+]);
 export type SiteThemePreset = z.infer<typeof siteThemePresetSchema>;
+
+/** Layout/component family. Any theme works with any design. */
+export const siteDesignSchema = z.enum(['haalari', 'clean']);
+export type SiteDesign = z.infer<typeof siteDesignSchema>;
 
 export const siteThemeSchema = z.object({
   primaryHex: z.string(),
@@ -175,6 +187,7 @@ export const siteThemeSchema = z.object({
   logoBackground: z.string().nullable().optional(),
   orgName: localizedStringSchema,
   preset: siteThemePresetSchema.optional(),
+  design: siteDesignSchema.optional(),
   heroImageUrl: z.string().optional(),
   social: siteSocialSchema.optional(),
 });
