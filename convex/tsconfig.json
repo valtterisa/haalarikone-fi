@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "paths": {
+      "@haalarikone/sites-shared": ["../packages/sites-shared/src/index.ts"]
+    }
+  },
+  "include": ["./**/*"]
+}

@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+import { t, site } from '../lib/site';
+
+type Props = {
+  locale: SiteLocale;
+  title?: string;
+  description?: string;
+};
+
+const { locale, title, description } = Astro.props;
+const pageTitle = title ? `${title} · ${t(site.theme.orgName, locale)}` : t(site.theme.orgName, locale);
+---
+
+<!doctype html>
+<html lang={locale} class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <head>
+    <script is:inline>
+      (function () {
+        try {
+          var k = 'hk-sites-theme';
+          var r = document.documentElement;
+          var s = localStorage.getItem(k);
+          if (s === 'dark') r.classList.add('dark');
+          else if (s === 'light') r.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description ? <meta name="description" content={description} /> : null}
+  </head>
+  <body class="min-h-screen flex flex-col font-sans antialiased">
+    <slot />
+    <script is:inline>
+      (function () {
+        try {
+          var k = 'hk-sites-theme';
+          var r = document.documentElement;
+          var s = localStorage.getItem(k);
+          if (s === 'dark') r.classList.add('dark');
+          else if (s === 'light') r.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>

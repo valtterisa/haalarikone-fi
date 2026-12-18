@@ -1,0 +1,196 @@
+@import '@fontsource-variable/syne';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/nunito';
+
+.hk-sites-brand-vars {
+  --brand: var(--hk-brand, #65a30d);
+  --overall: var(--hk-overall, #65a30d);
+  --hk-font-display: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --hk-font-body: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --hk-radius: 1.25rem;
+  --hk-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  font-family: var(--hk-font-body);
+  container-type: inline-size;
+  container-name: hk-site;
+}
+
+.hk-site-nav-desktop,
+.hk-site-locale-desktop {
+  display: none;
+}
+
+.hk-site-nav-mobile-btn {
+  display: inline-flex;
+}
+
+@container hk-site (min-width: 768px) {
+  .hk-site-nav-desktop {
+    display: flex;
+  }
+
+  .hk-site-nav-mobile-btn {
+    display: none;
+  }
+
+  .hk-site-locale-desktop {
+    display: flex;
+  }
+
+  .hk-site-mobile-panel {
+    display: none !important;
+  }
+}
+
+.hk-hero-badge-col {
+  display: none;
+}
+
+@container hk-site (min-width: 1024px) {
+  .hk-hero-split {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: end;
+  }
+
+  .hk-hero-badge-col {
+    display: flex;
+  }
+
+  .hk-hero-editorial {
+    grid-template-columns: 1fr;
+    max-width: 56rem;
+  }
+}
+
+.hk-sites-brand-vars .hk-font-display {
+  font-family: var(--hk-font-display) !important;
+}
+
+.hk-sites-brand-vars .bg-brand {
+  background-color: var(--brand);
+}
+
+.hk-sites-brand-vars .text-brand {
+  color: var(--brand);
+}
+
+.hk-sites-brand-vars .border-brand {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.hk-section-contained {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.hk-section-full {
+  width: 100%;
+}
+
+.hk-section-band {
+  background: color-mix(in srgb, var(--brand) 10%, #ffffff);
+}
+
+.dark .hk-section-band {
+  background: color-mix(in srgb, var(--brand) 28%, #0f172a);
+}
+
+.hk-animate-in {
+  animation: hk-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hk-rise {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-animate-in {
+    animation: none;
+  }
+}
+
+.hk-card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.hk-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--hk-shadow);
+}
+
+.hk-sites-card {
+  border-radius: var(--hk-radius);
+  border: 1px solid rgb(226 232 240);
+  background-color: rgb(255 255 255);
+  color: rgb(15 23 42);
+}
+
+.dark .hk-sites-card {
+  border-color: rgb(51 65 85);
+  background-color: rgb(15 23 42);
+  color: rgb(248 250 252);
+}
+
+.dark .hk-sites-card h3,
+.dark .hk-sites-card .font-semibold {
+  color: rgb(248 250 252);
+}
+
+.hk-sites-card-muted {
+  color: rgb(51 65 85);
+}
+
+.dark .hk-sites-card-muted {
+  color: rgb(203 213 225);
+}
+
+.hk-prose {
+  max-width: none;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: rgb(51 65 85);
+}
+
+.dark .hk-prose {
+  color: rgb(226 232 240);
+}
+
+.hk-prose h2 {
+  font-family: var(--hk-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: rgb(15 23 42);
+}
+
+.dark .hk-prose h2 {
+  color: rgb(248 250 252);
+}
+
+.hk-sponsor-marquee {
+  display: flex;
+  gap: 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+}
+
+.hk-sponsor-marquee > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+.hk-editor-shell .Puck {
+  --puck-color-grey-09: hsl(var(--background));
+}

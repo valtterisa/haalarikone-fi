@@ -1,0 +1,19 @@
+---
+import { ReactPageBlocks } from '../ReactPageBlocks';
+import { site } from '../../lib/site';
+import type { SiteBlock } from '@haalarikone/sites-shared';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { blocks: SiteBlock[]; locale: SiteLocale };
+const { blocks, locale } = Astro.props;
+const basePath = import.meta.env.BASE_URL;
+const assetOrigin = import.meta.env.SITE_ASSET_ORIGIN ?? '';
+---
+
+<ReactPageBlocks
+  site={site}
+  locale={locale}
+  blocks={blocks}
+  basePath={basePath}
+  assetOrigin={assetOrigin}
+/>

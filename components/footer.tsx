@@ -21,6 +21,7 @@ type FooterHubLink = {
 function FooterRoot() {
   const t = useTranslations('footer');
   const tNav = useTranslations('nav');
+  const tSites = useTranslations('sites.nav');
   const routes = useTranslatedRoutes();
 
   const hubLinks: FooterHubLink[] = [
@@ -58,6 +59,9 @@ function FooterRoot() {
           <div className="flex gap-8 pt-6 md:gap-10 md:pt-0">
             <Footer.Nav
               title={t('navigation')}
+              sitesLabel={tSites('label')}
+              sitesDescription={tSites('description')}
+              sitesHref={routes.sites()}
               blogLabel={t('blog')}
               blogDescription={tNav('blogDescription')}
               blogHref={routes.blog()}
@@ -95,12 +99,18 @@ function FooterBrand({ description }: { description: string }) {
 
 function FooterNav({
   title,
+  sitesLabel,
+  sitesDescription,
+  sitesHref,
   blogLabel,
   blogDescription,
   blogHref,
   hubLinks,
 }: {
   title: string;
+  sitesLabel: string;
+  sitesDescription: string;
+  sitesHref: InternalHref;
   blogLabel: string;
   blogDescription: string;
   blogHref: InternalHref;
@@ -110,6 +120,18 @@ function FooterNav({
     <div className="w-auto text-left">
       <p className="text-sm font-semibold text-foreground">{title}</p>
       <ul className="mt-2">
+        <li>
+          <Link
+            href={sitesHref}
+            prefetch={false}
+            className="group flex flex-col py-1 text-left transition hover:text-green"
+          >
+            <span className="text-sm font-medium text-foreground group-hover:text-green">
+              {sitesLabel}
+            </span>
+            <span className="text-xs text-muted-foreground">{sitesDescription}</span>
+          </Link>
+        </li>
         <li>
           <Link
             href={blogHref}

@@ -1,0 +1,19 @@
+---
+import { localePath, t } from '../../lib/site';
+import type { SiteBlock } from '@haalarikone/sites-shared';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { block: Extract<SiteBlock, { type: 'cta' }>; locale: SiteLocale };
+const { block, locale } = Astro.props;
+---
+
+<section class="rounded-2xl border border-brand bg-slate-50 p-6 dark:bg-slate-900">
+  <h2 class="font-display text-xl font-bold">{t(block.title, locale)}</h2>
+  <p class="mt-2 text-slate-700 dark:text-slate-300">{t(block.body, locale)}</p>
+  <a
+    href={localePath(locale, block.buttonHref)}
+    class="mt-4 inline-flex rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"
+  >
+    {t(block.buttonLabel, locale)}
+  </a>
+</section>

@@ -1,0 +1,40 @@
+name: Sites publish
+
+on:
+  repository_dispatch:
+    types: [sites-publish]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Astro template dependencies
+        run: pnpm install --dir packages/sites-template
+
+      - name: Build static site
+        env:
+          SITES_CI_SITE_ID: ${{ github.event.client_payload.siteId }}
+          SITES_CI_MODE: ${{ github.event.client_payload.mode || 'production' }}
+          SITES_CI_BUILD_SECRET: ${{ secrets.SITES_CI_BUILD_SECRET }}
+          CONVEX_URL: ${{ secrets.CONVEX_URL }}
+          SITE_ASSET_ORIGIN: ${{ vars.SITE_ASSET_ORIGIN || 'https://haalarikone.fi' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ github.event.client_payload.pagesProject }}
+        run: pnpm exec tsx scripts/sites-ci-publish.ts

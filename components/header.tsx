@@ -11,6 +11,7 @@ import {
   GraduationCapIcon,
   MapPinIcon,
   NewspaperIcon,
+  GlobeHemisphereWestIcon,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Logo from '@/components/logo';
@@ -90,11 +91,15 @@ function HeaderDesktopNav({
   links,
   blogHref,
   blogLabel,
+  sitesHref,
+  sitesLabel,
   pathname,
 }: {
   links: CategoryLink[];
   blogHref: InternalHref;
   blogLabel: string;
+  sitesHref: InternalHref;
+  sitesLabel: string;
   pathname: string;
 }) {
   return (
@@ -127,6 +132,25 @@ function HeaderDesktopNav({
         );
       })}
       <Link
+        href={sitesHref}
+        className={cn(
+          'relative rounded-lg px-2.5 py-2 transition-colors duration-200 ease-smooth',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green',
+          pathMatches(pathname, '/sites')
+            ? 'text-foreground'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        {sitesLabel}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute inset-x-2.5 -bottom-px h-0.5 rounded-full bg-green transition-opacity duration-200',
+            pathMatches(pathname, '/sites') ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      </Link>
+      <Link
         href={blogHref}
         className={cn(
           'relative rounded-lg px-2.5 py-2 transition-colors duration-200 ease-smooth',
@@ -153,28 +177,29 @@ function HeaderNavLinks({
   links,
   onNavigate,
 }: {
-  links: { label: string; href: InternalHref }[];
+  links: { label: string; href: InternalHref; icon: Icon }[];
   onNavigate?: () => void;
 }) {
   if (links.length === 0) return null;
 
   return (
     <nav className="flex flex-col border-t border-border pt-2" aria-label="Pages">
-      {links.map((link) => (
-        <Link
-          key={`mobile-nav-${internalHrefKey(link.href)}`}
-          href={link.href}
-          className="group flex items-center gap-3 py-4 text-foreground transition-colors hover:text-green active:scale-[0.98]"
-          onClick={onNavigate}
-        >
-          <NewspaperIcon
-            className="h-6 w-6 shrink-0 text-green"
-            weight="regular"
-            aria-hidden="true"
-          />
-          <span className="text-3xl font-semibold tracking-tight leading-[1.1]">{link.label}</span>
-        </Link>
-      ))}
+      {links.map((link) => {
+        const LinkIcon = link.icon;
+        return (
+          <Link
+            key={`mobile-nav-${internalHrefKey(link.href)}`}
+            href={link.href}
+            className="group flex items-center gap-3 py-4 text-foreground transition-colors hover:text-green active:scale-[0.98]"
+            onClick={onNavigate}
+          >
+            <LinkIcon className="h-6 w-6 shrink-0 text-green" weight="regular" aria-hidden="true" />
+            <span className="text-3xl font-semibold tracking-tight leading-[1.1]">
+              {link.label}
+            </span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -184,13 +209,17 @@ function HeaderRoot() {
   const reduceMotion = useReducedMotion();
   const t = useTranslations();
   const tNav = useTranslations('nav');
+  const tSites = useTranslations('sites.nav');
   const tFooter = useTranslations('footer');
   const routes = useTranslatedRoutes();
   const pathname = usePathname();
 
   const closeMobileMenu = () => setMobileOpen(false);
 
-  const navLinks = [{ label: t('common.blog'), href: routes.blog() }];
+  const navLinks = [
+    { label: tSites('label'), href: routes.sites(), icon: GlobeHemisphereWestIcon },
+    { label: t('common.blog'), href: routes.blog(), icon: NewspaperIcon },
+  ];
 
   const categoryLinks: CategoryLink[] = [
     {
@@ -244,6 +273,8 @@ function HeaderRoot() {
               links={categoryLinks}
               blogHref={routes.blog()}
               blogLabel={t('common.blog')}
+              sitesHref={routes.sites()}
+              sitesLabel={tSites('shortLabel')}
               pathname={pathname}
             />
             <span aria-hidden="true" className="h-5 w-px bg-border" />

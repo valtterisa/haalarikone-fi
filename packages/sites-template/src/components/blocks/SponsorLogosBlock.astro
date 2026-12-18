@@ -1,0 +1,26 @@
+---
+import { site, t } from '../../lib/site';
+import type { SiteBlock } from '@haalarikone/sites-shared';
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { block: Extract<SiteBlock, { type: 'sponsorLogos' }>; locale: SiteLocale };
+const { block, locale } = Astro.props;
+---
+
+<section>
+  <h2 class="font-display text-2xl font-bold">{t(block.title, locale)}</h2>
+  <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+    {
+      site.sponsors.map((sponsor) => (
+        <li>
+          <a
+            href={sponsor.href ?? '#'}
+            class="flex h-20 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-center text-sm font-semibold dark:border-slate-800 dark:bg-slate-900"
+          >
+            {sponsor.logoUrl ? <img src={sponsor.logoUrl} alt={sponsor.name} class="max-h-12 object-contain" /> : sponsor.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

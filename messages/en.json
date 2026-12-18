@@ -473,6 +473,123 @@
     "9": "Quieter here than in a lecture hall when asking for volunteers for a project group. 🤔 Click search and fill this emptiness!",
     "10": "Server ry GOD TIER! Serveriii!!!! <33333 My already broken mental health went while coding this :) But yeah try using that search above!"
   },
+  "sites": {
+    "meta": {
+      "title": "Haalarikone Sites | Ready-made websites for student organizations",
+      "description": "Fast, polished, SEO-friendly websites for Finnish student organizations. Your colors and logo, three languages, custom domain, and AI-assisted updates."
+    },
+    "nav": {
+      "label": "Haalarikone Sites",
+      "shortLabel": "Sites",
+      "description": "Ready-made websites for guilds and subject organizations"
+    },
+    "hero": {
+      "eyebrow": "New",
+      "title": "Haalarikone Sites",
+      "subtitle": "Ready-made websites for your guild, subject organization, or student association — mobile-first, like Haalarikone itself.",
+      "primaryCta": "Express interest",
+      "secondaryCta": "See pricing"
+    },
+    "features": {
+      "title": "What you get",
+      "intro": "A static, fast, SEO-friendly site in your organization's colors and logo. Haalarikone already knows your palette — the site is built around it.",
+      "performance": {
+        "title": "Fast and mobile-first",
+        "description": "Polished pages, strong SEO, and static Astro under the hood. Feels natural on phones."
+      },
+      "branding": {
+        "title": "Your colors and logo",
+        "description": "The site matches your organization's look. Color data is already in Haalarikone — no duplicate setup."
+      },
+      "blocks": {
+        "title": "Blocks from the dashboard",
+        "description": "Events, board, sponsors, membership, news, and overall or org info — all managed in one place."
+      },
+      "languages": {
+        "title": "Finnish, Swedish, and English",
+        "description": "Content in three languages, the way bilingual student orgs need it."
+      },
+      "domain": {
+        "title": "Custom domain included",
+        "description": "Publish on your own address, not a temporary subdomain."
+      },
+      "handover": {
+        "title": "Easy yearly board handover",
+        "description": "When the board changes, access and content move to the next team in a structured way."
+      },
+      "ai": {
+        "title": "Edit by chatting",
+        "description": "After subscribing, connect the Haalarikone Sites MCP to Claude or ChatGPT with OAuth. Paste an Instagram caption or screenshot — it becomes an event."
+      }
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "step1": {
+        "title": "Sign up in the dashboard",
+        "description": "Create an account for your organization and start building."
+      },
+      "step2": {
+        "title": "Set up the site",
+        "description": "Pick blocks and content in the web dashboard."
+      },
+      "step3": {
+        "title": "Pay and publish",
+        "description": "Yearly billing with invoice — works well for your treasurer."
+      },
+      "step4": {
+        "title": "MCP editing",
+        "description": "After payment, MCP editing unlocks: update the site through chat."
+      }
+    },
+    "pricing": {
+      "title": "Pricing",
+      "intro": "Straightforward pricing. Online checkout is not live yet — express interest and we will onboard you.",
+      "subscription": {
+        "name": "Haalarikone Sites",
+        "price": "99 € / year",
+        "description": "Website, custom domain, three languages, and the dashboard. Billed yearly — invoice OK for your treasurer.",
+        "cta": "Express interest"
+      },
+      "setup": {
+        "name": "Done-for-you setup",
+        "price": "500 €",
+        "priceNote": "one-time",
+        "description": "We build the site and migrate your old content.",
+        "cta": "Request a quote"
+      },
+      "custom": {
+        "name": "Custom development",
+        "price": "70 € / hour",
+        "description": "Special requests or integrations — billed hourly.",
+        "cta": "Ask for details"
+      },
+      "premium": {
+        "name": "Premium exclusive theme",
+        "askPrice": "Ask for price",
+        "description": "A one-of-a-kind, top-tier design for orgs that want the very best.",
+        "cta": "Get in touch"
+      },
+      "popular": "Popular"
+    },
+    "mcpFootnote": "ChatGPT custom connectors with write access require a Business, Enterprise, or Edu plan. Claude works on the free plan.",
+    "finalCta": {
+      "title": "Interested for your organization?",
+      "description": "Express interest — we will let you know when dashboard signup and payment are available.",
+      "button": "Send email"
+    },
+    "orgPromo": {
+      "title": "Does your organization need a website?",
+      "description": "Haalarikone Sites: ready-made pages in your colors, three languages, and AI-assisted updates.",
+      "link": "Explore Haalarikone Sites"
+    },
+    "mailto": {
+      "subject": "Haalarikone Sites — interest",
+      "body": "Hi,\n\nWe are interested in Haalarikone Sites for our organization.\n\nOrganization:\nContact:\n",
+      "bodyWithOrg": "Hi,\n\nWe are interested in Haalarikone Sites.\n\nOrganization: {org}\nContact:\n",
+      "setupSubject": "Haalarikone Sites — done-for-you setup",
+      "premiumSubject": "Haalarikone Sites — premium theme"
+    }
+  },
   "meta": {
     "siteName": "Overall Machine",
     "defaultTitle": "Overall Machine | All student overall colors in Finland",

@@ -25,6 +25,7 @@ export const routing = defineRouting({
     '/blog/[slug]': { fi: '/blog/[slug]', en: '/blog/[slug]', sv: '/blogg/[slug]' },
     '/tietosuoja': { fi: '/tietosuoja', en: '/privacy', sv: '/integritet' },
     '/kayttoehdot': { fi: '/kayttoehdot', en: '/terms', sv: '/villkor' },
+    '/sites': { fi: '/sites', en: '/sites', sv: '/sites' },
   },
 });
 

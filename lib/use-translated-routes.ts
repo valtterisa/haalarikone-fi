@@ -13,6 +13,7 @@ export type InternalHref =
   | '/blog'
   | '/tietosuoja'
   | '/kayttoehdot'
+  | '/sites'
   | { pathname: '/ala/[slug]'; params: { slug: string } }
   | { pathname: '/vari/[slug]'; params: { slug: string } }
   | { pathname: '/oppilaitos/[slug]'; params: { slug: string } }
@@ -50,6 +51,7 @@ export function useTranslatedRoutes() {
     areas: (slug?: string) => routeHref('areas', slug),
     blog: (slug?: string) => routeHref('blog', slug),
     overall: (slug: string) => routeHref('overall', slug),
+    sites: () => '/sites' as const,
   };
 }
 

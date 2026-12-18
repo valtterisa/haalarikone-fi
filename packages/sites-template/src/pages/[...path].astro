@@ -1,0 +1,99 @@
+---
+import StaticPage from '../components/StaticPage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath, site, t } from '../lib/site';
+import type { SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { path: string };
+    props:
+      | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
+      | { kind: 'event'; locale: SiteLocale; slug: string }
+      | { kind: 'news'; locale: SiteLocale; slug: string };
+  }> = [];
+
+  const locales: SiteLocale[] = ['fi', 'en', 'sv'];
+
+  for (const page of site.pages) {
+    if (page.key === 'home') continue;
+    const base = page.path.replace(/^\//, '');
+    for (const locale of locales) {
+      const pathParam = locale === 'fi' ? base : `${locale}/${base}`;
+      paths.push({
+        params: { path: pathParam },
+        props: { kind: 'page', locale, pageKey: page.key },
+      });
+    }
+  }
+
+  for (const locale of locales) {
+    for (const event of site.events) {
+      const pathParam = locale === 'fi' ? `events/${event.slug}` : `${locale}/events/${event.slug}`;
+      paths.push({
+        params: { path: pathParam },
+        props: { kind: 'event', locale, slug: event.slug },
+      });
+    }
+    for (const item of site.news) {
+      const pathParam = locale === 'fi' ? `news/${item.slug}` : `${locale}/news/${item.slug}`;
+      paths.push({
+        params: { path: pathParam },
+        props: { kind: 'news', locale, slug: item.slug },
+      });
+    }
+  }
+
+  paths.push({ params: { path: 'en' }, props: { kind: 'page', locale: 'en', pageKey: 'home' } });
+  paths.push({ params: { path: 'sv' }, props: { kind: 'page', locale: 'sv', pageKey: 'home' } });
+
+  return paths;
+}
+
+const props = Astro.props as
+  | { kind: 'page'; locale: SiteLocale; pageKey: SitePageKey }
+  | { kind: 'event'; locale: SiteLocale; slug: string }
+  | { kind: 'news'; locale: SiteLocale; slug: string };
+
+const locale = props.locale;
+---
+
+{
+  props.kind === 'page' ? (
+    <StaticPage locale={locale} pageKey={props.pageKey} />
+  ) : props.kind === 'event' ? (
+    (() => {
+      const event = site.events.find((entry) => entry.slug === props.slug);
+      if (!event) throw new Error('Event not found');
+      return (
+        <BaseLayout locale={locale} title={t(event.title, locale)}>
+          <article class="prose-site">
+            <p class="text-sm text-slate-500">{new Date(event.startsAt).toLocaleString(locale)}</p>
+            <h1 class="font-display text-3xl font-bold">{t(event.title, locale)}</h1>
+            <p class="mt-4">{t(event.body, locale)}</p>
+            <a class="mt-8 inline-flex text-sm font-semibold text-brand" href={localePath(locale, '/events')}>
+              ← {locale === 'fi' ? 'Tapahtumat' : locale === 'sv' ? 'Evenemang' : 'Events'}
+            </a>
+          </article>
+        </BaseLayout>
+      );
+    })()
+  ) : (
+    (() => {
+      const item = site.news.find((entry) => entry.slug === props.slug);
+      if (!item) throw new Error('News not found');
+      return (
+        <BaseLayout locale={locale} title={t(item.title, locale)}>
+          <article class="prose-site">
+            <p class="text-sm text-slate-500">{item.publishedAt}</p>
+            <h1 class="font-display text-3xl font-bold">{t(item.title, locale)}</h1>
+            <p class="mt-4">{t(item.body, locale)}</p>
+            <a class="mt-8 inline-flex text-sm font-semibold text-brand" href={localePath(locale, '/news')}>
+              ← {locale === 'fi' ? 'Uutiset' : locale === 'sv' ? 'Nyheter' : 'News'}
+            </a>
+          </article>
+        </BaseLayout>
+      );
+    })()
+  )
+}

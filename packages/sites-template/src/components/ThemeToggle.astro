@@ -1,0 +1,28 @@
+---
+import type { SiteLocale } from '@haalarikone/sites-shared';
+
+type Props = { locale: SiteLocale };
+const { locale } = Astro.props;
+const label =
+  locale === 'fi' ? 'Vaihda teema' : locale === 'sv' ? 'Byt tema' : 'Toggle theme';
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold dark:border-slate-700"
+  aria-label={label}
+>
+  ◐
+</button>
+
+<script is:inline>
+  const key = 'hk-sites-theme';
+  const root = document.documentElement;
+  const stored = localStorage.getItem(key);
+  if (stored === 'dark') root.classList.add('dark');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = root.classList.toggle('dark') ? 'dark' : 'light';
+    localStorage.setItem(key, next);
+  });
+</script>
