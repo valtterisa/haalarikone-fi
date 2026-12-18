@@ -38,6 +38,9 @@ export const getSnapshot = internalQuery({
   handler: async (ctx, { siteId, version }) => {
     const id = ctx.db.normalizeId('sites', siteId);
     if (!id) return null;
+    // Only published sites expose snapshots (unpublished drafts/history stay private).
+    const site = await ctx.db.get(id);
+    if (!site?.publishedVersion || version > site.publishedVersion) return null;
     const row = await ctx.db
       .query('siteVersions')
       .withIndex('by_site_version', (q) => q.eq('siteId', id).eq('version', version))

@@ -5,3 +5,4 @@ export * from './theme-presets';
 export * from './demo-media';
 export * from './routes';
 export * from './seo';
+export * from './page-ops';

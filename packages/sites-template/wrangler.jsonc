@@ -11,7 +11,9 @@
     "SITES_API_URL": "https://REPLACE-ME.convex.site",
     // Seconds a host → published version lookup is cached at each edge location.
     "SITES_POINTER_TTL": "5",
-    "SITE_ASSET_ORIGIN": "https://haalarikone.fi"
+    "SITE_ASSET_ORIGIN": "https://haalarikone.fi",
+    // Hosts matched by the wildcard route that belong to the main app, not an org site.
+    "SITES_PASSTHROUGH_HOSTS": "www.haalarikone.fi"
   },
   // <org>.haalarikone.fi. Custom domains reach this Worker through Cloudflare for SaaS
   // (fallback origin = SITES_CNAME_TARGET), so they need no route here.

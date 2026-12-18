@@ -37,6 +37,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Built assets are served by the platform before the renderer; anything else is a page.
   if (url.pathname.startsWith('/_astro/')) return next();
 
+  // Hosts that share the wildcard route but aren't org sites (the main app, www, …)
+  // go straight through to their origin. Only meaningful on Cloudflare zone routes.
+  const passthrough = (env.SITES_PASSTHROUGH_HOSTS ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  if (runtime && passthrough.includes(host)) return fetch(context.request);
+
   const pointer = await resolveHostPointer(host, env, waitUntil);
   if (!pointer) {
     return new Response('Site not found', {

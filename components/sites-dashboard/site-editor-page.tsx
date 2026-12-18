@@ -106,6 +106,7 @@ export function SiteEditorPage({ siteId }: { siteId: string }) {
           setMessage('Paketti aktivoitu.');
         }}
         settingsHref={`/sites-dashboard/sites/${siteId}/settings`}
+        siteOrigin={siteDoc.origin}
       />
     </div>
   );

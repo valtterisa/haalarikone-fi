@@ -24,6 +24,8 @@ export type RemoteEnv = {
   /** Seconds a host → version pointer may be served from cache (default 5). */
   SITES_POINTER_TTL?: string;
   SITE_ASSET_ORIGIN?: string;
+  /** Comma-separated hosts on the wildcard route that are not org sites (passed to origin). */
+  SITES_PASSTHROUGH_HOSTS?: string;
 };
 
 const MAX_MEMORY_SNAPSHOTS = 200;

@@ -5,12 +5,20 @@ import '@puckeditor/core/puck.css';
 import '@haalarikone/sites-blocks/styles.css';
 import './editor/puck-editor-theme.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { SiteContent, SiteLocale, SitePageKey } from '@haalarikone/sites-shared';
+import {
+  siteLocales,
+  type SiteContent,
+  type SiteLocale,
+  type SitePageKey,
+} from '@haalarikone/sites-shared';
 import { createSitesPuckConfig } from '@/lib/sites-visual/puck-config';
 import { applyPuckData, pageToPuckData } from '@/lib/sites-visual/puck-adapters';
 import { catalogEntryFor } from '@/lib/sites-visual/block-catalog';
 import { BlockThumb } from '@/components/sites-dashboard/editor/block-thumb';
-import { SitesEditorLayout } from '@/components/sites-dashboard/editor/sites-editor-layout';
+import {
+  SitesEditorLayout,
+  type RailTab,
+} from '@/components/sites-dashboard/editor/sites-editor-layout';
 
 type VisualSiteEditorProps = {
   initialContent: SiteContent;
@@ -20,6 +28,7 @@ type VisualSiteEditorProps = {
   onPublish: () => Promise<void>;
   onActivatePlan: () => Promise<void>;
   settingsHref?: string;
+  siteOrigin?: string;
 };
 
 export function VisualSiteEditor({
@@ -30,15 +39,26 @@ export function VisualSiteEditor({
   onPublish,
   onActivatePlan,
   settingsHref,
+  siteOrigin,
 }: VisualSiteEditorProps) {
   const [content, setContent] = useState(() => structuredClone(initialContent));
   const [pageKey, setPageKey] = useState<SitePageKey>('home');
   const [locale, setLocale] = useState<SiteLocale>('fi');
   const [pending, setPending] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [rail, setRail] = useState<RailTab>('blocks');
   const [mode, setMode] = useState<'visual' | 'data'>('visual');
   const [toast, setToast] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Fall back to Finnish if the language being edited gets switched off.
+  useEffect(() => {
+    if (!siteLocales(content).includes(locale)) setLocale('fi');
+  }, [content, locale]);
+  // …and to the home page if the open page gets deleted.
+  useEffect(() => {
+    if (!content.pages.some((p) => p.key === pageKey)) setPageKey('home');
+  }, [content, pageKey]);
 
   const puckData = useMemo(
     () => pageToPuckData(content, pageKey, locale),
@@ -207,7 +227,7 @@ export function VisualSiteEditor({
           onPublish={() =>
             run(async () => {
               await onPublish();
-              setToast('Julkaisu käynnistetty');
+              setToast('Julkaistu');
             })
           }
           onActivatePlan={() =>
@@ -222,6 +242,9 @@ export function VisualSiteEditor({
           }}
           previewHref={previewHref}
           settingsHref={settingsHref}
+          siteOrigin={siteOrigin}
+          rail={rail}
+          onRailChange={setRail}
         />
       </Puck>
     </div>
