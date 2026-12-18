@@ -2421,7 +2421,7 @@
         "base": ["valkoinen"]
       },
       "alue": "Oulu",
-      "ala": "sosiaali- ja terveysala",
+      "ala": "terveysala",
       "oppilaitos": "Oulun AMK",
       "ainejarjesto": "Osasto",
       "ainejarjestoSlug": "osasto"
@@ -9092,6 +9092,23 @@
     },
     "metadata": {
       "hex": "background: #f27aaa; color: white;"
+    }
+  },
+  {
+    "id": "544",
+    "content": {
+      "vari": {
+        "label": "vaaleanpunainen",
+        "base": ["punainen"]
+      },
+      "alue": "Oulu",
+      "ala": "sosionomi",
+      "oppilaitos": "Oulun AMK",
+      "ainejarjesto": "SOTU ry",
+      "ainejarjestoSlug": "sotu-ry"
+    },
+    "metadata": {
+      "hex": "background: lightcoral;"
     }
   }
 ]
