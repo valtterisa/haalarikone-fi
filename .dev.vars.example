@@ -1,0 +1,6 @@
+# Local Wrangler / opennext preview only (copy to .dev.vars — gitignored)
+
+NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787
+DATABUDDY_WEBSITE_ID=local-e2e-website
+# Point at scripts/ai-traffic-capture-server.mts (default port 18765)
+DATABUDDY_AI_TRAFFIC_URL=http://127.0.0.1:18765

@@ -1,25 +1,51 @@
-import { trackAgents } from '@databuddy/sdk/agents';
-import createMiddleware from 'next-intl/middleware';
 import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server';
+import createMiddleware from 'next-intl/middleware';
+import { applyCloudflareHtmlVary, recordAgentTraffic } from '@/lib/ai-agent-traffic';
+import { agentsideHandler } from '@/lib/agentside-config';
 import { routing } from './i18n/routing';
 import { resolveOverallLegacyRedirectPath } from './lib/overall-legacy-redirect';
 
 const intlMiddleware = createMiddleware(routing);
 
-export default function middleware(request: NextRequest, event: NextFetchEvent) {
-  event.waitUntil(trackAgents(request));
+/** Static discovery files (public/); skip i18n + Agentside negotiation. */
+const STATIC_DISCOVERY = /^\/(?:llms(?:-full)?\.txt)$/;
 
-  if (/\.(?:mdx?|txt)$/i.test(request.nextUrl.pathname)) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
+  if (STATIC_DISCOVERY.test(request.nextUrl.pathname)) {
+    event.waitUntil(recordAgentTraffic(request, new Response(null, { status: 200 })));
     return NextResponse.next();
   }
 
-  const target = resolveOverallLegacyRedirectPath(request.nextUrl.pathname);
-  if (target) {
+  const legacyTarget = resolveOverallLegacyRedirectPath(request.nextUrl.pathname);
+  if (legacyTarget) {
     const url = request.nextUrl.clone();
-    url.pathname = target;
-    return NextResponse.redirect(url, 308);
+    url.pathname = legacyTarget;
+    const redirect = NextResponse.redirect(url, 308);
+    event.waitUntil(recordAgentTraffic(request, redirect));
+    return redirect;
   }
-  return intlMiddleware(request);
+
+  const response = await agentsideHandler.handle(request, async () => {
+    return intlMiddleware(request);
+  });
+
+  const markdown =
+    (response.headers.get('content-type') ?? '').includes('markdown') && response.ok;
+
+  const outHeaders = new Headers(response.headers);
+  if (response.ok) {
+    applyCloudflareHtmlVary(outHeaders, markdown);
+  }
+
+  const out = new NextResponse(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: outHeaders,
+  });
+
+  event.waitUntil(recordAgentTraffic(request, out));
+
+  return out;
 }
 
 export const config = {
