@@ -4104,7 +4104,7 @@
       "name": "Osasto",
       "slug": "osasto",
       "schools": ["Oulun AMK"],
-      "fields": ["sosiaali- ja terveysala"],
+      "fields": ["terveysala"],
       "areas": ["Oulu"],
       "website": null,
       "description": null,
@@ -4895,6 +4895,20 @@
       "website": null,
       "description": null,
       "source": null
+    },
+    {
+      "name": "SOTU ry",
+      "slug": "sotu-ry",
+      "schools": ["Oulun AMK"],
+      "fields": ["sosionomi"],
+      "areas": ["Oulu"],
+      "website": "https://sotury.wordpress.com",
+      "description": {
+        "fi": "SOTU ry on Oulun ammattikorkeakoulussa sosiaalialan tutkinto-ohjelmaa opiskelevien (sosionomien) opiskelijajärjestö. Se on perustettu syksyllä 2023.",
+        "en": "SOTU ry is the student association for social services (sosionomi) students at Oulu University of Applied Sciences. It was founded in autumn 2023.",
+        "sv": "SOTU ry är studentföreningen för socionomstuderande vid Uleåborgs yrkeshögskola. Den grundades hösten 2023."
+      },
+      "source": "https://oamk.fi/opiskelu/opiskelijakunta-osako-ja-opiskelijajarjestot/"
     },
     {
       "name": "Sosiaalitieteiden klubi",
