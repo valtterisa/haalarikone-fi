@@ -1,4 +1,5 @@
 import { getOgLabels } from '@/lib/og/labels';
+import { withPocketAccentDescription } from '@/lib/pocket-accent';
 import type { Locale } from '@/lib/slug-translations';
 import { capitalizeFirstLetter } from '@/lib/utils';
 import type { University } from '@/types/university';
@@ -30,13 +31,16 @@ export function buildOrganizationSeoMeta(overall: University, locale: Locale): O
   const documentTitle = `${openGraphTitle} | Haalarikone`;
   const overallWord = labels.overallSingular;
 
-  const fallbackDescription = orgName
+  const baseFallback = orgName
     ? [`${orgName}: ${colorRaw} ${overallWord}, ${university}`, field ? `– ${field}` : null]
         .filter(Boolean)
         .join(' ')
     : [`${colorRaw} ${overallWord}, ${university}`, field ? `– ${field}` : null]
         .filter(Boolean)
         .join(' ');
+
+  const fallbackDescription =
+    withPocketAccentDescription(baseFallback, overall.hex, locale) ?? baseFallback;
 
   return {
     documentTitle,
