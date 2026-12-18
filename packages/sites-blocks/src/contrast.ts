@@ -41,3 +41,22 @@ export const SITE_DARK_PALETTE = {
   cardMuted: '#94a3b8',
   pageBg: '#020617',
 } as const;
+
+const INK = '#16130f';
+
+/**
+ * Colour tokens for the "haalari" look: the overall colour is used as a surface,
+ * so every surface gets a matching readable text colour.
+ */
+export function siteColorTokens(primaryHex: string, accentHex?: string) {
+  const { overlay } = overlayColors(primaryHex, accentHex);
+  const onOverall =
+    contrastRatio(primaryHex, '#ffffff') >= contrastRatio(primaryHex, INK) ? '#ffffff' : INK;
+  return {
+    overall: primaryHex,
+    onOverall,
+    /** Dark-enough brand for white text and for text on the paper background. */
+    deep: overlay,
+    ink: INK,
+  };
+}

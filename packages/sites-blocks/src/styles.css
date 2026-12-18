@@ -1,19 +1,48 @@
+@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/syne';
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/nunito';
 
+/*
+ * Haalarikone Sites — "haalari" look.
+ * The overall colour is a surface (header, hero, footer), not an accent.
+ * Motifs: stitched seams, embroidered patches, tickets, reflective tape,
+ * sticker cards with hard ink shadows, on a warm canvas background.
+ */
+
 .hk-sites-brand-vars {
   --brand: var(--hk-brand, #65a30d);
   --overall: var(--hk-overall, #65a30d);
-  --hk-font-display: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  --on-overall: #ffffff;
+  --brand-solid: var(--brand);
+  --ink: #16130f;
+  --paper: color-mix(in srgb, var(--overall) 5%, #f6f2ea);
+  --card: #fffdf8;
+  --muted-ink: #4a443c;
+  --rule: color-mix(in srgb, var(--ink) 28%, transparent);
+  --hk-font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --hk-font-body: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
-  --hk-radius: 1.25rem;
-  --hk-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  --hk-radius: 0.9rem;
+  --hk-shadow: 5px 5px 0 0 var(--ink);
   font-family: var(--hk-font-body);
+  background: var(--paper);
+  color: var(--ink);
   container-type: inline-size;
   container-name: hk-site;
 }
+
+.dark .hk-sites-brand-vars,
+.hk-sites-brand-vars.dark {
+  --paper: color-mix(in srgb, var(--overall) 7%, #12100d);
+  --card: #1d1a16;
+  --muted-ink: #cfc7bb;
+  --ink: #f3ede3;
+  --rule: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--ink);
+}
+
+/* ——— Navigation (static HTML: <details> mobile menu) ——— */
 
 .hk-site-nav-desktop,
 .hk-site-locale-desktop {
@@ -29,48 +58,65 @@
 }
 
 .hk-site-locale-mobile a:not([aria-current]) {
-  color: rgb(71 85 105);
-}
-
-.dark .hk-site-locale-mobile a:not([aria-current]) {
-  color: rgb(203 213 225);
-}
-
-.hk-faq > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* Broken or blocked images reveal the brand-coloured backdrop instead of a browser icon. */
-.hk-img-failed {
-  visibility: hidden;
+  color: var(--muted-ink);
 }
 
 @container hk-site (min-width: 768px) {
-  .hk-site-nav-desktop {
+  .hk-site-nav-desktop,
+  .hk-site-locale-desktop {
     display: flex;
   }
 
   .hk-site-nav-mobile {
     display: none;
   }
-
-  .hk-site-locale-desktop {
-    display: flex;
-  }
 }
+
+/* ——— Hero layout ——— */
 
 .hk-hero-badge-col {
   display: none;
 }
 
-@container hk-site (min-width: 1024px) {
+.hk-hero-mobile-patch {
+  display: block;
+}
+
+/* Headline scales so its longest word always fits the column. */
+.hk-hero-title {
+  font-size: clamp(1.7rem, min(11cqi, calc((100cqi - 2rem) * 1.55 / var(--hk-longest, 10))), 6rem);
+  overflow-wrap: break-word;
+}
+
+/* Faint woven texture on the overall-coloured hero */
+.hk-hero {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--on-overall) 12%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 14px 14px;
+}
+
+@container hk-site (min-width: 900px) {
   .hk-hero-split {
-    grid-template-columns: 1.1fr 0.9fr;
-    align-items: end;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
   }
 
   .hk-hero-badge-col {
     display: flex;
+  }
+
+  .hk-hero-mobile-patch {
+    display: none;
+  }
+
+  .hk-hero-title {
+    font-size: clamp(
+      2.2rem,
+      min(7.4cqi, calc(66cqi / var(--hk-longest, 10)), calc(62rem / var(--hk-longest, 10))),
+      6rem
+    );
   }
 
   .hk-hero-editorial {
@@ -81,14 +127,17 @@
 
 .hk-sites-brand-vars .hk-font-display {
   font-family: var(--hk-font-display) !important;
+  font-variation-settings: 'opsz' 96;
 }
 
+/* ——— Colour utilities ——— */
+
 .hk-sites-brand-vars .bg-brand {
-  background-color: var(--brand-solid, var(--brand));
+  background-color: var(--brand-solid);
 }
 
 .hk-sites-brand-vars .text-brand {
-  color: var(--brand-solid, var(--brand));
+  color: var(--brand-solid);
 }
 
 .dark .hk-sites-brand-vars .text-brand,
@@ -96,13 +145,314 @@
   color: color-mix(in srgb, var(--brand) 55%, #ffffff);
 }
 
-.hk-sites-brand-vars .hover\:bg-brand:hover {
-  background-color: var(--brand-solid, var(--brand));
+.hk-sites-brand-vars .border-brand {
+  border-color: var(--ink);
 }
 
-.hk-sites-brand-vars .border-brand {
-  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+.hk-sites-brand-vars .hover\:bg-brand:hover {
+  background-color: var(--brand-solid);
 }
+
+.hk-overall {
+  background-color: var(--overall);
+  color: var(--on-overall);
+}
+
+.hk-on-overall-muted {
+  color: color-mix(in srgb, var(--on-overall) 78%, transparent);
+}
+
+.hk-ink {
+  color: var(--ink);
+}
+
+.hk-muted {
+  color: var(--muted-ink);
+}
+
+/* ——— Stitching ——— */
+
+/* A dashed "seam" a few px inside the edge of a surface. */
+:where(.hk-stitched) {
+  position: relative;
+}
+
+.hk-stitched::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:where(.hk-seam-bottom) {
+  position: relative;
+}
+
+.hk-seam-bottom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  border-bottom: 2px dashed color-mix(in srgb, currentColor 40%, transparent);
+  pointer-events: none;
+}
+
+:where(.hk-seam-top) {
+  position: relative;
+}
+
+.hk-seam-top::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  border-top: 2px dashed color-mix(in srgb, currentColor 40%, transparent);
+  pointer-events: none;
+}
+
+/* Section heading rule that runs from the title to the "see all" link. */
+.hk-seam-rule {
+  flex: 1;
+  min-width: 2rem;
+  height: 0;
+  margin-bottom: 0.7rem;
+  border-bottom: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* ——— Sticker cards (hard ink shadow) ——— */
+
+.hk-sticker,
+.hk-sites-card {
+  border-radius: var(--hk-radius);
+  border: 2px solid var(--ink);
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: var(--hk-shadow);
+}
+
+.hk-sites-card-muted {
+  color: var(--muted-ink);
+}
+
+.hk-card-hover {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.hk-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 0 var(--ink);
+}
+
+.hk-card-hover:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--ink);
+}
+
+/* Pill button with ink outline */
+.hk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 3px 3px 0 0 var(--ink);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.hk-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--ink);
+}
+
+.hk-btn-light {
+  background: #fffdf8;
+  color: #16130f;
+  border-color: #16130f;
+  box-shadow: 3px 3px 0 0 #16130f;
+}
+
+/* ——— Tickets ——— */
+
+.hk-ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.hk-ticket-stub {
+  position: relative;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* Punched half-circles on the perforation */
+.hk-ticket-stub::before,
+.hk-ticket-stub::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.hk-ticket-stub::before {
+  top: -12px;
+  clip-path: inset(50% 0 0 0);
+}
+
+.hk-ticket-stub::after {
+  bottom: -12px;
+  clip-path: inset(0 0 50% 0);
+}
+
+/* ——— Reflective tape (heijastinnauha) ——— */
+
+.hk-tape {
+  height: 18px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%),
+    repeating-linear-gradient(-45deg, #c9ccd1 0 10px, #eef0f3 10px 20px);
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+/* ——— Patches (haalarimerkit) ——— */
+
+:where(.hk-patch) {
+  position: relative;
+}
+
+.hk-patch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  box-shadow: var(--hk-shadow);
+}
+
+.hk-patch::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  pointer-events: none;
+}
+
+/* ——— Labels, photos, stamps ——— */
+
+.hk-name-tape {
+  background: #16130f;
+  color: #fffdf8;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 0 color-mix(in srgb, #16130f 35%, transparent);
+  outline: 1px dashed rgb(255 253 248 / 0.35);
+  outline-offset: -4px;
+}
+
+:where(.hk-photo-frame) {
+  position: relative;
+}
+
+.hk-photo-frame {
+  border: 2px solid var(--ink);
+  background: var(--card);
+  padding: 8px;
+  border-radius: 6px;
+  box-shadow: var(--hk-shadow);
+}
+
+.hk-photo-frame > div {
+  border-radius: 3px;
+}
+
+.hk-tape-piece {
+  position: absolute;
+  width: 92px;
+  height: 26px;
+  background: rgb(255 250 225 / 0.72);
+  border-left: 1px dashed rgb(0 0 0 / 0.15);
+  border-right: 1px dashed rgb(0 0 0 / 0.15);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+.hk-stamp {
+  background: #fffdf8;
+  color: #16130f;
+  border: 3px solid #16130f;
+  box-shadow: 6px 6px 0 0 #16130f;
+  outline: 2px dashed #16130f;
+  outline-offset: -10px;
+}
+
+.hk-band-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.13) 1.2px, transparent 1.6px);
+  background-size: 16px 16px;
+}
+
+.hk-marker {
+  background-image: linear-gradient(
+    transparent 58%,
+    color-mix(in srgb, var(--brand-solid) 32%, transparent) 58%,
+    color-mix(in srgb, var(--brand-solid) 32%, transparent) 92%,
+    transparent 92%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.hk-news-num {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+  transition: color 0.2s ease;
+}
+
+a:hover > .hk-news-num {
+  color: var(--ink);
+}
+
+.hk-barcode {
+  width: 44px;
+  height: 22px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 8px
+  );
+  opacity: 0.7;
+}
+
+.hk-past {
+  filter: saturate(0.35);
+  opacity: 0.85;
+}
+
+.hk-spin-slow {
+  animation: hk-spin 60s linear infinite;
+}
+
+@keyframes hk-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ——— Layout ——— */
 
 .hk-section-contained {
   max-width: 72rem;
@@ -117,20 +467,16 @@
 }
 
 .hk-section-band {
-  background: color-mix(in srgb, var(--brand) 10%, #ffffff);
-}
-
-.dark .hk-section-band {
-  background: color-mix(in srgb, var(--brand) 28%, #0f172a);
+  background: color-mix(in srgb, var(--overall) 14%, var(--card));
 }
 
 .hk-animate-in {
-  animation: hk-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hk-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes hk-rise {
   from {
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     transform: translateY(0);
@@ -138,83 +484,45 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hk-animate-in {
+  .hk-animate-in,
+  .hk-spin-slow {
     animation: none;
   }
-}
 
-.hk-card-hover {
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.hk-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--hk-shadow);
-}
-
-.hk-sites-card {
-  border-radius: var(--hk-radius);
-  border: 1px solid rgb(226 232 240);
-  background-color: rgb(255 255 255);
-  color: rgb(15 23 42);
-}
-
-.dark .hk-sites-card {
-  border-color: rgb(51 65 85);
-  background-color: rgb(15 23 42);
-  color: rgb(248 250 252);
-}
-
-.dark .hk-sites-card h3,
-.dark .hk-sites-card .font-semibold {
-  color: rgb(248 250 252);
-}
-
-.hk-sites-card-muted {
-  color: rgb(51 65 85);
-}
-
-.dark .hk-sites-card-muted {
-  color: rgb(203 213 225);
+  .hk-card-hover,
+  .hk-btn {
+    transition: none;
+  }
 }
 
 .hk-prose {
   max-width: none;
   font-size: 1.05rem;
   line-height: 1.7;
-  color: rgb(51 65 85);
-}
-
-.dark .hk-prose {
-  color: rgb(226 232 240);
+  color: var(--muted-ink);
 }
 
 .hk-prose h2 {
   font-family: var(--hk-font-display);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: rgb(15 23 42);
+  line-height: 1.05;
+  color: var(--ink);
 }
 
-.dark .hk-prose h2 {
-  color: rgb(248 250 252);
+.hk-faq > summary::-webkit-details-marker {
+  display: none;
 }
 
-.hk-sponsor-marquee {
-  display: flex;
-  gap: 2rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 0.5rem;
+/* Broken or blocked images reveal the brand-coloured backdrop instead of a browser icon. */
+.hk-img-failed {
+  visibility: hidden;
 }
 
-.hk-sponsor-marquee > * {
-  scroll-snap-align: start;
-  flex: 0 0 auto;
+.hk-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--on-overall) 55%, transparent);
 }
 
 .hk-editor-shell .Puck {

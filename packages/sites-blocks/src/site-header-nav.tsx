@@ -55,7 +55,9 @@ export function SiteHeaderNav({
     <a
       key={loc}
       href={localePath(loc, currentPath, previewPath)}
-      className={`rounded-md px-2 py-1 ${loc === locale ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'}`}
+      className={`rounded-full px-2 py-1 ${
+        loc === locale ? 'bg-[var(--ink)] text-[var(--paper)]' : 'opacity-75 hover:opacity-100'
+      }`}
       hrefLang={loc}
       lang={loc}
       aria-current={loc === locale ? 'true' : undefined}
@@ -74,17 +76,17 @@ export function SiteHeaderNav({
           <img
             src={logoSrc}
             alt=""
-            className="h-11 w-11 rounded-xl bg-white object-contain p-1 shadow-sm"
+            className="h-11 w-11 rounded-full border-2 border-[var(--ink)] bg-white object-contain p-1"
             style={
               site.theme.logoBackground ? { background: site.theme.logoBackground } : undefined
             }
           />
         ) : (
-          <span className="hk-font-display flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-base font-bold text-white shadow-md">
+          <span className="hk-patch hk-font-display h-11 w-11 bg-[var(--overall)] text-base font-extrabold text-[var(--on-overall)] shadow-none [border-width:2px]">
             {orgName.slice(0, 1)}
           </span>
         )}
-        <span className="hk-font-display truncate text-lg font-bold tracking-tight text-white">
+        <span className="hk-font-display truncate text-xl font-extrabold tracking-tight">
           {orgName}
         </span>
       </a>
@@ -99,10 +101,10 @@ export function SiteHeaderNav({
               key={item.key}
               href={item.href}
               aria-current={item.active ? 'page' : undefined}
-              className={`rounded-lg px-2 py-1.5 transition lg:px-3 lg:py-2 ${
+              className={`rounded-full px-2 py-1.5 font-semibold transition lg:px-3 ${
                 item.active
-                  ? 'bg-white/15 text-white'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  ? 'bg-[var(--ink)] text-[var(--paper)]'
+                  : 'hover:bg-[color-mix(in_srgb,var(--on-overall)_14%,transparent)]'
               }`}
             >
               {item.label}
@@ -117,7 +119,7 @@ export function SiteHeaderNav({
         </div>
 
         <details className="hk-site-nav-mobile group">
-          <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-white/20 px-3 text-sm font-semibold text-white">
+          <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border-2 border-current px-4 text-sm font-bold">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M4 7h16M4 12h16M4 17h16"
@@ -128,24 +130,22 @@ export function SiteHeaderNav({
             </svg>
             {ui(locale, 'menu')}
           </summary>
-          <div className="absolute left-0 right-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-4 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute left-0 right-0 top-full z-50 border-b-2 border-[var(--ink)] bg-[var(--card)] px-4 py-4 text-[var(--ink)] shadow-[0_6px_0_0_var(--ink)]">
             <nav className="flex flex-col gap-1" aria-label={ui(locale, 'mainNav')}>
               {navItems.map((item) => (
                 <a
                   key={item.key}
                   href={item.href}
                   aria-current={item.active ? 'page' : undefined}
-                  className={`rounded-lg px-3 py-2.5 text-base font-medium ${
-                    item.active
-                      ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-700 dark:text-slate-100'
+                  className={`hk-font-display rounded-xl px-3 py-2.5 text-xl font-bold ${
+                    item.active ? 'bg-[var(--overall)] text-[var(--on-overall)]' : ''
                   }`}
                 >
                   {item.label}
                 </a>
               ))}
             </nav>
-            <div className="hk-site-locale-mobile mt-4 flex items-center gap-1 border-t border-slate-200 pt-4 text-sm font-semibold dark:border-slate-700">
+            <div className="hk-site-locale-mobile mt-4 flex items-center gap-1 border-t-2 border-dashed border-[color-mix(in_srgb,var(--ink)_30%,transparent)] pt-4 text-sm font-semibold">
               {localeLinks}
             </div>
           </div>

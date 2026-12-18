@@ -6,7 +6,8 @@ import {
   isPastEvent,
 } from '@haalarikone/sites-shared';
 import { assetUrl, localePath, t, useSiteBlocks } from './context';
-import { overlayColors } from './contrast';
+import { siteColorTokens } from './contrast';
+import { OrgPatch } from './org-patch';
 import { ui } from './ui-strings';
 import { OrgArtFallback } from './visual-fallbacks';
 
@@ -74,163 +75,208 @@ function CoverImage({
   );
 }
 
+/** Small alternating tilts make sticker/patch rows feel hand-placed. */
+const TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', 'rotate-0', '-rotate-3'];
+const tilt = (i: number) => TILTS[i % TILTS.length];
+
+function useTokens() {
+  const { site } = useSiteBlocks();
+  return siteColorTokens(site.theme.primaryHex, site.theme.accentHex);
+}
+
+/** Black cloth label with white print, like a nimilappu sewn on an overall. */
+function NameTape({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      className={`hk-name-tape hk-font-display inline-flex items-center gap-2 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.18em] ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
 function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const overall = site.theme.primaryHex;
-  const { overlay, accent: brand } = overlayColors(overall, site.theme.accentHex);
+  const tokens = useTokens();
   const heroImg = assetUrl(block.imageUrl ?? site.theme.heroImageUrl, assetOrigin);
   const logoSrc = assetUrl(site.theme.logoUrl, assetOrigin);
   const ctaHref = block.ctaHref ? localePath(locale, block.ctaHref, previewPath) : undefined;
-  const preset = site.theme.preset ?? 'bold';
   const orgName = t(site.theme.orgName, locale);
+  const nextEvent = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
+  const title = t(block.title, locale);
+  // Long Finnish compounds must never break mid-word: size the headline by its longest word.
+  const longestWord = Math.max(8, ...title.split(/\s+/).map((w) => w.length));
+
+  const patch = (size: number, className: string) => (
+    <OrgPatch
+      id={`${block.id}-${size}`}
+      ringText={orgName}
+      centerText={initials(orgName)}
+      logoSrc={logoSrc}
+      logoBackground={site.theme.logoBackground ?? (logoSrc ? '#ffffff' : null)}
+      fill={tokens.overall}
+      ink="#16130f"
+      thread={tokens.onOverall}
+      size={size}
+      className={className}
+    />
+  );
 
   return (
     <section
       data-block-type="hero"
       data-block-id={block.id}
       data-testid="hero-block"
-      className="hk-animate-in relative isolate flex min-h-[26rem] items-center sm:min-h-[min(74vh,46rem)] overflow-hidden"
+      className="hk-overall hk-hero relative isolate overflow-hidden"
     >
-      <div className="absolute inset-0">
-        <OrgArtFallback
-          seed={`${site.subdomain}-hero`}
-          primaryHex={overall}
-          accentHex={brand}
-          className="absolute inset-0 h-full w-full"
-        />
-        {heroImg ? (
-          <img
-            src={heroImg}
-            alt=""
-            fetchPriority="high"
-            className="hk-img relative h-full w-full object-cover"
-          />
-        ) : null}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(105deg, color-mix(in srgb, ${overlay} 88%, #020617) 0%, color-mix(in srgb, ${overlay} 70%, #020617) 45%, rgb(2 6 23 / 0.35) 100%)`,
-          }}
-        />
-      </div>
-
-      <div
-        className={`hk-hero-split relative mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:py-24 ${
-          preset === 'editorial' ? 'hk-hero-editorial' : ''
-        }`}
-      >
-        <div className="max-w-2xl text-white">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-black/25 py-1 pl-1.5 pr-3 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-sm">
+      <div className="hk-hero-split relative mx-auto grid w-full max-w-6xl gap-10 px-4 pb-32 pt-10 sm:pt-16 lg:pb-20">
+        <div className="hk-animate-in relative z-10 min-w-0">
+          <NameTape>
             <span
-              className="h-4 w-4 rounded-full ring-2 ring-white/70"
-              style={{ background: overall }}
+              className="h-2.5 w-2.5 rounded-full border border-white/70"
+              style={{ background: tokens.overall }}
               aria-hidden
             />
             {orgName}
-          </p>
+          </NameTape>
           <h1
             lang={locale}
-            className="hk-font-display max-w-3xl hyphens-manual break-words text-[clamp(2rem,3vw+1rem,4rem)] font-extrabold leading-[1.04] tracking-tight"
+            className="hk-hero-title hk-font-display mt-6 hyphens-manual font-extrabold leading-[0.92] tracking-[-0.035em]"
+            style={{ '--hk-longest': longestWord } as React.CSSProperties}
           >
-            {t(block.title, locale)}
+            {title}
           </h1>
           {block.subtitle ? (
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">
+            <p className="hk-on-overall-muted mt-6 max-w-xl text-lg font-medium leading-relaxed sm:text-xl">
               {t(block.subtitle, locale)}
             </p>
           ) : null}
-          {block.ctaLabel && ctaHref ? (
-            <a
-              href={ctaHref}
-              className="hk-card-hover mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-xl"
-            >
-              {t(block.ctaLabel, locale)}
-              <span aria-hidden>→</span>
-            </a>
-          ) : null}
-        </div>
-        {logoSrc ? (
-          <div className="hk-hero-badge-col min-w-0 items-center justify-end">
-            <img
-              src={logoSrc}
-              alt={orgName}
-              className="hk-img h-44 w-44 rounded-[2rem] bg-white/95 object-contain p-5 shadow-2xl ring-1 ring-white/40"
-              style={
-                site.theme.logoBackground ? { background: site.theme.logoBackground } : undefined
-              }
-            />
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            {block.ctaLabel && ctaHref ? (
+              <a href={ctaHref} className="hk-btn hk-btn-light text-base">
+                {t(block.ctaLabel, locale)}
+                <span aria-hidden>→</span>
+              </a>
+            ) : null}
+            {nextEvent ? (
+              <a
+                href={localePath(locale, `/events/${nextEvent.slug}`, previewPath)}
+                className="group inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
+              >
+                <span className="hk-on-overall-muted whitespace-nowrap text-xs uppercase tracking-[0.16em]">
+                  {ui(locale, 'nextEvent')}
+                </span>
+                <span className="underline decoration-2 underline-offset-4 group-hover:decoration-4">
+                  {t(nextEvent.title, locale)} · {eventDateParts(nextEvent.startsAt, locale).day}.{' '}
+                  {eventDateParts(nextEvent.startsAt, locale).month}
+                </span>
+              </a>
+            ) : null}
           </div>
-        ) : null}
+        </div>
+
+        <div className="hk-hero-badge-col relative min-w-0 items-center justify-center">
+          {heroImg ? (
+            <div className="relative w-full max-w-md">
+              <div className="hk-photo-frame rotate-2">
+                <CoverImage
+                  src={heroImg}
+                  seed={`${site.subdomain}-hero`}
+                  className="aspect-[4/5] w-full"
+                  imgClassName="absolute inset-0"
+                />
+                <span className="hk-tape-piece -left-6 top-6 -rotate-[32deg]" aria-hidden />
+                <span className="hk-tape-piece -right-6 bottom-10 -rotate-[28deg]" aria-hidden />
+              </div>
+              {patch(150, 'absolute -bottom-10 -left-12 -rotate-12 drop-shadow-none')}
+            </div>
+          ) : (
+            patch(320, 'hk-spin-slow -rotate-6')
+          )}
+        </div>
       </div>
+      {/* Mobile: show the patch small, overlapping the tape */}
+      <div className="hk-hero-mobile-patch pointer-events-none absolute -bottom-2 right-3 z-10">
+        {patch(104, 'rotate-12')}
+      </div>
+      <div className="hk-tape relative" aria-hidden />
     </section>
   );
 }
 
-function DateBadge({ iso, size = 'md' }: { iso: string; size?: 'sm' | 'md' }) {
-  const { site, locale } = useSiteBlocks();
-  const { overlay } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
+function DateBadge({
+  iso,
+  size = 'md',
+  className = '',
+}: {
+  iso: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}) {
+  const { locale } = useSiteBlocks();
   const { day, month } = eventDateParts(iso, locale);
+  const dims = { sm: 'h-14 w-14', md: 'h-[4.5rem] w-[4.5rem]', lg: 'h-24 w-24' }[size];
+  const dayText = { sm: 'text-xl', md: 'text-3xl', lg: 'text-4xl' }[size];
   return (
     <div
-      className={`hk-font-display flex shrink-0 flex-col items-center justify-center rounded-2xl text-center font-extrabold leading-none text-white shadow-lg ${
-        size === 'sm' ? 'h-14 w-14' : 'h-16 w-16'
-      }`}
-      style={{ background: overlay }}
+      className={`hk-overall hk-font-display flex shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-[var(--ink)] text-center font-extrabold leading-none shadow-[3px_3px_0_0_var(--ink)] ${dims} ${className}`}
       aria-hidden
     >
-      <span className={size === 'sm' ? 'text-xl' : 'text-2xl'}>{day}</span>
-      <span className="mt-1 text-[10px] uppercase tracking-wider opacity-90">{month}</span>
+      <span className={dayText}>{day}</span>
+      <span className="mt-1 text-[10px] uppercase tracking-[0.14em]">{month}</span>
     </div>
   );
 }
 
 function FeaturedEventBlock({ block }: { block: Extract<SiteBlock, { type: 'featuredEvent' }> }) {
   const { site, locale, previewPath, assetOrigin } = useSiteBlocks();
-  const upcoming = orderedEvents(site).filter((e) => !isPastEvent(e.startsAt));
-  const next = upcoming[0];
+  const next = orderedEvents(site).find((e) => !isPastEvent(e.startsAt));
   if (!next) return null;
   const when = formatEventDateTime(next.startsAt, locale);
+  const { day, month } = eventDateParts(next.startsAt, locale);
   const href = localePath(locale, `/events/${next.slug}`, previewPath);
+  const label =
+    block.title && t(block.title, locale) ? t(block.title, locale) : ui(locale, 'nextEvent');
 
   return (
     <section
       data-block-type="featuredEvent"
       data-block-id={block.id}
       data-testid="featured-event"
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in pb-6 pt-14"
     >
       <a
         href={href}
-        className="hk-sites-card hk-card-hover group grid overflow-hidden lg:grid-cols-[1.05fr_0.95fr]"
+        className="hk-sticker hk-card-hover group grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto]"
       >
         <CoverImage
           src={assetUrl(next.coverImageUrl, assetOrigin)}
           seed={next.id}
-          className="min-h-[14rem] lg:min-h-[22rem]"
+          className="col-span-2 min-h-[13rem] rounded-t-[calc(var(--hk-radius)-2px)] border-b-2 border-[var(--ink)] md:col-span-1 md:min-h-[20rem] md:rounded-l-[calc(var(--hk-radius)-2px)] md:rounded-tr-none md:border-b-0 md:border-r-2"
           imgClassName="absolute inset-0 transition duration-700 group-hover:scale-[1.03]"
         />
-        <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
-            {block.title && t(block.title, locale)
-              ? t(block.title, locale)
-              : ui(locale, 'nextEvent')}
+        <div className="flex min-w-0 flex-col justify-center gap-4 p-6 sm:p-9">
+          <NameTape className="w-fit">{label}</NameTape>
+          <h2 className="hk-font-display text-3xl font-extrabold leading-[1] tracking-tight sm:text-[2.6rem]">
+            {t(next.title, locale)}
+          </h2>
+          <p className="hk-muted text-sm font-bold">
+            {when}
+            {next.location ? ` · ${t(next.location, locale)}` : ''}
           </p>
-          <div className="flex items-start gap-4">
-            <DateBadge iso={next.startsAt} />
-            <div className="min-w-0">
-              <h2 className="hk-font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {t(next.title, locale)}
-              </h2>
-              <p className="hk-sites-card-muted mt-2 text-sm font-semibold">{when}</p>
-              {next.location ? (
-                <p className="hk-sites-card-muted mt-0.5 text-sm">{t(next.location, locale)}</p>
-              ) : null}
-            </div>
-          </div>
-          <p className="hk-sites-card-muted leading-relaxed">{t(next.summary, locale)}</p>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white">
+          <p className="hk-muted leading-relaxed">{t(next.summary, locale)}</p>
+          <span className="hk-btn bg-brand w-fit text-white">
             {ui(locale, 'readMore')} <span aria-hidden>→</span>
           </span>
+        </div>
+        <div className="hk-ticket-stub flex w-20 flex-col items-center justify-center gap-1 sm:w-28">
+          <span className="hk-font-display text-4xl font-extrabold leading-none sm:text-5xl">
+            {day}
+          </span>
+          <span className="hk-font-display text-xs font-extrabold uppercase tracking-[0.18em]">
+            {month}
+          </span>
+          <span className="hk-barcode mt-4" aria-hidden />
         </div>
       </a>
     </section>
@@ -246,48 +292,51 @@ function EventListBlock({ block }: { block: Extract<SiteBlock, { type: 'eventLis
       data-block-type="eventList"
       data-block-id={block.id}
       data-testid="event-list"
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
       <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/events', previewPath)}
       />
       {events.length === 0 ? (
-        <p className="hk-sites-card hk-sites-card-muted mt-6 p-6 text-sm">
-          {ui(locale, 'noEvents')}
-        </p>
+        <p className="hk-sticker hk-muted mt-8 p-6 text-sm">{ui(locale, 'noEvents')}</p>
       ) : (
-        <ul className={`mt-6 grid gap-5 ${gridColsFor(events.length)}`}>
-          {events.map((event) => {
+        <ul className={`mt-8 grid gap-7 ${gridColsFor(events.length)}`}>
+          {events.map((event, index) => {
             const past = isPastEvent(event.startsAt);
             return (
               <li key={event.id}>
                 <a
                   href={localePath(locale, `/events/${event.slug}`, previewPath)}
-                  className={`hk-sites-card hk-card-hover group flex h-full flex-col overflow-hidden ${past ? 'opacity-75' : ''}`}
+                  className={`hk-sticker hk-card-hover group flex h-full flex-col ${past ? 'hk-past' : ''}`}
                 >
                   <CoverImage
                     src={assetUrl(event.coverImageUrl, assetOrigin)}
                     seed={event.id}
-                    className="aspect-[16/9]"
+                    className="aspect-[16/9] rounded-t-[calc(var(--hk-radius)-2px)] border-b-2 border-[var(--ink)]"
                     imgClassName="transition duration-500 group-hover:scale-105"
                   />
-                  <div className="flex flex-1 gap-4 p-5">
-                    <DateBadge iso={event.startsAt} size="sm" />
-                    <div className="min-w-0">
-                      <h3 className="hk-font-display text-lg font-bold leading-snug">
-                        {t(event.title, locale)}
-                      </h3>
-                      <p className="hk-sites-card-muted mt-1 text-xs font-semibold">
-                        {past
-                          ? ui(locale, 'pastEvent')
-                          : formatEventDateTime(event.startsAt, locale)}
-                        {event.location ? ` · ${t(event.location, locale)}` : ''}
-                      </p>
-                      <p className="hk-sites-card-muted mt-2 line-clamp-2 text-sm">
-                        {t(event.summary, locale)}
-                      </p>
-                    </div>
+                  <div className="relative flex flex-1 flex-col px-5 pb-5 pt-10">
+                    <DateBadge
+                      iso={event.startsAt}
+                      size="md"
+                      className={`absolute -top-9 left-5 ${tilt(index)}`}
+                    />
+                    {past ? (
+                      <NameTape className="absolute right-4 top-3 text-[10px]">
+                        {ui(locale, 'pastEvent')}
+                      </NameTape>
+                    ) : null}
+                    <h3 className="hk-font-display text-xl font-extrabold leading-tight">
+                      {t(event.title, locale)}
+                    </h3>
+                    <p className="hk-muted mt-1.5 text-xs font-bold uppercase tracking-wide">
+                      {formatEventDateTime(event.startsAt, locale)}
+                      {event.location ? ` · ${t(event.location, locale)}` : ''}
+                    </p>
+                    <p className="hk-muted mt-3 line-clamp-2 text-sm leading-relaxed">
+                      {t(event.summary, locale)}
+                    </p>
                   </div>
                 </a>
               </li>
@@ -309,79 +358,87 @@ function NewsListBlock({ block }: { block: Extract<SiteBlock, { type: 'newsList'
     <section
       data-block-type="newsList"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
       <SectionHeader
         title={t(block.title, locale)}
         href={localePath(locale, '/news', previewPath)}
       />
       {news.length === 0 ? (
-        <p className="hk-sites-card hk-sites-card-muted mt-6 p-6 text-sm">{ui(locale, 'noNews')}</p>
+        <p className="hk-sticker hk-muted mt-8 p-6 text-sm">{ui(locale, 'noNews')}</p>
       ) : (
-        <ul className={`mt-6 grid gap-5 ${news.length === 1 ? '' : 'lg:grid-cols-2'}`}>
-          {news.map((item) => (
-            <li key={item.id}>
+        <ol className="mt-6 border-t-2 border-[var(--ink)]">
+          {news.map((item, index) => (
+            <li key={item.id} className="border-b-2 border-dashed border-[var(--rule)]">
               <a
                 href={localePath(locale, `/news/${item.slug}`, previewPath)}
-                className="hk-sites-card hk-card-hover group flex h-full flex-col overflow-hidden sm:flex-row"
+                className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8"
               >
-                <CoverImage
-                  src={assetUrl(item.coverImageUrl, assetOrigin)}
-                  seed={item.id}
-                  className={`aspect-[16/9] w-full shrink-0 sm:aspect-auto sm:min-h-[10rem] ${
-                    news.length === 1 ? 'sm:w-80' : 'sm:w-44'
-                  }`}
-                  imgClassName="absolute inset-0"
-                />
-                <div className="flex flex-1 flex-col justify-center p-5">
-                  <p className="hk-sites-card-muted text-xs font-semibold uppercase tracking-wide">
+                <span
+                  className="hk-news-num hk-font-display w-12 text-4xl font-extrabold leading-none sm:w-20 sm:text-6xl"
+                  aria-hidden
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="min-w-0">
+                  <p className="hk-muted text-xs font-bold uppercase tracking-[0.14em]">
                     {formatNewsDate(item.publishedAt, locale)}
                   </p>
-                  <h3 className="hk-font-display mt-2 text-xl font-bold">
+                  <h3 className="hk-font-display mt-1.5 text-2xl font-extrabold leading-tight tracking-tight underline decoration-transparent decoration-2 underline-offset-4 transition group-hover:decoration-current sm:text-3xl">
                     {t(item.title, locale)}
                   </h3>
-                  <p className="hk-sites-card-muted mt-2 line-clamp-3 text-sm">
+                  <p className="hk-muted mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed">
                     {t(item.summary, locale)}
                   </p>
+                </div>
+                <div
+                  className={`hk-photo-frame hidden w-36 transition group-hover:rotate-0 sm:block ${tilt(index + 1)}`}
+                >
+                  <CoverImage
+                    src={assetUrl(item.coverImageUrl, assetOrigin)}
+                    seed={item.id}
+                    className="aspect-[4/3] w-full"
+                    imgClassName="absolute inset-0"
+                  />
                 </div>
               </a>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   );
 }
 
 function MembershipBandBlock({ block }: { block: Extract<SiteBlock, { type: 'membershipBand' }> }) {
-  const { site, locale, previewPath } = useSiteBlocks();
-  const { bandFrom, bandTo, accent } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
+  const { locale, previewPath } = useSiteBlocks();
   return (
     <section
       data-block-type="membershipBand"
       data-block-id={block.id}
       data-testid="membership-band"
-      className="hk-animate-in relative mt-8 overflow-hidden py-14"
-      style={{ background: `linear-gradient(125deg, ${bandFrom}, ${bandTo})` }}
+      className="bg-brand hk-animate-in relative mt-10 overflow-hidden text-white"
     >
-      <div className="hk-section-contained relative z-10 flex flex-col items-start gap-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-2xl">
-          <h2 className="hk-font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {t(block.title, locale)}
-          </h2>
-          <p className="mt-3 text-lg text-white/90">{t(block.body, locale)}</p>
+      <div className="hk-tape" aria-hidden />
+      <div className="hk-band-dots relative py-16 sm:py-20">
+        <div className="hk-section-contained relative z-10 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-2xl">
+            <h2 className="hk-font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-6xl">
+              {t(block.title, locale)}
+            </h2>
+            <p className="mt-5 max-w-xl text-lg font-medium text-white/90">
+              {t(block.body, locale)}
+            </p>
+          </div>
+          <a
+            href={localePath(locale, block.buttonHref, previewPath)}
+            className="hk-stamp hk-font-display group relative flex h-40 w-40 shrink-0 -rotate-6 items-center justify-center rounded-full text-center text-lg font-extrabold leading-tight transition hover:rotate-0 sm:h-48 sm:w-48 sm:text-xl"
+          >
+            <span className="max-w-[7.5rem]">{t(block.buttonLabel, locale)} →</span>
+          </a>
         </div>
-        <a
-          href={localePath(locale, block.buttonHref, previewPath)}
-          className="hk-card-hover inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-slate-900 shadow-xl"
-        >
-          {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
-        </a>
       </div>
-      <div
-        className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full opacity-25 blur-3xl"
-        style={{ background: accent }}
-      />
+      <div className="hk-tape" aria-hidden />
     </section>
   );
 }
@@ -392,11 +449,15 @@ function RichTextBlock({ block }: { block: Extract<SiteBlock, { type: 'richText'
     <section
       data-block-type="richText"
       data-block-id={block.id}
-      className="hk-section-contained hk-prose hk-animate-in py-10"
+      className="hk-section-contained hk-prose hk-animate-in py-12"
     >
       <div className="max-w-3xl">
-        {block.title ? <h2>{t(block.title, locale)}</h2> : null}
-        <div className="mt-4 whitespace-pre-wrap">{t(block.body, locale)}</div>
+        {block.title ? (
+          <h2>
+            <span className="hk-marker">{t(block.title, locale)}</span>
+          </h2>
+        ) : null}
+        <div className="mt-5 whitespace-pre-wrap">{t(block.body, locale)}</div>
       </div>
     </section>
   );
@@ -404,25 +465,21 @@ function RichTextBlock({ block }: { block: Extract<SiteBlock, { type: 'richText'
 
 function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGrid' }> }) {
   const { site, locale, assetOrigin } = useSiteBlocks();
-  const { overlay } = overlayColors(site.theme.primaryHex, site.theme.accentHex);
   return (
     <section
       data-block-type="boardGrid"
       data-block-id={block.id}
       data-testid="board-grid"
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
-        {t(block.title, locale)}
-      </h2>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {site.board.map((member) => {
+      <SectionTitle title={t(block.title, locale)} />
+      <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+        {site.board.map((member, index) => {
           const photo = assetUrl(member.imageUrl, assetOrigin);
           return (
-            <li key={member.id} className="hk-sites-card flex items-center gap-4 p-5">
+            <li key={member.id} className="flex flex-col items-center text-center">
               <div
-                className="hk-font-display relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white"
-                style={{ background: overlay }}
+                className={`hk-patch hk-overall hk-font-display h-28 w-28 overflow-hidden text-3xl font-extrabold sm:h-32 sm:w-32 ${tilt(index)}`}
                 aria-hidden
               >
                 {initials(member.name)}
@@ -430,22 +487,22 @@ function BoardGridBlock({ block }: { block: Extract<SiteBlock, { type: 'boardGri
                   <img
                     src={photo}
                     alt=""
-                    className="hk-img absolute inset-0 h-full w-full object-cover"
+                    className="hk-img absolute inset-0 h-full w-full rounded-full object-cover"
                   />
                 ) : null}
               </div>
-              <div className="min-w-0">
-                <p className="hk-font-display truncate text-lg font-bold">{member.name}</p>
-                <p className="text-sm font-semibold text-brand">{t(member.role, locale)}</p>
-                {member.email ? (
-                  <a
-                    className="hk-sites-card-muted mt-1 block truncate text-sm hover:text-brand hover:underline"
-                    href={`mailto:${member.email}`}
-                  >
-                    {member.email}
-                  </a>
-                ) : null}
-              </div>
+              <p className="hk-font-display mt-5 text-lg font-extrabold leading-tight">
+                {member.name}
+              </p>
+              <NameTape className="mt-2 text-[10px]">{t(member.role, locale)}</NameTape>
+              {member.email ? (
+                <a
+                  className="hk-muted mt-2 max-w-full truncate text-sm font-medium underline-offset-4 hover:underline"
+                  href={`mailto:${member.email}`}
+                >
+                  {member.email}
+                </a>
+              ) : null}
             </li>
           );
         })}
@@ -461,25 +518,30 @@ function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'spons
     <section
       data-block-type="sponsorLogos"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <p className="hk-sites-card-muted text-center text-xs font-bold uppercase tracking-[0.2em]">
-        {t(block.title, locale)}
-      </p>
-      <ul className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        {site.sponsors.map((sponsor) => {
+      <div className="flex items-center gap-4">
+        <span className="hk-seam-rule mb-0" aria-hidden />
+        <p className="hk-font-display text-sm font-extrabold uppercase tracking-[0.22em]">
+          {t(block.title, locale)}
+        </p>
+        <span className="hk-seam-rule mb-0" aria-hidden />
+      </div>
+      <ul className="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
+        {site.sponsors.map((sponsor, index) => {
           const logo = assetUrl(sponsor.logoUrl, assetOrigin);
           const inner = logo ? (
             <img
               src={logo}
               alt={sponsor.name}
-              className="hk-img max-h-10 max-w-[8rem] object-contain"
+              className="hk-img max-h-12 max-w-[5.5rem] object-contain"
             />
           ) : (
-            <span className="hk-font-display text-base font-bold">{sponsor.name}</span>
+            <span className="hk-font-display max-w-[6.5rem] text-sm font-extrabold uppercase leading-tight tracking-wide">
+              {sponsor.name}
+            </span>
           );
-          const cls =
-            'hk-sites-card flex h-16 min-w-[9rem] items-center justify-center px-6 text-center sm:h-20';
+          const cls = `hk-patch h-32 w-32 bg-[var(--card)] p-4 text-center sm:h-36 sm:w-36 ${tilt(index + 2)}`;
           return (
             <li key={sponsor.id}>
               {sponsor.href ? (
@@ -487,7 +549,7 @@ function SponsorLogosBlock({ block }: { block: Extract<SiteBlock, { type: 'spons
                   href={sponsor.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${cls} hk-card-hover`}
+                  className={`${cls} transition hover:rotate-0 hover:scale-105`}
                 >
                   {inner}
                 </a>
@@ -508,18 +570,18 @@ function CtaBlock({ block }: { block: Extract<SiteBlock, { type: 'cta' }> }) {
     <section
       data-block-type="cta"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <div className="hk-section-band flex flex-col gap-6 rounded-[var(--hk-radius)] border border-brand p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-        <div className="max-w-2xl">
-          <h2 className="hk-font-display text-2xl font-bold sm:text-3xl">
+      <div className="hk-sticker hk-overall hk-stitched flex flex-col gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
+        <div className="relative max-w-2xl">
+          <h2 className="hk-font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             {t(block.title, locale)}
           </h2>
-          <p className="hk-sites-card-muted mt-3">{t(block.body, locale)}</p>
+          <p className="hk-on-overall-muted mt-3 text-lg">{t(block.body, locale)}</p>
         </div>
         <a
           href={localePath(locale, block.buttonHref, previewPath)}
-          className="hk-card-hover inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white"
+          className="hk-btn hk-btn-light relative shrink-0"
         >
           {t(block.buttonLabel, locale)} <span aria-hidden>→</span>
         </a>
@@ -535,23 +597,18 @@ function ContactBlock({ block }: { block: Extract<SiteBlock, { type: 'contact' }
     <section
       data-block-type="contact"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
-        {t(block.title, locale)}
-      </h2>
-      <div className={`mt-6 grid gap-6 ${mapUrl ? 'lg:grid-cols-2' : ''}`}>
-        <div className="hk-sites-card space-y-4 p-6 sm:p-8">
+      <SectionTitle title={t(block.title, locale)} />
+      <div className={`mt-8 grid gap-7 ${mapUrl ? 'lg:grid-cols-2' : ''}`}>
+        <div className="hk-sticker space-y-5 p-6 sm:p-9">
           {site.contact.address ? (
-            <p className="hk-sites-card-muted whitespace-pre-line text-lg">
+            <p className="hk-font-display whitespace-pre-line text-2xl font-bold leading-snug">
               {t(site.contact.address, locale)}
             </p>
           ) : null}
           {site.contact.email ? (
-            <a
-              className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
-              href={`mailto:${site.contact.email}`}
-            >
+            <a className="hk-btn bg-brand text-white" href={`mailto:${site.contact.email}`}>
               {site.contact.email}
             </a>
           ) : null}
@@ -560,7 +617,7 @@ function ContactBlock({ block }: { block: Extract<SiteBlock, { type: 'contact' }
           <iframe
             title={ui(locale, 'map')}
             src={mapUrl}
-            className="hk-sites-card h-64 w-full border-0 lg:h-full lg:min-h-[16rem]"
+            className="hk-sticker h-64 w-full lg:h-full lg:min-h-[16rem]"
             loading="lazy"
           />
         ) : null}
@@ -575,21 +632,22 @@ function FaqBlock({ block }: { block: Extract<SiteBlock, { type: 'faq' }> }) {
     <section
       data-block-type="faq"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
-        {t(block.title, locale)}
-      </h2>
-      <div className="mt-6 max-w-3xl space-y-3">
+      <SectionTitle title={t(block.title, locale)} />
+      <div className="mt-8 max-w-3xl space-y-4">
         {site.faq.map((item) => (
-          <details key={item.id} className="hk-sites-card hk-faq group p-0">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold">
+          <details key={item.id} className="hk-sticker hk-faq group">
+            <summary className="hk-font-display flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-lg font-bold">
               {t(item.question, locale)}
-              <span className="text-brand transition-transform group-open:rotate-45" aria-hidden>
+              <span
+                className="hk-overall flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[var(--ink)] text-xl leading-none transition-transform group-open:rotate-45"
+                aria-hidden
+              >
                 +
               </span>
             </summary>
-            <p className="hk-sites-card-muted px-5 pb-5 text-sm leading-relaxed">
+            <p className="hk-muted border-t-2 border-dashed border-[var(--rule)] px-5 py-4 leading-relaxed">
               {t(item.answer, locale)}
             </p>
           </details>
@@ -606,19 +664,19 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
     <section
       data-block-type="imageGallery"
       data-block-id={block.id}
-      className="hk-section-contained hk-animate-in py-8"
+      className="hk-section-contained hk-animate-in py-12"
     >
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">
-        {t(block.title, locale)}
-      </h2>
-      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <SectionTitle title={t(block.title, locale)} />
+      <ul className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-7">
         {block.imageUrls.map((url, index) => (
-          <li key={`${index}-${url}`} className="overflow-hidden rounded-[var(--hk-radius)]">
+          <li
+            key={`${index}-${url}`}
+            className={`hk-photo-frame transition hover:z-10 hover:rotate-0 hover:scale-[1.03] ${tilt(index)}`}
+          >
             <CoverImage
               src={assetUrl(url, assetOrigin)}
               seed={`${block.id}-${index}`}
               className="aspect-[4/3]"
-              imgClassName="transition duration-500 hover:scale-105"
             />
           </li>
         ))}
@@ -627,15 +685,21 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
   );
 }
 
+function SectionTitle({ title }: { title: string }) {
+  return (
+    <h2 className="hk-font-display text-4xl font-extrabold leading-none tracking-[-0.03em] sm:text-5xl">
+      {title}
+    </h2>
+  );
+}
+
 function SectionHeader({ title, href }: { title: string; href: string }) {
   const { locale } = useSiteBlocks();
   return (
-    <div className="flex items-end justify-between gap-4">
-      <h2 className="hk-font-display text-3xl font-extrabold tracking-tight">{title}</h2>
-      <a
-        className="shrink-0 rounded-full border border-brand px-4 py-1.5 text-sm font-bold transition hover:bg-brand hover:text-white"
-        href={href}
-      >
+    <div className="flex items-end gap-4">
+      <SectionTitle title={title} />
+      <span className="hk-seam-rule hidden sm:block" aria-hidden />
+      <a className="hk-btn ml-auto shrink-0 bg-[var(--card)] px-4 py-2 text-sm sm:ml-0" href={href}>
         {ui(locale, 'all')} <span aria-hidden>→</span>
       </a>
     </div>
@@ -668,56 +732,64 @@ export function EventDetail({ slug }: { slug: string }) {
   const past = isPastEvent(event.startsAt);
   return (
     <article className="hk-animate-in" data-testid="event-detail">
-      <CoverImage
-        src={assetUrl(event.coverImageUrl, assetOrigin)}
-        seed={event.id}
-        className="h-56 w-full sm:h-80"
-      />
-      <div className="hk-section-contained -mt-16 pb-16">
-        <div className="hk-sites-card relative mx-auto max-w-3xl p-6 shadow-xl sm:p-10">
+      <div className="hk-overall border-b-2 border-[var(--ink)]">
+        <div className="hk-section-contained pb-24 pt-8 sm:pt-12">
           <a
-            className="text-sm font-semibold text-brand hover:underline"
+            className="text-sm font-bold underline-offset-4 hover:underline"
             href={localePath(locale, '/events', previewPath)}
           >
             ← {ui(locale, 'backToEvents')}
           </a>
-          <div className="mt-5 flex items-start gap-4">
-            <DateBadge iso={event.startsAt} />
-            <h1 className="hk-font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <div className="mt-6 flex items-start gap-5">
+            <DateBadge iso={event.startsAt} size="lg" className="hk-btn-light -rotate-3" />
+            <h1 className="hk-font-display max-w-3xl text-4xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-6xl">
               {t(event.title, locale)}
             </h1>
           </div>
-          <dl className="mt-6 grid gap-4 rounded-2xl bg-slate-100 p-5 text-sm dark:bg-slate-800 sm:grid-cols-2">
-            <div>
-              <dt className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
-                {ui(locale, 'when')}
-              </dt>
-              <dd className="mt-1 font-semibold">
-                {formatEventDateTime(event.startsAt, locale)}
-                {past ? ` · ${ui(locale, 'pastEvent')}` : ''}
-              </dd>
-            </div>
-            {event.location ? (
+        </div>
+      </div>
+      <div className="hk-section-contained -mt-16 pb-16">
+        <div className="hk-sticker relative mx-auto max-w-3xl overflow-hidden">
+          <CoverImage
+            src={assetUrl(event.coverImageUrl, assetOrigin)}
+            seed={event.id}
+            className="h-56 w-full border-b-2 border-[var(--ink)] sm:h-80"
+          />
+          <div className="p-6 sm:p-10">
+            <dl className="grid gap-4 border-b-2 border-dashed border-[var(--rule)] pb-6 text-sm sm:grid-cols-2">
               <div>
-                <dt className="hk-sites-card-muted text-xs font-bold uppercase tracking-wide">
-                  {ui(locale, 'where')}
+                <dt className="hk-muted text-xs font-bold uppercase tracking-[0.14em]">
+                  {ui(locale, 'when')}
                 </dt>
-                <dd className="mt-1 font-semibold">{t(event.location, locale)}</dd>
+                <dd className="hk-font-display mt-1 text-lg font-bold">
+                  {formatEventDateTime(event.startsAt, locale)}
+                  {past ? ` · ${ui(locale, 'pastEvent')}` : ''}
+                </dd>
               </div>
+              {event.location ? (
+                <div>
+                  <dt className="hk-muted text-xs font-bold uppercase tracking-[0.14em]">
+                    {ui(locale, 'where')}
+                  </dt>
+                  <dd className="hk-font-display mt-1 text-lg font-bold">
+                    {t(event.location, locale)}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            <p className="mt-6 text-xl font-semibold leading-relaxed">{t(event.summary, locale)}</p>
+            <div className="hk-prose mt-4 whitespace-pre-wrap">{t(event.body, locale)}</div>
+            {!past ? (
+              <a
+                className="hk-btn bg-brand mt-8 text-white"
+                href={calendarHref(event, locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ui(locale, 'addToCalendar')}
+              </a>
             ) : null}
-          </dl>
-          <p className="mt-6 text-lg font-medium leading-relaxed">{t(event.summary, locale)}</p>
-          <div className="hk-prose mt-4 whitespace-pre-wrap">{t(event.body, locale)}</div>
-          {!past ? (
-            <a
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
-              href={calendarHref(event, locale)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {ui(locale, 'addToCalendar')}
-            </a>
-          ) : null}
+          </div>
         </div>
       </div>
     </article>
@@ -730,28 +802,32 @@ export function NewsDetail({ slug }: { slug: string }) {
   if (!item) return null;
   return (
     <article className="hk-animate-in" data-testid="news-detail">
-      <CoverImage
-        src={assetUrl(item.coverImageUrl, assetOrigin)}
-        seed={item.id}
-        className="h-56 w-full sm:h-80"
-      />
-      <div className="hk-section-contained -mt-16 pb-16">
-        <div className="hk-sites-card relative mx-auto max-w-3xl p-6 shadow-xl sm:p-10">
-          <a
-            className="text-sm font-semibold text-brand hover:underline"
-            href={localePath(locale, '/news', previewPath)}
-          >
-            ← {ui(locale, 'backToNews')}
-          </a>
-          <p className="hk-sites-card-muted mt-5 text-xs font-semibold uppercase tracking-wide">
-            {formatNewsDate(item.publishedAt, locale)}
-          </p>
-          <h1 className="hk-font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {t(item.title, locale)}
-          </h1>
-          <p className="mt-6 text-lg font-medium leading-relaxed">{t(item.summary, locale)}</p>
-          <div className="hk-prose mt-4 whitespace-pre-wrap">{t(item.body, locale)}</div>
+      <div className="hk-section-contained max-w-3xl pb-6 pt-10 sm:pt-14">
+        <a
+          className="hk-muted text-sm font-bold underline-offset-4 hover:underline"
+          href={localePath(locale, '/news', previewPath)}
+        >
+          ← {ui(locale, 'backToNews')}
+        </a>
+        <p className="mt-8">
+          <NameTape>{formatNewsDate(item.publishedAt, locale)}</NameTape>
+        </p>
+        <h1 className="hk-font-display mt-5 text-4xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-6xl">
+          {t(item.title, locale)}
+        </h1>
+        <p className="mt-6 text-xl font-semibold leading-relaxed">{t(item.summary, locale)}</p>
+      </div>
+      <div className="hk-section-contained max-w-4xl">
+        <div className="hk-photo-frame -rotate-1">
+          <CoverImage
+            src={assetUrl(item.coverImageUrl, assetOrigin)}
+            seed={item.id}
+            className="h-56 w-full sm:h-96"
+          />
         </div>
+      </div>
+      <div className="hk-section-contained max-w-3xl pb-16 pt-10">
+        <div className="hk-prose whitespace-pre-wrap">{t(item.body, locale)}</div>
       </div>
     </article>
   );
@@ -792,7 +868,7 @@ const FULL_BLEED: SiteBlock['type'][] = ['hero', 'membershipBand'];
 
 export function SitePageBlocks({ blocks }: { blocks: SiteBlock[] }) {
   return (
-    <div className="space-y-0">
+    <div>
       {blocks.map((block) => (
         <div
           key={block.id}
