@@ -25,4 +25,10 @@ describe('load-enrichment locales', () => {
     expect(en?.description).not.toBe(fi?.description);
     expect(sv?.description).not.toBe(fi?.description);
   });
+
+  it('falls back to organization name when the overall slug is a color variant', () => {
+    const byVariantSlug = getEnrichedOrganization('pirate-359', 'fi', 'Pirate');
+    expect(byVariantSlug?.slug).toBe('pirate');
+    expect(byVariantSlug?.description).toMatch(/Tampereen ammattikorkeakoulun/);
+  });
 });

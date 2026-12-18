@@ -1690,7 +1690,7 @@
         "base": ["punainen"]
       },
       "alue": "Kuopio",
-      "ala": "sovellettu fysiikka, ympäristötiede",
+      "ala": "ympäristötiede",
       "oppilaitos": "Itä-Suomen yliopisto",
       "ainejarjesto": "Hyeena",
       "ainejarjestoSlug": "hyeena"
@@ -2002,7 +2002,7 @@
       "ainejarjestoSlug": "rela"
     },
     "metadata": {
-      "hex": "background: black; color: white;"
+      "hex": "background: black; background-image: linear-gradient(to top right, black 80%, deeppink 81%);"
     }
   },
   {
@@ -2421,7 +2421,7 @@
         "base": ["valkoinen"]
       },
       "alue": "Oulu",
-      "ala": "sosiaali- ja terveysala",
+      "ala": "terveysala",
       "oppilaitos": "Oulun AMK",
       "ainejarjesto": "Osasto",
       "ainejarjestoSlug": "osasto"
@@ -6395,7 +6395,7 @@
     "id": "378",
     "content": {
       "vari": {
-        "label": "tummanvihreä",
+        "label": "lakikirjan vihreä",
         "base": ["vihreä"]
       },
       "alue": "Tampere",
@@ -6405,7 +6405,7 @@
       "ainejarjestoSlug": "staabi"
     },
     "metadata": {
-      "hex": "background: #14780a; color: white;"
+      "hex": "background: #034825; color: white;"
     }
   },
   {
@@ -9041,6 +9041,74 @@
     },
     "metadata": {
       "hex": "background: #ff5f1f;"
+    }
+  },
+  {
+    "id": "541",
+    "content": {
+      "vari": {
+        "label": "tummansininen",
+        "base": ["sininen"]
+      },
+      "alue": "Kuopio",
+      "ala": "teknillinen fysiikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kvantti",
+      "ainejarjestoSlug": "kvantti"
+    },
+    "metadata": {
+      "hex": "background: #00102e; color: white;"
+    }
+  },
+  {
+    "id": "542",
+    "content": {
+      "vari": {
+        "label": "ruskea",
+        "base": ["ruskea"]
+      },
+      "alue": "Kuopio",
+      "ala": "taloustiede",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "EcoNova",
+      "ainejarjestoSlug": "econova"
+    },
+    "metadata": {
+      "hex": "background: #392500; color: white;"
+    }
+  },
+  {
+    "id": "543",
+    "content": {
+      "vari": {
+        "label": "pinkki",
+        "base": ["pinkki"]
+      },
+      "alue": "Kuopio",
+      "ala": "datatekniikka",
+      "oppilaitos": "Itä-Suomen yliopisto",
+      "ainejarjesto": "Kubitti",
+      "ainejarjestoSlug": "kubitti"
+    },
+    "metadata": {
+      "hex": "background: #f27aaa; color: white;"
+    }
+  },
+  {
+    "id": "544",
+    "content": {
+      "vari": {
+        "label": "vaaleanpunainen",
+        "base": ["punainen"]
+      },
+      "alue": "Oulu",
+      "ala": "sosionomi",
+      "oppilaitos": "Oulun AMK",
+      "ainejarjesto": "SOTU ry",
+      "ainejarjestoSlug": "sotu-ry"
+    },
+    "metadata": {
+      "hex": "background: lightcoral;"
     }
   }
 ]

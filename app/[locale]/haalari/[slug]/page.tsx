@@ -13,7 +13,8 @@ import { Link } from '@/i18n/routing';
 import Script from 'next/script';
 import { parseStyles } from '@/lib/utils';
 import { getSlugForEntity } from '@/lib/slug-translations';
-import Image from 'next/image';
+import { OrganizationLogo } from '@/components/organization-logo';
+import { resolveOrganizationImage } from '@/lib/org-branding';
 import { getTranslations } from 'next-intl/server';
 import { routeHref, absoluteUrl } from '@/lib/use-translated-routes';
 import type { Locale } from '@/lib/slug-translations';
@@ -26,6 +27,7 @@ import { getEnrichedOrganization } from '@/lib/load-enrichment';
 import { ogImageAlt, ogImageUrl } from '@/lib/og/og-image-url';
 import { OG_SIZE } from '@/lib/og/types';
 import { buildOrganizationSeoMeta } from '@/lib/organization-seo-meta';
+import { withPocketAccentDescription } from '@/lib/pocket-accent';
 
 export const revalidate = 86400;
 
@@ -61,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const t = await getTranslations({ locale });
   const overallPageUrl = absoluteUrl(locale, routeHref('overall', overall.slug));
-  const enrichment = getEnrichedOrganization(overall.slug, locale);
+  const enrichment = getEnrichedOrganization(overall.slug, locale, overall.ainejarjesto);
 
   const keywords = [
     `${overall.vari} haalari`,
@@ -85,7 +87,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const seo = buildOrganizationSeoMeta(overall, locale);
-  const metaDescription = enrichment?.description ?? seo.fallbackDescription;
+  const metaDescription =
+    withPocketAccentDescription(
+      enrichment?.description ?? seo.fallbackDescription,
+      overall.hex,
+      locale,
+    ) ?? seo.fallbackDescription;
 
   return {
     title: seo.documentTitle,
@@ -126,11 +133,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function getLogoName(oppilaitos: string, locale: Locale) {
-  const finnish = getFinnishName(oppilaitos, locale, 'university');
-  return finnish.startsWith('Aalto-yliopisto') ? 'Aalto-yliopisto' : finnish;
-}
-
 export default async function OverallPage({ params }: Props) {
   const { locale, slug } = await params;
   const universities = await loadUniversities(locale);
@@ -152,10 +154,19 @@ export default async function OverallPage({ params }: Props) {
     .filter((u) => u.oppilaitos === overall.oppilaitos && u.id !== overall.id)
     .slice(0, 5);
 
-  const logoName = getLogoName(overall.oppilaitos, locale);
+  const oppilaitosFi = getFinnishName(overall.oppilaitos, locale, 'university');
+  const orgImage = resolveOrganizationImage({
+    orgSlug: overall.slug,
+    universityFinnishName: oppilaitosFi,
+  });
   const areas = splitCsv(overall.alue);
   const fields = splitCsv(overall.ala);
-  const enrichment = getEnrichedOrganization(overall.slug, locale);
+  const enrichment = getEnrichedOrganization(overall.slug, locale, overall.ainejarjesto);
+  const aboutDescription = withPocketAccentDescription(
+    enrichment?.description,
+    overall.hex,
+    locale,
+  );
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -237,15 +248,14 @@ export default async function OverallPage({ params }: Props) {
 
           <div className="flex flex-col gap-4 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:px-6">
             <div className="flex min-w-0 items-center gap-4">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-card">
-                <Image
-                  className="object-contain p-2"
-                  src={`/logos/${logoName}.jpg`}
-                  fill
-                  sizes="56px"
-                  alt={`${overall.oppilaitos} logo`}
-                />
-              </div>
+              <OrganizationLogo
+                className="h-14 w-14 shrink-0 rounded-lg border border-border bg-card"
+                imageClassName="p-2"
+                src={orgImage.src}
+                alt={orgImage.alt}
+                logoBackground={orgImage.logoBackground}
+                sizes="56px"
+              />
               <div className="min-w-0">
                 <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   {overall.ainejarjesto ?? overall.oppilaitos}
@@ -278,9 +288,9 @@ export default async function OverallPage({ params }: Props) {
             </div>
           </div>
 
-          {enrichment?.description ? (
+          {aboutDescription ? (
             <div className="border-b border-border px-5 py-5 sm:px-6">
-              <EnrichmentAbout title={t('overall.about')} description={enrichment.description} />
+              <EnrichmentAbout title={t('overall.about')} description={aboutDescription} />
             </div>
           ) : null}
 
@@ -351,44 +361,49 @@ export default async function OverallPage({ params }: Props) {
               {t('overall.otherOveralls')} · {overall.oppilaitos}
             </h2>
             <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
-              {relatedOveralls.map((rel) => (
-                <Link
-                  key={rel.id}
-                  href={routeHref('overall', rel.slug)}
-                  className="group flex border-b border-border last:border-b-0 transition hover:bg-muted/30"
-                >
-                  <div
-                    className="w-20 shrink-0 self-stretch sm:w-24"
-                    style={parseStyles(rel.hex)}
-                    title={`${t('overall.color')}: ${rel.vari}`}
-                  />
-                  <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
-                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-border bg-card">
-                      <Image
-                        className="object-contain p-1.5"
-                        src={`/logos/${getLogoName(rel.oppilaitos, locale)}.jpg`}
-                        fill
+              {relatedOveralls.map((rel) => {
+                const relImage = resolveOrganizationImage({
+                  orgSlug: rel.slug,
+                  universityFinnishName: getFinnishName(rel.oppilaitos, locale, 'university'),
+                });
+                return (
+                  <Link
+                    key={rel.id}
+                    href={routeHref('overall', rel.slug)}
+                    className="group flex border-b border-border last:border-b-0 transition hover:bg-muted/30"
+                  >
+                    <div
+                      className="w-20 shrink-0 self-stretch sm:w-24"
+                      style={parseStyles(rel.hex)}
+                      title={`${t('overall.color')}: ${rel.vari}`}
+                    />
+                    <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
+                      <OrganizationLogo
+                        className="h-10 w-10 shrink-0 rounded-md border border-border bg-card"
+                        imageClassName="p-1.5"
+                        src={relImage.src}
+                        alt={relImage.alt}
+                        logoBackground={relImage.logoBackground}
                         sizes="40px"
-                        alt={`${rel.oppilaitos} logo`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-foreground">
+                          {rel.ainejarjesto ?? rel.vari}
+                        </h3>
+                        {rel.ainejarjesto ? (
+                          <p className="truncate text-sm text-foreground/65">{rel.vari}</p>
+                        ) : rel.ala ? (
+                          <p className="truncate text-sm text-foreground/65">{rel.ala}</p>
+                        ) : null}
+                      </div>
+                      <CaretRight
+                        className="h-4 w-4 shrink-0 text-foreground/40 transition group-hover:text-green"
+                        weight="regular"
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-semibold text-foreground">
-                        {rel.ainejarjesto ?? rel.vari}
-                      </h3>
-                      {rel.ainejarjesto ? (
-                        <p className="truncate text-sm text-foreground/65">{rel.vari}</p>
-                      ) : rel.ala ? (
-                        <p className="truncate text-sm text-foreground/65">{rel.ala}</p>
-                      ) : null}
-                    </div>
-                    <CaretRight
-                      className="h-4 w-4 shrink-0 text-foreground/40 transition group-hover:text-green"
-                      weight="regular"
-                    />
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}

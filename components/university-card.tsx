@@ -7,11 +7,12 @@ import { getFinnishName } from '@/lib/get-finnish-name';
 import { splitCsv } from '@/lib/popular-destinations';
 import type { Locale } from '@/lib/slug-translations';
 import { useTranslatedRoutes } from '@/lib/use-translated-routes';
+import { OrganizationLogo } from '@/components/organization-logo';
+import { resolveOrganizationImage } from '@/lib/org-branding';
 import { parseStyles } from '@/lib/utils';
 import type { University } from '@/types/university';
 import { Link } from '@/i18n/routing';
 import { CaretRightIcon } from '@phosphor-icons/react';
-import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 
 type UniversityCardProps = {
@@ -25,7 +26,10 @@ export default function UniversityCard({ uni, source = 'search' }: UniversityCar
   const routes = useTranslatedRoutes();
 
   const oppilaitosFi = getFinnishName(uni.oppilaitos, locale, 'university');
-  const logoName = oppilaitosFi.startsWith('Aalto-yliopisto') ? 'Aalto-yliopisto' : oppilaitosFi;
+  const orgImage = resolveOrganizationImage({
+    orgSlug: uni.slug,
+    universityFinnishName: oppilaitosFi,
+  });
   const schoolSlug = entitySlug(uni.oppilaitos, locale, 'university');
   const city = splitCsv(uni.alue)[0];
   const citySlug = city ? entitySlug(city, locale, 'area') : null;
@@ -45,15 +49,14 @@ export default function UniversityCard({ uni, source = 'search' }: UniversityCar
             trackResultClick(uni.slug, source);
           }}
         >
-          <div className="relative mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-border/40 bg-card sm:mt-0 sm:h-12 sm:w-12">
-            <Image
-              className="object-contain px-1.5 py-1 sm:px-2.5 sm:py-2"
-              src={`/logos/${logoName}.jpg`}
-              fill
-              sizes="(min-width: 640px) 48px, 36px"
-              alt={`${uni.oppilaitos} logo`}
-            />
-          </div>
+          <OrganizationLogo
+            className="mt-0.5 h-9 w-9 shrink-0 rounded-xl border border-border/40 bg-card sm:mt-0 sm:h-12 sm:w-12"
+            imageClassName="px-1.5 py-1 sm:px-2.5 sm:py-2"
+            src={orgImage.src}
+            alt={orgImage.alt}
+            logoBackground={orgImage.logoBackground}
+            sizes="(min-width: 640px) 48px, 36px"
+          />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold leading-snug tracking-tight text-foreground sm:text-[15px]">
               {uni.ainejarjesto ?? t('unknownOrganization')}
@@ -93,7 +96,10 @@ export default function UniversityCard({ uni, source = 'search' }: UniversityCar
             </HubLink>
           ) : null}
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded px-2 text-xs font-medium tabular-nums text-muted-foreground sm:px-2.5">
-            <span className="h-2 w-2 rounded-sm ring-1 ring-foreground/10" style={parseStyles(uni.hex)} />
+            <span
+              className="h-2 w-2 rounded-sm ring-1 ring-foreground/10"
+              style={parseStyles(uni.hex)}
+            />
             {uni.vari}
           </span>
         </div>
