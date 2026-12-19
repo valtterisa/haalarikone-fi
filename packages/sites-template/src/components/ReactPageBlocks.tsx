@@ -15,6 +15,8 @@ type Props = {
   assetOrigin: string;
   /** Locale-neutral path of this page, e.g. `/events` (keeps language links on the same page). */
   currentPath: string;
+  reportHref?: string;
+  preview?: boolean;
 } & (
   | { kind: 'blocks'; blocks: SiteBlock[] }
   | { kind: 'event'; slug: string }
@@ -24,7 +26,7 @@ type Props = {
 
 /** Renders a full page (header, content, footer) with the shared React blocks. */
 export function ReactPageBlocks(props: Props) {
-  const { site, locale, basePath, assetOrigin, currentPath } = props;
+  const { site, locale, basePath, assetOrigin, currentPath, reportHref, preview } = props;
   return (
     <SiteBlocksProvider
       value={{
@@ -40,6 +42,8 @@ export function ReactPageBlocks(props: Props) {
         previewPath={basePath}
         assetOrigin={assetOrigin || undefined}
         currentPath={currentPath}
+        reportHref={reportHref}
+        preview={preview}
       >
         {props.kind === 'blocks' ? (
           <SitePageBlocks blocks={props.blocks} />

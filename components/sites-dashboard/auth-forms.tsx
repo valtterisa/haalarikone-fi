@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,7 +37,27 @@ function AuthShell({
   );
 }
 
+/** Where to go after auth: `?next=` if it's a dashboard path (no open redirects). */
+function nextPath(): string {
+  if (typeof window === 'undefined') return '/sites-dashboard';
+  const next = new URLSearchParams(window.location.search).get('next') ?? '';
+  return /^\/sites-dashboard(?:[/?#]|$)/.test(next) && !next.startsWith('//')
+    ? next
+    : '/sites-dashboard';
+}
+
+/** Carry `?next=` between the login and signup pages (read after mount: no hydration mismatch). */
+function useWithNext(href: string): string {
+  const [value, setValue] = useState(href);
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next) setValue(`${href}?next=${encodeURIComponent(next)}`);
+  }, [href]);
+  return value;
+}
+
 export function LoginForm() {
+  const signupHref = useWithNext('/sites-dashboard/signup');
   const { signIn } = useAuthActions();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +78,7 @@ export function LoginForm() {
               email: String(form.get('email')),
               password: String(form.get('password')),
             });
-            router.push('/sites-dashboard');
+            router.push(nextPath());
             router.refresh();
           } catch {
             setError('Virheellinen sähköposti tai salasana.');
@@ -88,7 +108,7 @@ export function LoginForm() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Ei tiliä?{' '}
-          <Link href="/sites-dashboard/signup" className="font-semibold text-green">
+          <Link href={signupHref} className="font-semibold text-green">
             Luo tili
           </Link>
         </p>
@@ -98,6 +118,7 @@ export function LoginForm() {
 }
 
 export function SignupForm() {
+  const loginHref = useWithNext('/sites-dashboard/login');
   const { signIn } = useAuthActions();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +139,7 @@ export function SignupForm() {
               email: String(form.get('email')),
               password: String(form.get('password')),
             });
-            router.push('/sites-dashboard');
+            router.push(nextPath());
             router.refresh();
           } catch {
             setError('Tilin luonti epäonnistui. Sähköposti voi olla jo käytössä.');
@@ -148,7 +169,7 @@ export function SignupForm() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Onko tili jo olemassa?{' '}
-          <Link href="/sites-dashboard/login" className="font-semibold text-green">
+          <Link href={loginHref} className="font-semibold text-green">
             Kirjaudu
           </Link>
         </p>

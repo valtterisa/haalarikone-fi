@@ -32,8 +32,8 @@ function readHeroProp(props: Record<string, unknown>, key: string): unknown {
   if (key === 'titleText' || key === 'subtitleText') {
     return content?.[key] ?? props[key];
   }
-  if (key === 'imageUrl') {
-    return image?.imageUrl ?? props.imageUrl;
+  if (key === 'imageUrl' || key === 'imageAltText') {
+    return image?.[key] ?? props[key];
   }
   if (key === 'ctaLabelText' || key === 'ctaHref') {
     return button?.[key] ?? props[key];
@@ -51,7 +51,10 @@ export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<s
           titleText: pickLocale(block.title, locale),
           subtitleText: pickLocale(block.subtitle ?? emptyLocalized(), locale),
         },
-        image: { imageUrl: block.imageUrl ?? '' },
+        image: {
+          imageUrl: block.imageUrl ?? '',
+          imageAltText: pickLocale(block.imageAlt ?? emptyLocalized(), locale),
+        },
         button: {
           ctaLabelText: pickLocale(block.ctaLabel ?? emptyLocalized(), locale),
           ctaHref: block.ctaHref ?? '',
@@ -100,7 +103,10 @@ export function blockToPuckProps(block: SiteBlock, locale: SiteLocale): Record<s
       return {
         ...base,
         titleText: pickLocale(block.title, locale),
-        imageUrlsText: block.imageUrls.join('\n'),
+        images: block.imageUrls.map((url, index) => ({
+          url,
+          alt: pickLocale(block.imageAlts?.[index] ?? emptyLocalized(), locale),
+        })),
       };
     default:
       return base;
@@ -141,6 +147,11 @@ export function puckPropsToBlock(
         ),
         ctaHref: String(readHeroProp(props, 'ctaHref') ?? '/membership'),
         imageUrl: String(readHeroProp(props, 'imageUrl') ?? '') || undefined,
+        imageAlt: setLocale(
+          previous?.type === 'hero' && previous.imageAlt ? previous.imageAlt : emptyLocalized(),
+          locale,
+          asText(readHeroProp(props, 'imageAltText'), locale),
+        ),
       };
     case 'featuredEvent':
       return {
@@ -255,10 +266,7 @@ export function puckPropsToBlock(
           locale,
           asText(props.titleText, locale),
         ),
-        imageUrls: String(props.imageUrlsText ?? '')
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        ...galleryFromProps(props, locale, previous),
       };
     default:
       throw new Error(`Unknown block type ${type}`);
@@ -306,4 +314,37 @@ export function applyPuckData(
   const pages = [...content.pages];
   pages[pageIndex] = { ...pages[pageIndex], blocks };
   return { ...content, pages };
+}
+
+type GalleryItem = { url?: unknown; alt?: unknown };
+
+/**
+ * Gallery images come from the `images` array field; older drafts used a textarea
+ * (`imageUrlsText`, one URL per line). Alt texts are kept per image (matched by URL
+ * so reordering in the editor keeps them) and per language.
+ */
+function galleryFromProps(
+  props: Record<string, unknown>,
+  locale: SiteLocale,
+  previous?: SiteBlock,
+): { imageUrls: string[]; imageAlts: LocalizedString[] } {
+  const prev = previous?.type === 'imageGallery' ? previous : undefined;
+  const items: GalleryItem[] = Array.isArray(props.images)
+    ? (props.images as GalleryItem[])
+    : String(props.imageUrlsText ?? '')
+        .split('\n')
+        .map((url) => ({ url }));
+  const imageUrls: string[] = [];
+  const imageAlts: LocalizedString[] = [];
+  for (const item of items) {
+    const url = String(item.url ?? '').trim();
+    if (!url) continue;
+    const prevIndex = prev ? prev.imageUrls.indexOf(url) : -1;
+    const base = (prevIndex >= 0 ? prev?.imageAlts?.[prevIndex] : undefined) ?? emptyLocalized();
+    imageUrls.push(url);
+    imageAlts.push(
+      item.alt === undefined ? base : setLocale(base, locale, asText(item.alt, locale)),
+    );
+  }
+  return { imageUrls, imageAlts };
 }

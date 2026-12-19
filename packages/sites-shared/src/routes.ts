@@ -1,5 +1,6 @@
 import {
   defaultSiteLocale,
+  pagePathSchema,
   siteLocales,
   type SiteContent,
   type SiteLocale,
@@ -68,7 +69,10 @@ export function listRoutes(site: SiteContent): SiteRoute[] {
  * Find the route for a request path (base path already stripped). Returns null
  * for unknown paths and for languages the site does not publish.
  */
-export function resolveRoute(site: SiteContent, pathname: string): SiteRoute | null {
+function splitLocale(
+  site: SiteContent,
+  pathname: string,
+): { locale: SiteLocale; segments: string[]; path: string } | null {
   let decoded: string;
   try {
     decoded = decodeURIComponent(pathname);
@@ -84,7 +88,13 @@ export function resolveRoute(site: SiteContent, pathname: string): SiteRoute | n
     locale = first;
     segments.shift();
   }
-  const path = `/${segments.join('/')}`;
+  return { locale, segments, path: `/${segments.join('/')}` };
+}
+
+export function resolveRoute(site: SiteContent, pathname: string): SiteRoute | null {
+  const parts = splitLocale(site, pathname);
+  if (!parts) return null;
+  const { locale, segments, path } = parts;
   const urlPath = routeUrlPath(site, locale, path);
 
   const page = site.pages.find((p) => p.path === path);
@@ -99,6 +109,61 @@ export function resolveRoute(site: SiteContent, pathname: string): SiteRoute | n
     if (item) return { kind: 'news', locale, path, urlPath, item };
   }
   return null;
+}
+
+/**
+ * Where an unknown path has moved to (see `content.redirects`), as a URL path in the
+ * request's language, or null. Only call this when `resolveRoute` found nothing.
+ */
+export function resolveRedirect(site: SiteContent, pathname: string): string | null {
+  const parts = splitLocale(site, pathname);
+  if (!parts || !site.redirects?.length) return null;
+  const hit = site.redirects.find((r) => r.from === parts.path);
+  if (!hit || hit.to === parts.path) return null;
+  return routeUrlPath(site, parts.locale, hit.to);
+}
+
+/**
+ * Record redirects for everything whose URL changed between two drafts: page paths
+ * (matched by page key) and event/news slugs (matched by id). Chains collapse
+ * (a→b, b→c becomes a→c, b→c) and a redirect is dropped once a page lives at its source.
+ */
+export function addPathRedirects(previous: SiteContent, next: SiteContent): SiteContent {
+  const moves: Array<{ from: string; to: string }> = [];
+  for (const page of next.pages) {
+    const old = previous.pages.find((p) => p.key === page.key);
+    if (old && old.path !== page.path && old.path !== '/')
+      moves.push({ from: old.path, to: page.path });
+  }
+  for (const [base, prevItems, nextItems] of [
+    [EVENTS_BASE, previous.events, next.events],
+    [NEWS_BASE, previous.news, next.news],
+  ] as const) {
+    for (const item of nextItems) {
+      const old = prevItems.find((p) => p.id === item.id);
+      if (old && old.slug !== item.slug && old.slug && item.slug) {
+        moves.push({ from: `${base}/${old.slug}`, to: `${base}/${item.slug}` });
+      }
+    }
+  }
+  const existing = next.redirects ?? previous.redirects ?? [];
+  if (!moves.length && existing === next.redirects) return next;
+
+  let redirects = [...existing];
+  for (const move of moves) {
+    redirects = redirects.map((r) => (r.to === move.from ? { ...r, to: move.to } : r));
+    redirects = redirects.filter((r) => r.from !== move.from);
+    redirects.push(move);
+  }
+  const live = new Set(next.pages.map((p) => p.path));
+  redirects = redirects.filter(
+    (r) =>
+      r.from !== r.to &&
+      !live.has(r.from) &&
+      pagePathSchema.safeParse(r.from).success &&
+      pagePathSchema.safeParse(r.to).success,
+  );
+  return { ...next, redirects: redirects.slice(-500) };
 }
 
 /** The same content in every published language. */

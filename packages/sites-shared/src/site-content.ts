@@ -20,6 +20,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     ctaLabel: localizedStringSchema.optional(),
     ctaHref: z.string().optional(),
     imageUrl: z.string().optional(),
+    /** Describes the image for screen readers and search engines. */
+    imageAlt: localizedStringSchema.optional(),
   }),
   z.object({
     type: z.literal('featuredEvent'),
@@ -85,6 +87,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     id: z.string(),
     title: localizedStringSchema,
     imageUrls: z.array(z.string()).default([]),
+    /** Alt text per image, same order as `imageUrls`. */
+    imageAlts: z.array(localizedStringSchema).optional(),
   }),
 ]);
 
@@ -229,6 +233,11 @@ export const siteContactSchema = z.object({
 });
 
 export const siteSeoSchema = z.object({
+  /** Google Search Console HTML-tag verification token (the `content` value only). */
+  googleSiteVerification: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{10,100}$/)
+    .optional(),
   /** Default meta description for pages without their own. */
   description: localizedStringSchema.optional(),
   /** Default share image. Falls back to the theme hero image. */
@@ -262,6 +271,14 @@ export const siteContentSchema = z.object({
       href: z.string(),
     }),
   ),
+  /**
+   * Old path → new path (locale-neutral). Added automatically when a page path or an
+   * event/news slug changes, so shared links and search results keep working.
+   */
+  redirects: z
+    .array(z.object({ from: pagePathSchema, to: pagePathSchema }))
+    .max(500)
+    .optional(),
 });
 
 export type SiteContent = z.infer<typeof siteContentSchema>;

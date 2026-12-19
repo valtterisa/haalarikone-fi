@@ -9,7 +9,9 @@
     "check": "astro check",
     "build:renderer": "SITES_RENDER_MODE=server SITES_ADAPTER=cloudflare astro build",
     "build:renderer:node": "SITES_RENDER_MODE=server SITES_ADAPTER=node astro build",
-    "deploy:renderer": "pnpm build:renderer && wrangler deploy"
+    "deploy:renderer": "pnpm build:renderer && wrangler deploy",
+    "upload:renderer": "pnpm build:renderer && wrangler versions upload",
+    "rollback:renderer": "wrangler rollback"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",

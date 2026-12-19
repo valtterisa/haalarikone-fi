@@ -6,7 +6,7 @@ import { buildSeoHead, type SiteRoute } from '@haalarikone/sites-shared';
 type Props = { route: SiteRoute };
 
 const { route } = Astro.props;
-const { site, seo } = Astro.locals;
+const { site, seo, reportHref, preview } = Astro.locals;
 const head = buildSeoHead(site, route, seo);
 const basePath = import.meta.env.BASE_URL;
 const assetOrigin = seo.assetOrigin ?? '';
@@ -23,6 +23,8 @@ const assetOrigin = seo.assetOrigin ?? '';
         basePath={basePath}
         assetOrigin={assetOrigin}
         currentPath={route.path}
+        reportHref={reportHref}
+        preview={preview}
       />
     ) : (
       <ReactPageBlocks
@@ -33,6 +35,8 @@ const assetOrigin = seo.assetOrigin ?? '';
         basePath={basePath}
         assetOrigin={assetOrigin}
         currentPath={route.path}
+        reportHref={reportHref}
+        preview={preview}
       />
     )
   }

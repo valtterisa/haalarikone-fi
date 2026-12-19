@@ -37,12 +37,15 @@ export function CoverImage({
   className = '',
   imgClassName = '',
   label,
+  alt,
 }: {
   src?: string;
   seed: string;
   className?: string;
   imgClassName?: string;
   label?: string;
+  /** Alt text; empty means decorative. */
+  alt?: string;
 }) {
   const { site } = useSiteBlocks();
   const accent = site.theme.accentHex ?? site.theme.primaryHex;
@@ -58,7 +61,7 @@ export function CoverImage({
       {src ? (
         <img
           src={src}
-          alt=""
+          alt={alt ?? ''}
           loading="lazy"
           decoding="async"
           className={`hk-img relative h-full w-full object-cover ${imgClassName}`}

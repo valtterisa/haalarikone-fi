@@ -11,6 +11,10 @@ declare namespace App {
     seo: SeoOptions;
     /** Published version, for cache keys and debugging. */
     siteVersion?: number;
+    /** Draft preview (pv-<token> host): banner, noindex, never cached. */
+    preview?: boolean;
+    /** Abuse report link for the footer (server renderer only). */
+    reportHref?: string;
   }
 }
 

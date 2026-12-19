@@ -23,6 +23,8 @@ export type SeoHead = {
   };
   /** Ready-to-embed JSON-LD documents (already escaped for `<script>`). */
   jsonLd: string[];
+  /** Google Search Console verification token (`google-site-verification` meta). */
+  googleSiteVerification?: string;
 };
 
 export type SeoOptions = {
@@ -225,6 +227,7 @@ export function buildSeoHead(site: SiteContent, route: SiteRoute, opts: SeoOptio
     description,
     canonical,
     robots: noindex ? 'noindex,nofollow' : 'index,follow',
+    googleSiteVerification: site.seo?.googleSiteVerification,
     alternates,
     og: {
       type: route.kind === 'news' ? 'article' : 'website',

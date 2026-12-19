@@ -121,6 +121,7 @@ function HeroBlock({ block }: { block: Extract<SiteBlock, { type: 'hero' }> }) {
               <div className="hk-photo-frame rotate-2">
                 <CoverImage
                   src={heroImg}
+                  alt={block.imageAlt ? t(block.imageAlt, locale) : ''}
                   seed={`${site.subdomain}-hero`}
                   className="aspect-[4/5] w-full"
                   imgClassName="absolute inset-0"
@@ -611,6 +612,7 @@ function ImageGalleryBlock({ block }: { block: Extract<SiteBlock, { type: 'image
           >
             <CoverImage
               src={assetUrl(url, assetOrigin)}
+              alt={block.imageAlts?.[index] ? t(block.imageAlts[index], locale) : ''}
               seed={`${block.id}-${index}`}
               className="aspect-[4/3]"
             />

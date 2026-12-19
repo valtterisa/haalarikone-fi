@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { ReactPageBlocks } from './ReactPageBlocks';
 import { defaultSiteLocale, siteLocales, type SiteLocale } from '@haalarikone/sites-shared';
 
-const { site, seo } = Astro.locals;
+const { site, seo, reportHref, preview } = Astro.locals;
 const base = import.meta.env.BASE_URL;
 // Answer in the language the visitor was browsing, when the URL says it.
 const first = Astro.url.pathname.slice(base.length).split('/')[0] as SiteLocale;
@@ -19,5 +19,7 @@ Astro.response.status = 404;
     basePath={base}
     assetOrigin={seo.assetOrigin ?? ''}
     currentPath="/"
+    reportHref={reportHref}
+    preview={preview}
   />
 </BaseLayout>

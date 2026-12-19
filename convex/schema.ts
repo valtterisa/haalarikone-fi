@@ -8,6 +8,16 @@ export const planStatusValidator = v.union(
   v.literal('past_due'),
 );
 
+export const verificationValidator = v.union(
+  v.literal('unverified'),
+  v.literal('pending'),
+  v.literal('verified'),
+  v.literal('rejected'),
+  v.literal('suspended'),
+);
+
+export const memberRoleValidator = v.union(v.literal('owner'), v.literal('editor'));
+
 export default defineSchema({
   ...authTables,
 
@@ -27,6 +37,21 @@ export default defineSchema({
       v.union(v.literal('pending'), v.literal('active'), v.literal('error')),
     ),
     customDomainMessage: v.optional(v.string()),
+    /**
+     * Who may publish on our domain. A site must be verified (by an admin) before its first
+     * publish; `suspended` takes it offline (renderer 404) including preview links.
+     */
+    verification: v.optional(verificationValidator),
+    verificationNote: v.optional(v.string()),
+    verificationRequestedAt: v.optional(v.number()),
+    /** Secret for the draft preview host `pv-<token>.<root>`; rotatable. */
+    previewToken: v.optional(v.string()),
+    previewTokenExpiresAt: v.optional(v.number()),
+    /** Bumped on every draft save; editors send the revision they edited (conflict check). */
+    draftRevision: v.optional(v.number()),
+    lastEditedBy: v.optional(v.id('users')),
+    termsAcceptedAt: v.optional(v.number()),
+    termsVersion: v.optional(v.string()),
     publishOutputDir: v.optional(v.string()),
     lastBuildMessage: v.optional(v.string()),
     updatedAt: v.number(),
@@ -34,7 +59,49 @@ export default defineSchema({
   })
     .index('by_user', ['userId'])
     .index('by_subdomain', ['subdomain'])
-    .index('by_custom_domain', ['customDomain']),
+    .index('by_custom_domain', ['customDomain'])
+    .index('by_preview_token', ['previewToken'])
+    .index('by_verification', ['verification']),
+
+  /** Board members with access to a site. The owner is `sites.userId` (no row needed). */
+  siteMembers: defineTable({
+    siteId: v.id('sites'),
+    userId: v.id('users'),
+    role: memberRoleValidator,
+    addedAt: v.number(),
+    addedBy: v.id('users'),
+  })
+    .index('by_site', ['siteId'])
+    .index('by_user', ['userId'])
+    .index('by_site_user', ['siteId', 'userId']),
+
+  /** Pending email invites; the token itself is only in the email, we store its hash. */
+  siteInvites: defineTable({
+    siteId: v.id('sites'),
+    email: v.string(),
+    role: memberRoleValidator,
+    tokenHash: v.string(),
+    invitedBy: v.id('users'),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+    acceptedAt: v.optional(v.number()),
+    acceptedBy: v.optional(v.id('users')),
+  })
+    .index('by_site', ['siteId'])
+    .index('by_token_hash', ['tokenHash']),
+
+  /** Abuse reports from the public "Ilmoita väärinkäytöstä" form. */
+  siteReports: defineTable({
+    host: v.string(),
+    siteId: v.optional(v.id('sites')),
+    reason: v.string(),
+    details: v.string(),
+    reporterEmail: v.optional(v.string()),
+    status: v.union(v.literal('open'), v.literal('closed')),
+    createdAt: v.number(),
+  })
+    .index('by_status', ['status'])
+    .index('by_host', ['host']),
 
   /** Immutable published snapshots. Publishing = insert + bump `sites.publishedVersion`. */
   siteVersions: defineTable({

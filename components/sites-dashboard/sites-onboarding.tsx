@@ -128,10 +128,18 @@ export function SitesOnboarding({
                   orgSlug,
                   subdomain,
                   contentJson: JSON.stringify(content),
+                  acceptTerms: true,
                 });
                 router.push(`/sites-dashboard/sites/${siteId}`);
-              } catch {
-                setError('Luonti epäonnistui. Onko subdomain jo käytössä?');
+              } catch (e) {
+                const raw = String(e);
+                setError(
+                  raw.includes('SUBDOMAIN_RESERVED')
+                    ? 'Tämä osoite on varattu. Valitse toinen.'
+                    : raw.includes('SUBDOMAIN_INVALID')
+                      ? 'Käytä 2–63 pientä kirjainta, numeroa tai väliviivaa.'
+                      : 'Luonti epäonnistui. Onko osoite jo käytössä?',
+                );
               } finally {
                 setPending(false);
               }
@@ -148,7 +156,29 @@ export function SitesOnboarding({
                 required
               />
               <span className="mt-1 block text-xs text-muted-foreground">
-                Esikatselu: /sites-preview/{subdomain}/
+                Osoite: {subdomain || 'kilta'}.haalarikone.fi
+              </span>
+            </label>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" required className="mt-1 accent-green" name="terms" />
+              <span>
+                Hyväksyn{' '}
+                <a
+                  href="/sites-dashboard/ehdot"
+                  target="_blank"
+                  className="font-semibold text-green underline-offset-4 hover:underline"
+                >
+                  käyttöehdot
+                </a>{' '}
+                ja{' '}
+                <a
+                  href="/sites-dashboard/kasittelysopimus"
+                  target="_blank"
+                  className="font-semibold text-green underline-offset-4 hover:underline"
+                >
+                  henkilötietojen käsittelysopimuksen
+                </a>{' '}
+                yhdistyksen puolesta.
               </span>
             </label>
             <div className="flex gap-2">

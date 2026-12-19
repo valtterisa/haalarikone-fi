@@ -59,10 +59,69 @@ Every page gets: `<title>`, meta description (page SEO → hero subtitle → sit
 
 ### Publish, versions, domains
 
-- `requestPublish` (plan must be active, paths must validate) → new version, live immediately.
+- `requestPublish` (plan must be active, the org must be **verified**, paths must validate) → new version, live immediately.
 - `restoreVersion` republishes an old snapshot as a new version; `unpublish` takes the site offline (404) without deleting anything.
 - `setCustomDomain` registers a Cloudflare for SaaS custom hostname (`CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_API_TOKEN`) and polls until DNS + TLS are active. The org points a CNAME at `SITES_CNAME_TARGET`.
 - `/sites/snapshot` only serves versions of sites that are currently published.
+
+### Board members and handover
+
+- A site has one **owner** (`sites.userId`) and up to 30 **editors** (`siteMembers`). Editors edit, publish and preview; only the owner manages members, domain, plan, export and deletion.
+- `members.inviteMember` emails a single-use link (`/sites-dashboard/invite?token=…`, valid 14 days; only the SHA-256 of the token is stored). Accepting needs a logged-in account.
+- `members.transferOwnership` hands the site to an existing member; the old owner stays on as an editor. This is the yearly board handover.
+- Saves carry `baseRevision`; if someone else saved in between, the editor shows a conflict banner instead of overwriting their work.
+
+### Verification, takedown, reports
+
+- New sites start `unverified`. The owner sends a verification request (role in the org + official email) from Settings; admins get an email.
+- Admins are Convex **user ids** in `SITES_ADMIN_USER_IDS` (emails are not verified by Convex Auth, so they are never trusted for access). `/sites-dashboard/admin` lists pending requests, suspended sites and open reports; decisions email the owner.
+- `suspended` takes the site and its preview link offline immediately (the renderer gets 404).
+- Every published site has a footer link to `/sites-dashboard/report?host=…`. Reports need no login, are rate limited to 10 per host per hour, and email admins at most once per host per hour.
+- Sites created before verification existed (no `verification` field) count as verified.
+
+### Draft preview links
+
+`createPreviewLink` returns `https://pv-<token>.<root>`: the renderer serves the latest saved draft with `noindex`, `no-store` and a preview banner. Links expire after 14 days and can be rotated (the old one stops working). Subdomains starting with `pv-` are reserved.
+
+### Redirects
+
+When a page path or an event/news slug changes, `saveSiteContent` adds a redirect old → new to `content.redirects` (chains collapsed, max 500, a redirect never shadows a live page). The renderer answers with a 301, so search results and shared links keep working.
+
+### Images
+
+The editor uploads images to Convex storage (resized in the browser to max 2400 px WebP). `registerImage` rejects files over 8 MB or not an image. Hero and gallery images have alt text fields per language.
+
+### Search Console
+
+Settings → Hakukoneet accepts the Google verification meta tag (or only its token) and renders `<meta name="google-site-verification">` on every page. Orgs can also verify through DNS on their own domain.
+
+### Export and deletion
+
+The owner can download everything (`exportSite`: draft, published versions, members) as JSON and delete the site by typing its subdomain. Deletion removes versions, members, invites, the uploaded logo and the custom hostname at Cloudflare.
+
+### Email (Cloudflare Email Service)
+
+All mail (invites, verification, reports, ownership transfer) goes through Cloudflare Email Service: `POST /accounts/{CLOUDFLARE_ACCOUNT_ID}/email/sending/send` with `CLOUDFLARE_EMAIL_TOKEN`. Needs the Workers Paid plan and the sending domain (`haalarikone.fi`) onboarded in Email Service (it adds the SPF/DKIM records). Without the account id or token, mail is only logged (`[mail:dry-run]`), which is what local development and tests use.
+
+### Monitoring and safe deploys
+
+- `GET /__hk/health` on any renderer host returns JSON; point an uptime check at it.
+- Renderer errors are logged as JSON lines (`"event":"render_failed"`); turn on Workers observability (already in `wrangler.jsonc`) or a Logpush job to get alerts.
+- Before deploying, run `SITES_API_URL=https://<deployment>.convex.site SITES_CHECK_HOSTS=a.haalarikone.fi,b.haalarikone.fi pnpm sites:check-renderer`: it builds the renderer, runs it locally against real data and checks a few real orgs.
+- Gradual rollout: `pnpm --dir packages/sites-template upload:renderer`, then `npx wrangler versions deploy <new-id>@10% <old-id>@90%`, then 100%. `rollback:renderer` goes back to the previous version.
+- Unknown hosts are cached as 404 for 60 s at both Convex and the renderer. Also add a Cloudflare WAF rate-limiting rule on the Worker route (for example 100 requests / 10 s per IP) against floods of random subdomains.
+
+### Migration
+
+Sites saved before versioned publishing have no snapshot. Run once after deploying Convex:
+
+```
+npx convex run sites/migrations:backfillPublishedSnapshots
+```
+
+### Legal
+
+`/sites-dashboard/ehdot` (terms) and `/sites-dashboard/kasittelysopimus` (data processing agreement, GDPR art. 28) are **drafts**: fill in the placeholders in `lib/sites-legal.ts` (company name, business ID, contact) and have them reviewed by a lawyer before launch. Signup requires accepting them; the accepted version is stored on the site.
 
 ### Deploying the renderer
 
@@ -159,6 +218,11 @@ Set via `npx convex env set` (cloud) or `convex env set` while `convex dev --loc
 | `CLOUDFLARE_ACCOUNT_ID`    | Optional; enables real Pages deploy from publish action                                                                          |
 | `CLOUDFLARE_API_TOKEN`     | Optional; Wrangler API token with Pages edit                                                                                     |
 | `CLOUDFLARE_PAGES_PROJECT` | Optional; defaults to `hk-sites-<subdomain>`                                                                                     |
+| `CLOUDFLARE_EMAIL_TOKEN`   | API token with Email Sending permission (Cloudflare Email Service)                                                               |
+| `SITES_MAIL_FROM`          | Sender, default `Haalarikone Sites <sites@haalarikone.fi>`                                                                       |
+| `SITES_ADMIN_USER_IDS`     | Comma-separated Convex user ids with admin access (verification, takedown, reports)                                              |
+| `SITES_ADMIN_EMAILS`       | Comma-separated addresses that get verification and report notifications                                                         |
+| `SITES_DASHBOARD_URL`      | Dashboard origin used in email links, default `SITE_URL` or `https://haalarikone.fi`                                             |
 | `CONVEX_SITE_URL`          | Used by Convex Auth (set automatically in cloud; for local see Convex Auth docs)                                                 |
 
 ### Hosting (Convex env)
@@ -178,6 +242,7 @@ Set via `npx convex env set` (cloud) or `convex env set` while `convex dev --loc
 | `SITES_POINTER_TTL`       | Seconds the host → version lookup is cached (default 5)        |
 | `SITE_ASSET_ORIGIN`       | Origin for `/org-logos/…` and other relative assets            |
 | `SITES_PASSTHROUGH_HOSTS` | Hosts on the wildcard route that are not org sites (to origin) |
+| `SITES_PLATFORM_ORIGIN`   | Dashboard origin for the footer "report" link                  |
 
 ## Payment
 

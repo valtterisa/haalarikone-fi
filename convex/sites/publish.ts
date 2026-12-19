@@ -192,7 +192,7 @@ type CloudflareHostname = {
 };
 
 async function cloudflareHostnames(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   path: string,
   body?: unknown,
 ): Promise<{ ok: boolean; result?: CloudflareHostname | CloudflareHostname[]; error?: string }> {
@@ -289,5 +289,16 @@ export const checkCustomDomain = internalAction({
         attempt: attempt + 1,
       },
     );
+  },
+});
+
+/** Remove a custom hostname from Cloudflare (domain changed, cleared or site deleted). */
+export const removeCustomDomain = internalAction({
+  args: { domain: v.string() },
+  handler: async (_ctx, { domain }) => {
+    const found = await cloudflareHostnames('GET', `?hostname=${encodeURIComponent(domain)}`);
+    const record = Array.isArray(found.result) ? found.result[0] : undefined;
+    const id = (record as { id?: string } | undefined)?.id;
+    if (id) await cloudflareHostnames('DELETE', `/${id}`);
   },
 });

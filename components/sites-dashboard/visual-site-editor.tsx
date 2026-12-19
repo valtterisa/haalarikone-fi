@@ -19,6 +19,10 @@ import {
   SitesEditorLayout,
   type RailTab,
 } from '@/components/sites-dashboard/editor/sites-editor-layout';
+import {
+  ImageUploadProvider,
+  type ImageUploader,
+} from '@/components/sites-dashboard/editor/image-upload-context';
 
 type VisualSiteEditorProps = {
   initialContent: SiteContent;
@@ -29,6 +33,8 @@ type VisualSiteEditorProps = {
   onActivatePlan: () => Promise<void>;
   settingsHref?: string;
   siteOrigin?: string;
+  /** Upload an image and resolve to its public URL (enables upload buttons in fields). */
+  uploadImage?: ImageUploader;
 };
 
 export function VisualSiteEditor({
@@ -40,6 +46,7 @@ export function VisualSiteEditor({
   onActivatePlan,
   settingsHref,
   siteOrigin,
+  uploadImage,
 }: VisualSiteEditorProps) {
   const [content, setContent] = useState(() => structuredClone(initialContent));
   const [pageKey, setPageKey] = useState<SitePageKey>('home');
@@ -99,19 +106,23 @@ export function VisualSiteEditor({
     };
   }, []);
 
+  // Saves run one at a time (each carries the revision the previous one returned).
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
   const queueSave = useCallback(
     (next: SiteContent) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       setSaveState('saving');
-      saveTimer.current = setTimeout(async () => {
-        try {
-          await onSave(next);
-          setSaveState('saved');
-          setToast('Muutokset tallennettu');
-        } catch {
-          setSaveState('error');
-          setToast('Tallennus epäonnistui');
-        }
+      saveTimer.current = setTimeout(() => {
+        saveChain.current = saveChain.current.then(async () => {
+          try {
+            await onSave(next);
+            setSaveState('saved');
+            setToast('Muutokset tallennettu');
+          } catch {
+            setSaveState('error');
+            setToast('Tallennus epäonnistui');
+          }
+        });
       }, 900);
     },
     [onSave],
@@ -142,112 +153,114 @@ export function VisualSiteEditor({
   const previewHref = `/sites-preview/${content.subdomain}/`;
 
   return (
-    <div className="hk-puck-host flex min-h-0 flex-1 flex-col">
-      {toast ? <EditorToast message={toast} onClose={() => setToast(null)} /> : null}
-      <Puck
-        key={`${pageKey}-${locale}`}
-        config={puckConfig}
-        data={puckData}
-        height="100%"
-        iframe={{ enabled: false }}
-        viewports={[
-          { width: 1280, height: 'auto', label: 'Desktop', icon: 'Monitor' },
-          { width: 390, height: 'auto', label: 'Mobile', icon: 'Smartphone' },
-        ]}
-        ui={{
-          leftSideBarVisible: false,
-          rightSideBarVisible: false,
-        }}
-        overrides={{
-          header: () => <></>,
-          headerActions: () => <></>,
-          drawerItem: ({ name, children }) => {
-            const meta = catalogEntryFor(name);
-            return (
-              <div className="hk-editor-drawer-item group" title={meta?.description}>
-                {meta ? (
-                  <div className="flex items-center gap-3 p-2">
-                    <BlockThumb
-                      type={meta.type}
-                      className="transition group-hover:border-green/50"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-foreground">
-                        {meta.label}
-                      </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {meta.description}
-                      </p>
+    <ImageUploadProvider value={uploadImage ?? null}>
+      <div className="hk-puck-host flex min-h-0 flex-1 flex-col">
+        {toast ? <EditorToast message={toast} onClose={() => setToast(null)} /> : null}
+        <Puck
+          key={`${pageKey}-${locale}`}
+          config={puckConfig}
+          data={puckData}
+          height="100%"
+          iframe={{ enabled: false }}
+          viewports={[
+            { width: 1280, height: 'auto', label: 'Desktop', icon: 'Monitor' },
+            { width: 390, height: 'auto', label: 'Mobile', icon: 'Smartphone' },
+          ]}
+          ui={{
+            leftSideBarVisible: false,
+            rightSideBarVisible: false,
+          }}
+          overrides={{
+            header: () => <></>,
+            headerActions: () => <></>,
+            drawerItem: ({ name, children }) => {
+              const meta = catalogEntryFor(name);
+              return (
+                <div className="hk-editor-drawer-item group" title={meta?.description}>
+                  {meta ? (
+                    <div className="flex items-center gap-3 p-2">
+                      <BlockThumb
+                        type={meta.type}
+                        className="transition group-hover:border-green/50"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold text-foreground">
+                          {meta.label}
+                        </p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {meta.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <p className="p-2 text-sm font-semibold">{name}</p>
-                )}
-                <div className="hk-editor-drawer-hit">{children}</div>
+                  ) : (
+                    <p className="p-2 text-sm font-semibold">{name}</p>
+                  )}
+                  <div className="hk-editor-drawer-hit">{children}</div>
+                </div>
+              );
+            },
+            fieldLabel: ({ label, children }) => (
+              <div className="mb-3 space-y-1.5">
+                <p className="text-xs font-semibold text-foreground">{label}</p>
+                {children}
               </div>
-            );
-          },
-          fieldLabel: ({ label, children }) => (
-            <div className="mb-3 space-y-1.5">
-              <p className="text-xs font-semibold text-foreground">{label}</p>
-              {children}
-            </div>
-          ),
-          actionBar: ({ children, label, parentAction, dragHandle }) => (
-            <div className="hk-puck-action-bar notranslate">
-              <ActionBar>
-                <ActionBar.Group>
-                  {parentAction}
-                  {label ? <ActionBar.Label label={label} /> : null}
-                </ActionBar.Group>
-                <ActionBar.Group>{children}</ActionBar.Group>
-                {dragHandle ? <ActionBar.Group>{dragHandle}</ActionBar.Group> : null}
-              </ActionBar>
-            </div>
-          ),
-        }}
-        onChange={(data) => {
-          const next = applyPuckData(content, pageKey, locale, data);
-          setContent(next);
-          queueSave(next);
-        }}
-      >
-        <SitesEditorLayout
-          content={content}
-          pageKey={pageKey}
-          onPageKeyChange={setPageKey}
-          locale={locale}
-          onLocaleChange={setLocale}
-          planStatus={planStatus}
-          saveState={saveState}
-          pending={pending}
-          mode={mode}
-          onModeChange={setMode}
-          onPreview={() => run(onPreview)}
-          onPublish={() =>
-            run(async () => {
-              await onPublish();
-              setToast('Julkaistu');
-            })
-          }
-          onActivatePlan={() =>
-            run(async () => {
-              await onActivatePlan();
-              setToast('Paketti aktivoitu');
-            })
-          }
-          onContentChange={(next) => {
+            ),
+            actionBar: ({ children, label, parentAction, dragHandle }) => (
+              <div className="hk-puck-action-bar notranslate">
+                <ActionBar>
+                  <ActionBar.Group>
+                    {parentAction}
+                    {label ? <ActionBar.Label label={label} /> : null}
+                  </ActionBar.Group>
+                  <ActionBar.Group>{children}</ActionBar.Group>
+                  {dragHandle ? <ActionBar.Group>{dragHandle}</ActionBar.Group> : null}
+                </ActionBar>
+              </div>
+            ),
+          }}
+          onChange={(data) => {
+            const next = applyPuckData(content, pageKey, locale, data);
             setContent(next);
             queueSave(next);
           }}
-          previewHref={previewHref}
-          settingsHref={settingsHref}
-          siteOrigin={siteOrigin}
-          rail={rail}
-          onRailChange={setRail}
-        />
-      </Puck>
-    </div>
+        >
+          <SitesEditorLayout
+            content={content}
+            pageKey={pageKey}
+            onPageKeyChange={setPageKey}
+            locale={locale}
+            onLocaleChange={setLocale}
+            planStatus={planStatus}
+            saveState={saveState}
+            pending={pending}
+            mode={mode}
+            onModeChange={setMode}
+            onPreview={() => run(onPreview)}
+            onPublish={() =>
+              run(async () => {
+                await onPublish();
+                setToast('Julkaistu');
+              })
+            }
+            onActivatePlan={() =>
+              run(async () => {
+                await onActivatePlan();
+                setToast('Paketti aktivoitu');
+              })
+            }
+            onContentChange={(next) => {
+              setContent(next);
+              queueSave(next);
+            }}
+            previewHref={previewHref}
+            settingsHref={settingsHref}
+            siteOrigin={siteOrigin}
+            rail={rail}
+            onRailChange={setRail}
+          />
+        </Puck>
+      </div>
+    </ImageUploadProvider>
   );
 }
 

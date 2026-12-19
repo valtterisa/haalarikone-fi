@@ -38,7 +38,29 @@ const RESERVED_SUBDOMAINS = new Set([
   'auth',
   'login',
   'convex',
+  'report',
+  'abuse',
+  'security',
+  'legal',
 ]);
+
+/** Draft preview hosts look like `pv-<token>.<root>`; see `previewHost`. */
+export const PREVIEW_PREFIX = 'pv-';
+
+export function previewHost(token: string): string {
+  return `${PREVIEW_PREFIX}${token}.${sitesRootDomain()}`;
+}
+
+/** The preview token if `host` is a preview host, else null. */
+export function previewTokenFromHost(host: string): string | null {
+  const root = sitesRootDomain();
+  const clean = normalizeHostname(host);
+  if (!clean.endsWith(`.${root}`)) return null;
+  const label = clean.slice(0, -root.length - 1);
+  if (!label.startsWith(PREVIEW_PREFIX) || label.includes('.')) return null;
+  const token = label.slice(PREVIEW_PREFIX.length);
+  return /^[a-z0-9]{20,40}$/.test(token) ? token : null;
+}
 
 const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/;
 const HOSTNAME = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -54,7 +76,9 @@ export function normalizeSubdomain(raw: string): string {
 
 export function subdomainError(subdomain: string): string | null {
   if (!SUBDOMAIN.test(subdomain)) return 'SUBDOMAIN_INVALID';
-  if (RESERVED_SUBDOMAINS.has(subdomain)) return 'SUBDOMAIN_RESERVED';
+  if (RESERVED_SUBDOMAINS.has(subdomain) || subdomain.startsWith(PREVIEW_PREFIX)) {
+    return 'SUBDOMAIN_RESERVED';
+  }
   return null;
 }
 

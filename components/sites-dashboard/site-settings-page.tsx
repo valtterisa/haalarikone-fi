@@ -1,6 +1,7 @@
 'use client';
 
-import { useConvexAuth, useMutation, useQuery } from 'convex/react';
+import { useConvex, useConvexAuth, useMutation, useQuery } from 'convex/react';
+import { SiteMembersCard } from '@/components/sites-dashboard/site-members-card';
 import Link from 'next/link';
 import { api } from '@/convex/_generated/api';
 import type { Id } from '@/convex/_generated/dataModel';
@@ -16,6 +17,10 @@ export function SiteSettingsPage({ siteId }: { siteId: string }) {
   const restoreVersion = useMutation(api.sites.mutations.restoreVersion);
   const unpublish = useMutation(api.sites.mutations.unpublish);
   const activatePlan = useMutation(api.sites.mutations.activatePlan);
+  const requestVerification = useMutation(api.sites.mutations.requestVerification);
+  const createPreviewLink = useMutation(api.sites.mutations.createPreviewLink);
+  const deleteSite = useMutation(api.sites.mutations.deleteSite);
+  const convex = useConvex();
   const id = siteId as Id<'sites'>;
 
   if (isLoading || siteDoc === undefined) {
@@ -54,12 +59,31 @@ export function SiteSettingsPage({ siteId }: { siteId: string }) {
         customDomainStatus: siteDoc.site.customDomainStatus,
         customDomainMessage: siteDoc.site.customDomainMessage,
         versions: siteDoc.versions,
+        role: siteDoc.role,
+        verification: siteDoc.verification,
+        previewUrl: siteDoc.previewUrl,
       }}
+      membersSlot={<SiteMembersCard siteId={siteId} />}
       actions={{
         setCustomDomain: (domain) => setCustomDomain({ siteId: id, domain }),
         restoreVersion: (version) => restoreVersion({ siteId: id, version }),
         unpublish: () => unpublish({ siteId: id }),
         activatePlan: () => activatePlan({ siteId: id }),
+        requestVerification: (input) => requestVerification({ siteId: id, ...input }),
+        createPreviewLink: (rotate) => createPreviewLink({ siteId: id, rotate }),
+        exportSite: async () => {
+          const data = await convex.query(api.sites.queries.exportSite, { siteId: id });
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `${siteDoc.site.subdomain}-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        },
+        deleteSite: async (confirmSubdomain) => {
+          await deleteSite({ siteId: id, confirmSubdomain });
+          window.location.assign('/sites-dashboard');
+        },
       }}
     />
   );

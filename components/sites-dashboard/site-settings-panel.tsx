@@ -10,10 +10,16 @@ import {
   CreditCard,
   Globe,
   UsersThree,
+  Eye,
+  DownloadSimple,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  SiteVerificationCard,
+  type VerificationState,
+} from '@/components/sites-dashboard/site-verification-card';
 
 export type SiteVersionRow = { version: number; publishedAt: number };
 
@@ -33,6 +39,11 @@ export type SiteSettingsModel = {
   customDomainStatus?: 'pending' | 'active' | 'error' | null;
   customDomainMessage?: string | null;
   versions?: SiteVersionRow[];
+  /** Caller's role; account-level actions (domain, plan, delete) are owner-only. */
+  role?: 'owner' | 'editor';
+  verification?: VerificationState;
+  /** Current draft preview link, if one is active. */
+  previewUrl?: string | null;
 };
 
 export type SiteSettingsActions = {
@@ -40,6 +51,14 @@ export type SiteSettingsActions = {
   restoreVersion?: (version: number) => Promise<unknown>;
   unpublish?: () => Promise<unknown>;
   activatePlan?: () => Promise<unknown>;
+  requestVerification?: (input: {
+    role: string;
+    contactEmail: string;
+    note: string;
+  }) => Promise<unknown>;
+  createPreviewLink?: (rotate: boolean) => Promise<{ url: string }>;
+  exportSite?: () => Promise<unknown>;
+  deleteSite?: (confirmSubdomain: string) => Promise<unknown>;
 };
 
 const fmt = (ts: number) =>
@@ -49,6 +68,11 @@ const ERRORS: Record<string, string> = {
   DOMAIN_TAKEN: 'Domain on jo toisen sivuston käytössä.',
   PLAN_INACTIVE: 'Aktivoi paketti ensin.',
   NOT_FOUND: 'Versiota ei löytynyt.',
+  NOT_VERIFIED: 'Sivusto pitää vahvistaa ennen julkaisua.',
+  SUSPENDED: 'Sivusto on poistettu käytöstä.',
+  DOMAIN_INVALID: 'Tarkista domain, esim. kilta.fi.',
+  DOMAIN_RESERVED: 'Haalarikonen omia osoitteita ei voi käyttää omana domainina.',
+  CONFIRM_MISMATCH: 'Vahvistus ei täsmännyt – sivustoa ei poistettu.',
 };
 
 function errorText(e: unknown) {
@@ -61,10 +85,13 @@ export function SiteSettingsPanel({
   model,
   backHref,
   actions = {},
+  membersSlot,
 }: {
   model: SiteSettingsModel;
   backHref: string;
   actions?: SiteSettingsActions;
+  /** Live member management (Convex-connected); a static placeholder otherwise. */
+  membersSlot?: React.ReactNode;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +114,9 @@ export function SiteSettingsPanel({
   const subdomainOrigin = model.subdomainOrigin ?? `https://${model.subdomain}.haalarikone.fi`;
   const origin = model.origin ?? subdomainOrigin;
   const versions = model.versions ?? [];
+  const isOwner = (model.role ?? 'owner') === 'owner';
+  const [previewUrl, setPreviewUrl] = useState(model.previewUrl ?? null);
+  const [copied, setCopied] = useState(false);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8" data-testid="site-settings">
@@ -111,6 +141,11 @@ export function SiteSettingsPanel({
           {error}
         </p>
       ) : null}
+
+      <SiteVerificationCard
+        status={model.verification ?? 'verified'}
+        onRequest={actions.requestVerification}
+      />
 
       {/* ── Address & domain ───────────────────────────── */}
       <section className="rounded-2xl border border-border bg-card p-6">
@@ -179,7 +214,7 @@ export function SiteSettingsPanel({
             <Button
               type="submit"
               variant="outline"
-              disabled={busy === 'domain' || !actions.setCustomDomain}
+              disabled={busy === 'domain' || !actions.setCustomDomain || !isOwner}
             >
               {busy === 'domain' ? 'Tallennetaan…' : 'Tallenna'}
             </Button>
@@ -323,18 +358,119 @@ export function SiteSettingsPanel({
       </section>
 
       {/* ── Members ────────────────────────────────────── */}
+      {membersSlot ?? (
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <SectionTitle icon={<UsersThree className="h-5 w-5" weight="bold" />}>
+            Hallitus & muokkaajat
+          </SectionTitle>
+          <ul className="mt-4 space-y-2">
+            <li className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-sm">
+              <span>Sinä</span>
+              <span className="text-xs font-semibold text-muted-foreground">Omistaja</span>
+            </li>
+          </ul>
+        </section>
+      )}
+
+      {/* ── Preview link ───────────────────────────────── */}
       <section className="rounded-2xl border border-border bg-card p-6">
-        <SectionTitle icon={<UsersThree className="h-5 w-5" weight="bold" />}>Jäsenet</SectionTitle>
+        <SectionTitle icon={<Eye className="h-5 w-5" weight="bold" />}>
+          Esikatselulinkki
+        </SectionTitle>
         <p className="mt-2 text-sm text-muted-foreground">
-          Kutsu hallituksen jäseniä muokkaamaan sivustoa (tulossa).
+          Jaa luonnos hallitukselle ennen julkaisua. Linkki näyttää aina uusimman tallennetun
+          version, ei näy hakukoneissa ja vanhenee 14 päivässä.
         </p>
-        <ul className="mt-4 space-y-2">
-          <li className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-sm">
-            <span>Sinä (omistaja)</span>
-            <span className="text-xs font-semibold text-muted-foreground">Admin</span>
-          </li>
-        </ul>
+        {previewUrl ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Input
+              readOnly
+              value={previewUrl}
+              className="max-w-md font-mono text-xs"
+              onFocus={(e) => e.target.select()}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(previewUrl);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+              }}
+            >
+              {copied ? 'Kopioitu' : 'Kopioi'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={busy !== null || !actions.createPreviewLink}
+              onClick={() =>
+                void run('preview', async () => {
+                  const res = await actions.createPreviewLink!(true);
+                  setPreviewUrl(res.url);
+                })
+              }
+            >
+              Luo uusi (vanha lakkaa toimimasta)
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-4"
+            disabled={busy !== null || !actions.createPreviewLink}
+            onClick={() =>
+              void run('preview', async () => {
+                const res = await actions.createPreviewLink!(false);
+                setPreviewUrl(res.url);
+              })
+            }
+          >
+            Luo esikatselulinkki
+          </Button>
+        )}
       </section>
+
+      {/* ── Data ───────────────────────────────────────── */}
+      {isOwner ? (
+        <section className="rounded-2xl border border-border bg-card p-6" data-testid="site-data">
+          <SectionTitle icon={<DownloadSimple className="h-5 w-5" weight="bold" />}>
+            Tiedot & sivuston poistaminen
+          </SectionTitle>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Lataa kaikki sivuston tiedot (luonnos, julkaistut versiot, jäsenet) JSON-tiedostona
+            esimerkiksi varmuuskopioksi tai siirtoa varten.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="gap-1.5"
+              disabled={busy !== null || !actions.exportSite}
+              onClick={() => void run('export', actions.exportSite)}
+            >
+              <DownloadSimple className="h-4 w-4" /> Lataa tiedot
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-red-600 hover:bg-red-500/10 hover:text-red-700"
+              disabled={busy !== null || !actions.deleteSite}
+              onClick={() => {
+                const typed = window.prompt(
+                  `Sivusto, sen versiot ja jäsenet poistetaan pysyvästi, ja osoite ${model.subdomain} vapautuu muille. Kirjoita "${model.subdomain}" vahvistaaksesi.`,
+                );
+                if (typed !== null) void run('delete', () => actions.deleteSite!(typed));
+              }}
+            >
+              Poista sivusto pysyvästi
+            </Button>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

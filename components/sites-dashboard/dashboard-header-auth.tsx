@@ -2,8 +2,13 @@
 
 import Link from 'next/link';
 import { useConvexAuth } from '@convex-dev/auth/react';
+import { useConvexAvailable } from '@/components/sites-dashboard/convex-provider';
 
 export function DashboardHeaderAuth() {
+  return useConvexAvailable() ? <HeaderAuthLinks /> : null;
+}
+
+function HeaderAuthLinks() {
   const { isAuthenticated, isLoading } = useConvexAuth();
 
   if (isLoading) {

@@ -55,6 +55,11 @@ const themeColor = /^#[0-9a-f]{3,6}$/i.test(site.theme.primaryHex) ? site.theme.
     <title>{head.title}</title>
     {head.description ? <meta name="description" content={head.description} /> : null}
     <meta name="robots" content={head.robots} />
+    {
+      head.googleSiteVerification ? (
+        <meta name="google-site-verification" content={head.googleSiteVerification} />
+      ) : null
+    }
     {head.canonical ? <link rel="canonical" href={head.canonical} /> : null}
     {head.alternates?.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
     {

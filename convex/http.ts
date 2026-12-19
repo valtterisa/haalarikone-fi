@@ -24,8 +24,9 @@ http.route({
     const host = new URL(request.url).searchParams.get('host');
     if (!host || host.length > 253) return json({ error: 'host required' }, 400, 'no-store');
     const pointer = await ctx.runQuery(internal.sites.internalQueries.resolveHost, { host });
-    if (!pointer) return json({ error: 'not found' }, 404, 'public, max-age=5');
-    return json(pointer, 200, 'public, max-age=5');
+    // Unknown hosts are cached longer so random-subdomain floods don't reach the database.
+    if (!pointer) return json({ error: 'not found' }, 404, 'public, max-age=60');
+    return json(pointer, 200, pointer.preview ? 'no-store' : 'public, max-age=5');
   }),
 });
 
@@ -45,6 +46,22 @@ http.route({
     });
     if (!content) return json({ error: 'not found' }, 404, 'no-store');
     return json(content, 200, 'public, max-age=31536000, immutable');
+  }),
+});
+
+http.route({
+  path: '/sites/draft',
+  method: 'GET',
+  handler: httpAction(async (ctx, request) => {
+    const token = new URL(request.url).searchParams.get('token') ?? '';
+    const content = await ctx.runQuery(internal.sites.internalQueries.getDraftByPreviewToken, {
+      token,
+    });
+    if (!content) return json({ error: 'not found' }, 404, 'no-store');
+    return new Response(content, {
+      status: 200,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
   }),
 });
 

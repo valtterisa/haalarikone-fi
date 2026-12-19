@@ -17,6 +17,11 @@ export default function SettingsFixturePage() {
         orgSlug: 'serveri',
         planStatus: 'trial',
         lastPublishedAt: null,
+        role: 'owner',
+        verification: 'unverified',
+        subdomainOrigin: 'https://serveri.haalarikone.fi',
+        cnameTarget: 'sites.haalarikone.fi',
+        previewUrl: 'https://pv-k3j9x2m1q8w7e6r5t4y3u2i1o0.haalarikone.fi',
       }}
     />
   );

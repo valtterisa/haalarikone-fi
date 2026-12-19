@@ -100,6 +100,10 @@ export function createSitesPuckConfig(
             label: 'Kuva',
             objectFields: {
               imageUrl: heroImageField(),
+              imageAltText: {
+                type: 'text',
+                label: 'Kuvan kuvaus (alt-teksti)',
+              },
             },
           },
           button: {
@@ -114,7 +118,7 @@ export function createSitesPuckConfig(
         defaultProps: {
           id: 'hero-new',
           content: { titleText: 'Uusi otsikko', subtitleText: 'Kerro lyhyesti, mistä on kyse.' },
-          image: { imageUrl: '' },
+          image: { imageUrl: '', imageAltText: '' },
           button: { ctaLabelText: 'Lue lisää', ctaHref: '/membership' },
         },
         render: wrapRender('hero'),
@@ -224,9 +228,29 @@ export function createSitesPuckConfig(
         label: label('imageGallery'),
         fields: {
           titleText: { type: 'text', label: 'Otsikko' },
-          imageUrlsText: { type: 'textarea', label: 'Kuvien osoitteet (yksi per rivi)' },
+          images: {
+            type: 'array',
+            label: 'Kuvat',
+            arrayFields: {
+              url: {
+                type: 'custom' as const,
+                label: 'Kuva',
+                render: ({
+                  value,
+                  onChange,
+                }: {
+                  value: unknown;
+                  onChange: (v: string) => void;
+                }) => <ImageUrlField compact value={String(value ?? '')} onChange={onChange} />,
+              },
+              alt: { type: 'text', label: 'Kuvaus (alt-teksti)' },
+            },
+            defaultItemProps: { url: '', alt: '' },
+            getItemSummary: (item: { alt?: string; url?: string }, index?: number) =>
+              item.alt?.trim() || `Kuva ${(index ?? 0) + 1}`,
+          },
         },
-        defaultProps: { id: 'gallery-new', titleText: 'Kuvat', imageUrlsText: '' },
+        defaultProps: { id: 'gallery-new', titleText: 'Kuvat', images: [] },
         render: wrapRender('imageGallery'),
       },
     },

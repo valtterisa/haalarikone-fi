@@ -83,6 +83,7 @@ export function Hero({ block }: { block: Extract<SiteBlock, { type: 'hero' }> })
       <div className="relative isolate flex min-h-[34rem] items-end overflow-hidden rounded-[calc(var(--hk-radius)*1.5)] text-white sm:min-h-[min(80vh,46rem)]">
         <CoverImage
           src={heroImg}
+          alt={block.imageAlt ? t(block.imageAlt, locale) : ''}
           seed={`${site.subdomain}-hero`}
           className="absolute inset-0 -z-10"
           imgClassName="absolute inset-0"

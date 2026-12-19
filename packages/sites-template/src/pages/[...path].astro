@@ -1,7 +1,7 @@
 ---
 import SitePage from '../components/SitePage.astro';
 import NotFound from '../components/NotFound.astro';
-import { listRoutes, resolveRoute } from '@haalarikone/sites-shared';
+import { listRoutes, resolveRedirect, resolveRoute } from '@haalarikone/sites-shared';
 
 /** Static export only; the server renderer resolves routes per request. */
 export async function getStaticPaths() {
@@ -17,6 +17,9 @@ const pathname = Astro.url.pathname.startsWith(base)
   ? Astro.url.pathname.slice(base.length) || '/'
   : Astro.url.pathname;
 const route = resolveRoute(Astro.locals.site, pathname);
+// Moved pages (renamed path / event slug) keep their old links working.
+const moved = route ? null : resolveRedirect(Astro.locals.site, pathname);
+if (moved) return Astro.redirect(`${base}${moved}${Astro.url.search}`, 301);
 if (!route) Astro.response.status = 404;
 ---
 

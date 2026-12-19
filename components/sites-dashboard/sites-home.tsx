@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 export function SitesHome() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const sites = useQuery(api.sites.queries.listMySites, isAuthenticated ? {} : 'skip');
+  const isAdmin = useQuery(api.sites.admin.amIAdmin, isAuthenticated ? {} : 'skip');
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Ladataan…</p>;
@@ -37,15 +38,23 @@ export function SitesHome() {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-green">Työtila</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight">Sivustosi</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Visuaalinen editori, staattinen julkaisu ja esikatselu samassa paketissa.
+            Muokkaa, esikatsele ja julkaise yhdistyksen sivusto. Sivustot, joihin sinut on kutsuttu,
+            näkyvät myös täällä.
           </p>
         </div>
-        <Button asChild className="gap-2 bg-green hover:bg-green/90">
-          <Link href="/sites-dashboard/sites/new">
-            <Plus className="h-4 w-4" weight="bold" />
-            Uusi sivusto
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          {isAdmin ? (
+            <Button asChild variant="outline">
+              <Link href="/sites-dashboard/admin">Ylläpito</Link>
+            </Button>
+          ) : null}
+          <Button asChild className="gap-2 bg-green hover:bg-green/90">
+            <Link href="/sites-dashboard/sites/new">
+              <Plus className="h-4 w-4" weight="bold" />
+              Uusi sivusto
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {!sites?.length ? (
@@ -70,7 +79,7 @@ export function SitesHome() {
                 <div className="relative aspect-[16/10] bg-gradient-to-br from-slate-800 via-slate-900 to-green/40">
                   <SiteCardThumb subdomain={site.subdomain} />
                   <span className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                    {site.planStatus}
+                    {site.role === 'editor' ? 'muokkaaja' : site.planStatus}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-4">

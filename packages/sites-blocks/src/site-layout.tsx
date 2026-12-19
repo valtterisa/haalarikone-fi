@@ -22,6 +22,10 @@ type SiteLayoutProps = {
   chrome?: boolean;
   /** Locale-neutral path of the current page, e.g. `/events`. */
   currentPath?: string;
+  /** Link to the platform's abuse report form (published sites only). */
+  reportHref?: string;
+  /** Show the "not published" bar (draft preview links). */
+  preview?: boolean;
 };
 
 function FooterScrollMark({ orgName }: { orgName: string }) {
@@ -74,6 +78,8 @@ export function SiteLayout({
   children,
   chrome = true,
   currentPath = '/',
+  reportHref,
+  preview = false,
 }: SiteLayoutProps) {
   const orgName = t(site.theme.orgName, locale);
   const social = site.theme.social;
@@ -95,6 +101,15 @@ export function SiteLayout({
       className={`hk-sites-brand-vars hk-design-${design} min-h-full overflow-x-hidden antialiased`}
     >
       <SiteThemeStyle site={site} />
+      {preview ? (
+        <div
+          role="status"
+          data-testid="site-preview-banner"
+          className="sticky top-0 z-[60] bg-[#16130f] px-4 py-2 text-center text-xs font-bold tracking-wide text-[#fff7d6]"
+        >
+          {ui(locale, 'previewBanner')}
+        </div>
+      ) : null}
       {chrome ? (
         <header
           data-testid="site-header"
@@ -198,14 +213,26 @@ export function SiteLayout({
               © {new Date().getFullYear()} {orgName}
               {usesDemoPhotos ? ` · ${ui(locale, 'demoPhotos')}` : ''}
             </p>
-            <a
-              className="underline-offset-4 hover:underline"
-              href="https://haalarikone.fi/sites"
-              target="_blank"
-              rel="noopener"
-            >
-              {ui(locale, 'builtWith')}
-            </a>
+            <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+              <a
+                className="underline-offset-4 hover:underline"
+                href="https://haalarikone.fi/sites"
+                target="_blank"
+                rel="noopener"
+              >
+                {ui(locale, 'builtWith')}
+              </a>
+              {reportHref ? (
+                <a
+                  className="underline-offset-4 opacity-80 hover:underline"
+                  href={reportHref}
+                  rel="nofollow noopener"
+                  target="_blank"
+                >
+                  {ui(locale, 'reportAbuse')}
+                </a>
+              ) : null}
+            </span>
           </div>
         </footer>
       ) : null}

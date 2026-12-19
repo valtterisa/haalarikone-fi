@@ -20,12 +20,24 @@ createServer((req, res) => {
   };
   if (url.pathname === '/sites/host') {
     const host = url.searchParams.get('host') ?? '';
-    if (host === 'unknown.localhost') return json(404, { error: 'not found' });
+    if (host === 'unknown.localhost' || host.endsWith('.invalid')) {
+      return json(404, { error: 'not found' });
+    }
+    if (host.startsWith('pv-')) {
+      const port = new URL(origin).port;
+      return json(200, {
+        siteId: 'local',
+        version: 0,
+        origin: `http://${host}:${port}`,
+        noindex: true,
+        preview: true,
+      });
+    }
     // Version = file mtime-ish: re-read every time so edits show up immediately.
     const raw = readFileSync(contentPath, 'utf8');
     return json(200, { siteId: 'local', version: raw.length, origin, noindex: true });
   }
-  if (url.pathname === '/sites/snapshot') {
+  if (url.pathname === '/sites/snapshot' || url.pathname === '/sites/draft') {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(readFileSync(contentPath, 'utf8'));
   }
